@@ -1,0 +1,166 @@
+/* charts.js: small, accessible charts for the site, drawn with HTML and CSS (bars, dots, intervals)
+   or SVG (timelines), so text stays at reading size on every screen.
+
+   Every chart is a <figure>: a title that says what to see, the chart, a legend when there are two
+   or more series, a note on the source, and "Show the numbers", a plain table of the same data.
+   Colors come from classes (.c-1, .c-2, .c-3, .c-hi, .c-muted) defined in style.css with light and
+   dark steps, checked for color-blind separation; identity is never color alone (legends, labels).
+   Hover or tap any mark for its tooltip (the site's data-tip). Uses el() and svg() from app.js. */
+
+const CHART_FMT = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+
+function chartFigure({ title, sub, legend, body, table, note, cls }) {
+  return el("figure", { class: `chart${cls ? ` ${cls}` : ""}` },
+    el("figcaption", {}, el("b", { class: "chart-title" }, title), sub ? el("span", { class: "chart-sub" }, sub) : null),
+    legend && legend.length > 1 ? el("ul", { class: "chart-legend", "aria-label": "Legend" },
+      legend.map((l) => el("li", {}, el("span", { class: `swatch ${l.cls}`, "aria-hidden": "true" }), l.name))) : null,
+    body,
+    note ? el("p", { class: "chart-note" }, note) : null,
+    table ? el("details", { class: "chart-table" }, el("summary", {}, "Show the numbers"),
+      el("div", { class: "table-wrap" }, el("table", {},
+        el("thead", {}, el("tr", {}, table.head.map((h) => el("th", {}, h)))),
+        el("tbody", {}, table.rows.map((r) => el("tr", {}, r.map((c) => el("td", {}, c)))))))) : null);
+}
+
+/* Horizontal bars. rows: [{label, value, cls, tip, href, group}]; groups: [{id, name}] puts a
+   heading above each group's rows. Bars share one scale from zero. */
+function barChart({ title, sub, rows, groups, legend, note, unit = "", max, table }) {
+  const top = max ?? Math.max(1, ...rows.map((r) => r.value));
+  const row = (r) => {
+    const label = r.href ? el("a", { href: r.href, class: "bar-label" }, r.label) : el("span", { class: "bar-label" }, r.label);
+    return el("div", { class: "bar-row", title: r.tip || `${r.label}: ${CHART_FMT(r.value)}${unit}` },
+      label,
+      el("span", { class: "bar-track", "aria-hidden": "true" },
+        r.value > 0 ? el("span", { class: `bar ${r.cls || "c-1"}`, style: `width:${Math.max(0.6, (100 * r.value) / top)}%` }) : null),
+      el("span", { class: `bar-val${r.value === 0 ? " is-zero" : ""}` }, `${CHART_FMT(r.value)}${unit}`));
+  };
+  const body = el("div", { class: "bars", role: "list" },
+    groups ? groups.map((g) => {
+      const rs = rows.filter((r) => r.group === g.id);
+      return rs.length ? [el("p", { class: "bar-group" }, g.name), rs.map(row)] : null;
+    }) : rows.map(row));
+  return chartFigure({ title, sub, legend, body, note,
+    table: table || { head: ["", "Value"], rows: rows.map((r) => [r.label, `${CHART_FMT(r.value)}${unit}`]) } });
+}
+
+/* Columns over time, stacked by series. cols: [{label, parts: {seriesId: n}, tip}];
+   series: [{id, name, cls}]. A 2px surface gap separates the stacked segments. */
+function columnChart({ title, sub, cols, series, note }) {
+  const top = Math.max(1, ...cols.map((c) => series.reduce((a, s) => a + (c.parts[s.id] || 0), 0)));
+  const body = el("div", { class: "cols-chart" },
+    el("div", { class: "cols-plot" }, cols.map((c) => {
+      const total = series.reduce((a, s) => a + (c.parts[s.id] || 0), 0);
+      return el("div", { class: "col", title: c.tip || `${c.label}: ${total}` },
+        el("span", { class: "col-total" }, total ? String(total) : ""),
+        el("div", { class: "col-stack", style: `height:${(100 * total) / top}%` },
+          series.slice().reverse().map((s) => (c.parts[s.id] ? el("span", { class: `seg ${s.cls}`, style: `flex-grow:${c.parts[s.id]}` }) : null))),
+        el("span", { class: "col-label" }, c.label));
+    })));
+  return chartFigure({ title, sub, legend: series.map((s) => ({ cls: s.cls, name: s.name })), body, note,
+    table: { head: ["", ...series.map((s) => s.name), "Total"],
+      rows: cols.map((c) => [c.label, ...series.map((s) => String(c.parts[s.id] || 0)), String(series.reduce((a, s) => a + (c.parts[s.id] || 0), 0))]) } });
+}
+
+/* One row per item, one panel per measure, each on its own scale: a dot where the item scores.
+   panels: [{id, name, max, fmt}]; rows: [{label, href, values: {panelId: {v, text}}}] */
+function dotPanels({ title, sub, panels, rows, note }) {
+  const body = el("div", { class: "dotp", style: `--panels:${panels.length}` },
+    el("span", { class: "dotp-h" }), panels.map((p) => el("span", { class: "dotp-h", title: p.tip || p.name }, p.name)),
+    rows.map((r) => [
+      r.href ? el("a", { href: r.href, class: "dotp-label" }, r.label) : el("span", { class: "dotp-label" }, r.label),
+      panels.map((p) => {
+        const x = r.values[p.id];
+        return el("span", { class: "dotp-cell", title: x ? `${r.label}, ${p.name}: ${x.text}` : `${r.label}: not rated by ${p.name}` },
+          el("span", { class: "dotp-track", "aria-hidden": "true" }),
+          x ? el("span", { class: "dotp-dot c-1", style: `left:${(100 * x.v) / p.max}%` }) : el("span", { class: "dotp-none" }, "–"),
+          x ? el("span", { class: "dotp-val", style: `left:${(100 * x.v) / p.max}%` }, x.text) : null);
+      })]));
+  return chartFigure({ title, sub, body, note,
+    table: { head: ["", ...panels.map((p) => p.name)], rows: rows.map((r) => [r.label, ...panels.map((p) => (r.values[p.id] ? r.values[p.id].text : "–"))]) } });
+}
+
+/* A unit chart: one dot per item, stacked in columns by period. items: [{period, tip, href, cls}];
+   periods: [{id, label}] in order. */
+function unitColumns({ title, sub, periods, items, legend, note, onPick }) {
+  const by = Object.fromEntries(periods.map((p) => [p.id, []]));
+  for (const it of items) if (by[it.period]) by[it.period].push(it);
+  const most = Math.max(1, ...periods.map((p) => by[p.id].length));
+  /* empty periods shrink to a thin gap, so the busy ones keep their room */
+  const body = el("div", { class: "units", style: `--uw:${Math.ceil(most / 10)}` }, periods.map((p) => el("div", {
+    class: `unit-col${by[p.id].length ? "" : " is-empty"}`, title: by[p.id].length ? null : `${p.label}: none` },
+    by[p.id].length ? null : el("span", { class: "unit-gap", "aria-hidden": "true" }),
+    el("div", { class: "unit-stack" }, by[p.id].map((it) => el(it.href || onPick ? "button" : "span", {
+      type: it.href || onPick ? "button" : null, class: `unit ${it.cls || "c-1"}`, title: it.tip, "aria-label": it.tip,
+      onclick: onPick ? () => onPick(it) : null }))),
+    el("span", { class: "unit-label" }, p.label))));
+  return chartFigure({ title, sub, legend, body, note,
+    table: { head: ["Period", "Entries"], rows: periods.map((p) => [p.label, String(by[p.id].length)]) } });
+}
+
+/* Ratings with their uncertainty: a dot at the rating and a bar over about ±2 standard errors,
+   on one Elo scale, with the 1500 start marked. rows: [{label, rating, se, n, href}] */
+function ratingChart({ title, sub, rows, note }) {
+  const lo = Math.min(1500, ...rows.map((r) => r.rating - 2 * r.se)), hi = Math.max(1500, ...rows.map((r) => r.rating + 2 * r.se));
+  const pad = (hi - lo) * 0.05 || 50, a = lo - pad, b = hi + pad;
+  const x = (v) => (100 * (v - a)) / (b - a);
+  const body = el("div", { class: "rate" }, rows.map((r) => el("div", { class: "rate-row",
+    title: `${r.label}: ${Math.round(r.rating)}, likely between ${Math.round(r.rating - 2 * r.se)} and ${Math.round(r.rating + 2 * r.se)}; ${r.n} verdict${r.n === 1 ? "" : "s"}` },
+    r.href ? el("a", { href: r.href, class: "rate-label" }, r.label) : el("span", { class: "rate-label" }, r.label),
+    el("span", { class: "rate-track", "aria-hidden": "true" },
+      el("span", { class: "rate-ref", style: `left:${x(1500)}%` }),
+      el("span", { class: "rate-ci", style: `left:${x(r.rating - 2 * r.se)}%;width:${x(r.rating + 2 * r.se) - x(r.rating - 2 * r.se)}%` }),
+      el("span", { class: "rate-dot c-1", style: `left:${x(r.rating)}%` })),
+    el("span", { class: "rate-val" }, String(Math.round(r.rating))))));
+  return chartFigure({ title, sub, body, note: note || "The dot is the rating; the bar spans about two standard errors either side. The thin line marks 1500, where everything starts.",
+    table: { head: ["", "Rating", "Likely range", "Verdicts"], rows: rows.map((r) => [r.label, String(Math.round(r.rating)), `${Math.round(r.rating - 2 * r.se)} to ${Math.round(r.rating + 2 * r.se)}`, String(r.n)]) } });
+}
+
+/* A dated path as a strip: years along the bottom, one dot per milestone, colored by the axis it
+   serves, stacked when several fall in one year. Drawn at the container's real width.
+   points: [{year, cls, tip, href, pick}] (pick: called on click or Enter); from, to: years. */
+function pathStrip({ points, from, to, width, label }) {
+  const W = Math.max(300, Math.min(width || 720, 1100)), H = 74, L = 14, R = 14, base = 50;
+  const x = (y) => L + ((W - L - R) * (y - from)) / Math.max(1, to - from);
+  const stack = {};
+  const marks = points.map((p) => {
+    const k = (stack[p.year] = (stack[p.year] || 0) + 1);
+    const cy = base - 10 - (k - 1) * 13;
+    const dot = svg("circle", { cx: x(p.year), cy, r: 5.5, class: `strip-dot ${p.cls}`, "data-tip": p.tip, tabindex: "0", role: "img", "aria-label": p.tip });
+    if (p.pick) {
+      dot.addEventListener("click", p.pick);
+      dot.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); p.pick(); } });
+    }
+    return p.href ? svg("a", { href: p.href }, dot) : dot;
+  });
+  const span = to - from, step = span > 40 ? 10 : span > 16 ? 5 : span > 8 ? 2 : 1;
+  const ticks = [];
+  for (let y = Math.ceil(from / step) * step; y <= to; y += step) {
+    ticks.push(svg("line", { x1: x(y), x2: x(y), y1: base, y2: base + 5, class: "strip-tick" }),
+      svg("text", { x: x(y), y: base + 18, class: "strip-year", "text-anchor": "middle" }, String(y)));
+  }
+  return svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: "strip", role: "group", "aria-label": label || "Milestones by year" },
+    svg("line", { x1: L, x2: W - R, y1: base, y2: base, class: "strip-axis" }), ticks, marks);
+}
+
+/* Two ratings against each other: one dot per item. rows: [{label, x, y, href, n}] */
+function scatterChart({ title, sub, rows, xName, yName, note, width }) {
+  const W = Math.max(300, Math.min(width || 560, 640)), H = Math.round(W * 0.62), L = 44, B = 34, T = 10, R = 12;
+  const xs = rows.map((r) => r.x), ys = rows.map((r) => r.y);
+  const ext = (v) => { const lo = Math.min(1500, ...v), hi = Math.max(1500, ...v), p = (hi - lo) * 0.12 || 60; return [lo - p, hi + p]; };
+  const [x0, x1] = ext(xs), [y0, y1] = ext(ys);
+  const X = (v) => L + ((W - L - R) * (v - x0)) / (x1 - x0), Y = (v) => T + ((H - T - B) * (y1 - v)) / (y1 - y0);
+  const plot = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: "scatter", role: "group", "aria-label": title },
+    svg("line", { x1: X(1500), x2: X(1500), y1: T, y2: H - B, class: "sc-ref" }),
+    svg("line", { x1: L, x2: W - R, y1: Y(1500), y2: Y(1500), class: "sc-ref" }),
+    svg("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, class: "sc-axis" }),
+    svg("line", { x1: L, x2: L, y1: T, y2: H - B, class: "sc-axis" }),
+    svg("text", { x: (L + W - R) / 2, y: H - 8, class: "sc-name", "text-anchor": "middle" }, `${xName} →`),
+    svg("text", { x: 12, y: (T + H - B) / 2, class: "sc-name", "text-anchor": "middle", transform: `rotate(-90 12 ${(T + H - B) / 2})` }, `${yName} →`),
+    rows.map((r) => {
+      const dot = svg("circle", { cx: X(r.x), cy: Y(r.y), r: 6, class: "sc-dot c-1", tabindex: "0", role: "img",
+        "data-tip": `${r.label}: ${xName.toLowerCase()} ${Math.round(r.x)}, ${yName.toLowerCase()} ${Math.round(r.y)}`, "aria-label": r.label });
+      return r.href ? svg("a", { href: r.href }, dot) : dot;
+    }));
+  return chartFigure({ title, sub, body: el("div", { class: "scatter-wrap" }, plot), note,
+    table: { head: ["", xName, yName], rows: rows.map((r) => [r.label, String(Math.round(r.x)), String(Math.round(r.y))]) } });
+}
