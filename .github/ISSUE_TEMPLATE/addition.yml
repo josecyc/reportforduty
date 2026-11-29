@@ -19,6 +19,7 @@ body:
         - A work for the futures gallery
         - A person for the map of who believes what
         - An idea or a pairing for the debate arena
+        - A mission for the visions theater
         - Something else
     validations:
       required: true

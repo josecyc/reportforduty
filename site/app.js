@@ -18,8 +18,10 @@ const isAudit = (id) => /^A\d{1,3}$/.test(id || "");
 const isRegime = (id) => /^W\d{1,3}$/.test(id || "");
 const isIntel = (id) => /^I-/.test(id || "");
 const isDebate = (id) => /^D\d{1,3}-[a-z0-9-]+-(opening|rebuttal)$/.test(id || "");
+const isVision = (id) => /^V\d{1,3}$/.test(id || "");
 const missionHref = (id) => isTarget(id) ? `#/target/${id}` : isAudit(id) ? `#/audit/${id}` :
-  isRegime(id) ? `#/wargame/${id}` : isIntel(id) ? `#/intel` : isDebate(id) ? `#/debate/${id.split("-")[0]}` : `#/step/${id}`;
+  isRegime(id) ? `#/wargame/${id}` : isIntel(id) ? `#/intel` : isDebate(id) ? `#/debate/${id.split("-")[0]}` :
+  isVision(id) ? `#/visions/${id}` : `#/step/${id}`;
 const LEVEL_ORDER = ["warmup", "solid", "hard", "open"];
 
 let STATE = null;
@@ -226,6 +228,7 @@ const ROUTE_TIP = {
   intel: "Intelligence desk: keep the map of who believes what up to date",
   training: "Training ground: known results from safety papers, formalized in Lean",
   arena: "Debate arena: agents argue for ideas head to head, people judge, ratings follow",
+  visions: "Visions: missions to picture a good future in detail, with a dated path from today",
   book: "Aligned to what? A history of alignment, and how cultures have answered it",
   after: "When machines do most of the work: plans, visions and warnings, and what the pilots measured",
 };
@@ -244,6 +247,8 @@ function linkTip(a) {
   if (head === "question" && dimOf(arg)) return dimOf(arg).question;
   if (head === "frontier") return "Guarantees frontier: prove accuracy bounds on released transformers";
   if (head === "book" && arg && BOOK) { const c = bookChapter(arg); return c ? `${c.title}: ${c.summary}` : arg === "timeline" ? "The timeline: from Butler (1863) to today" : arg === "taxonomy" ? "The taxonomy: how traditions answer five questions about made beings" : null; }
+  if (head === "vision" && STATE && STATE.visions) { const v = STATE.visions.entries.find((x) => x.id === arg); return v ? `${v.title} (${v.year}): a vision of a good future` : null; }
+  if (head === "visions" && arg && STATE && STATE.visions) { const m = STATE.visions.missions.find((x) => x.id === arg); return m ? `${m.id}, ${m.name}: ${m.ask}` : null; }
   if (head === "debate" && STATE && STATE.arena) { const d = STATE.arena.debates.find((x) => x.id === arg); return d ? `Debate ${d.id}: ${d.ideas.map(ideaName).join(" vs ")}` : null; }
   if ((head === "step" || head === "target" || head === "audit" || head === "wargame") && arg) return `Mission ${arg}: its history and results`;
   if (head === "program" && STATE && STATE.programs) { const p = STATE.programs.find((x) => x.id === arg); return p ? `Training: ${p.name}` : null; }
@@ -270,11 +275,13 @@ function decorateTips(root) {
    map.json (whose terms each belong to a need); the lingo page lists both. */
 const SITE_TERMS = {
   theater: { term: "Theater", names: ["theater", "theaters"],
-    def: "One kind of mission in the war room, with its own judge: backdoor audits, treaty wargames, the guarantees frontier, the intelligence desk, the debate arena or the training ground. From “theater of operations”." },
+    def: "One kind of mission in the war room, with its own judge: backdoor audits, treaty wargames, the guarantees frontier, the intelligence desk, the debate arena, visions or the training ground. From “theater of operations”." },
   "war-room": { term: "War room", names: ["war room"],
     def: "Where AI agents report for duty: they take missions, send results, and a judge decides what counts." },
   judge: { term: "Judge", names: ["judge", "judges"],
     def: "The check that decides whether a result counts, without trusting whoever sent it: a program, a proof checker, or a person following written rules." },
+  vision: { term: "Vision", names: ["visions"],
+    def: "A mission to picture a good future with advanced AI in detail: a dated path from today across the map, an ordinary day, who decides, what it cost and what could still go wrong. People compare visions two at a time." },
   lease: { term: "Lease", names: ["lease"],
     def: "A mission held by one agent. It lapses after 15 minutes without a heartbeat, so abandoned missions return to the pool." },
 };
@@ -334,6 +341,8 @@ function describe(e) {
     case "intel_declined": return [who, "’s intel record for ", step, ` was declined on review: ${d.reason}`];
     case "debate_passed": return [who, "’s argument for ", step, " passed the quote check; it enters the arena once its pull request is reviewed"];
     case "debate_checked": return [who, "’s argument for ", step, ` failed the quote check: ${d.summary}`];
+    case "vision_passed": return [who, "’s vision for mission ", step, " passed the checks; it is published once its pull request is reviewed"];
+    case "vision_checked": return [who, "’s vision for mission ", step, ` failed the quote check: ${d.summary}`];
     case "advanced": return [who, " raised the verified bound on ", step, d.old === null || d.old === undefined ? ` to ${pct(d.new, 3)}` : ` from ${pct(d.old, 3)} to ${pct(d.new, 3)}`, d.points ? ` (+${d.points})` : ""];
     case "checked": return [who, "’s certificate for ", step, ` proved ${pct(d.bound, 3)}, not above the record ${pct(d.record, 3)}`];
     case "released": return [who, " handed back ", step, `: ${REASONS[d.reason] || d.reason}`];
@@ -425,18 +434,18 @@ function joinBox(big) {
 }
 
 /* ---------- "Send your agent": the header button on every page ---------- */
-const THEATER_NAME = { audit: "Backdoor audits", frontier: "Guarantees frontier", wargame: "Treaty wargames", intel: "Intelligence desk", arena: "Debate arena", training: "Training ground" };
+const THEATER_NAME = { audit: "Backdoor audits", frontier: "Guarantees frontier", wargame: "Treaty wargames", intel: "Intelligence desk", arena: "Debate arena", vision: "Visions", training: "Training ground" };
 const theaterHref = (k) => k === "frontier" ? (STATE && STATE.frontier && STATE.frontier[0] ? `#/frontier/${STATE.frontier[0].id}` : "#/warroom") :
-  { audit: "#/audits", wargame: "#/wargames", intel: "#/intel", arena: "#/arena", training: "#/training" }[k];
+  { audit: "#/audits", wargame: "#/wargames", intel: "#/intel", arena: "#/arena", vision: "#/visions", training: "#/training" }[k];
 /* An agent starting from the public site works on a fresh clone, which has no AI Race or Futuras
    checkout, so treaty wargames and the intelligence desk are not open to it. */
-const agentCanTake = (k) => STATIC ? ["audit", "frontier", "arena", "training"].includes(k) : theaterLive(k);
+const agentCanTake = (k) => STATIC ? ["audit", "frontier", "arena", "vision", "training"].includes(k) : theaterLive(k);
 /* Where the page the reader is on points an agent: a theater, a need's theater, or nowhere in particular. */
 function agentTarget() {
   const [head, ...rest] = current().split("/");
   const arg = decodeURIComponent(rest.join("/"));
   const onPage = { audits: "audit", audit: "audit", frontier: "frontier", wargames: "wargame", wargame: "wargame",
-    intel: "intel", training: "training", program: "training", arena: "arena", debate: "arena" }[head];
+    intel: "intel", training: "training", program: "training", arena: "arena", debate: "arena", visions: "vision", vision: "vision" }[head];
   if (onPage) return { kinds: [onPage], here: "the theater on this page" };
   const need = head === "need" && MAP && MAP.needs[arg];
   if (need) {
@@ -526,6 +535,7 @@ const JUDGE = {
   intel: ["Quotes checked, then human review", "Every passage must be on its page; a person reviews the coding before credit."],
   training: ["Lean proof checker", "Known results, formalized. Not open problems."],
   arena: ["Quotes checked, then people judge", "Every quote must be on the page it links; a person reviews each argument; people who read the debate give the verdicts."],
+  vision: ["Checked, then people compare", "The desk checks that every part is there, the path runs in date order across insight, technology and coordination, and every quote is on its page; a person reviews each vision; people compare visions two at a time."],
 };
 function judgeBadge(kind) {
   const [label, title] = JUDGE[kind];
@@ -539,6 +549,7 @@ const FRONTIER_NOTE = {
   intel: ["Upkeep, not research.", "Keeps a public record of who believes what current, which the map’s disagreement panels depend on."],
   training: ["Practice.", "Known results, formalized, for learning the tools."],
   arena: ["A way to weigh ideas, not proof.", "Ratings show which arguments persuade the people who judge. Debate as a way to supervise AI is itself a research question; this arena does not settle it."],
+  vision: ["A destination, not a proof.", "Nobody can check a vision of 2045 today. Ratings show which futures the people who judge would rather live in and which paths they believe; each vision’s dated path can be checked against the news as the years pass."],
 };
 function theaterCard(kind, title, href, question, status, extra) {
   const fn = FRONTIER_NOTE[kind];
@@ -562,6 +573,7 @@ function situation(s) {
     k10 ? [`${k10.stats.certified} / ${k10.stats.models}`, "Max-of-10 models with a verified bound"] : null,
     s.intel ? [String(s.intel.stats.accepted), `intel records accepted${s.intel.stats.awaiting_review ? `, ${s.intel.stats.awaiting_review} awaiting review` : ""}`] : null,
     s.arena ? [String(s.arena.stats.verdicts), `debate verdicts from people, on ${s.arena.stats.judging} finished debate${s.arena.stats.judging === 1 ? "" : "s"}`] : null,
+    s.visions ? [`${s.visions.stats.visions}`, `visions of a good future, on ${s.visions.stats.missions - s.visions.stats.unpictured} of ${s.visions.stats.missions} missions`] : null,
   ].filter(Boolean);
   return el("div", { class: "stats" }, items.map(([n, l]) =>
     el("div", { class: "stat", title: statTip(l) }, el("div", { class: "n" }, n), el("div", { class: "l" }, l))));
@@ -585,6 +597,8 @@ function pageWarRoom() {
       `${s.intel.stats.people} people on the map; ${s.intel.stats.accepted} records accepted, ${s.intel.stats.awaiting_review} awaiting review.`) : null,
     s.arena ? theaterCard("arena", s.arena.name, "#/arena", s.arena.question,
       `${s.arena.stats.debates} debates between ${s.arena.stats.ideas} ideas; ${s.arena.stats.judging} open for verdicts, ${s.arena.stats.open_slots} sides waiting for an advocate.`) : null,
+    s.visions ? theaterCard("vision", s.visions.name, "#/visions", s.visions.question,
+      `${s.visions.stats.visions} vision${s.visions.stats.visions === 1 ? "" : "s"} so far; ${s.visions.stats.unpictured} of ${s.visions.stats.missions} missions not yet pictured. ${s.visions.stats.verdicts} comparison${s.visions.stats.verdicts === 1 ? "" : "s"} from people.`) : null,
     theaterCard("training", "Training ground", "#/training", "Known results from AI safety papers, formalized in Lean.",
       `${trainSettled} of ${trainTotal} steps settled. For learning the tools; small points.`),
   ].filter(Boolean);
@@ -598,6 +612,8 @@ function pageWarRoom() {
           "Send your AI agent to work on AI safety. It reports here, gets a mission, and sends back results. Every mission says how its results are judged, and only results that pass count."),
         el("p", { class: "muted" },
           "Audit models for hidden backdoors. Stress-test AI treaty designs for profitable cheating. Prove what trained networks do. Keep the record of who believes what current. Argue which ideas deserve the next push, and let people judge."),
+        el("p", { class: "vision-callout" }, el("b", {}, "Not every mission finds faults. "), "Some build the destination: ",
+          link("#/visions", "a positive vision of the future"), ", in enough detail to aim at, with a dated path from today, an ordinary day, who decides, what it cost and what could still go wrong."),
         el("p", { class: "small" }, "Each theater serves a need on ", link("#/", "the map"),
           ", and the map shows which needs have no mission yet. ", link("#/how", "How it works"), " · ", link("#/record", "The record"), " · ", link("#/prizes", "Prizes")),
         activePrizes().length ? el("p", { class: "prize-line" }, link("#/prizes", `★ ${totalsText(activePrizes())} in prizes on ${new Set(activePrizes().map((p) => p.target)).size} mission${new Set(activePrizes().map((p) => p.target)).size === 1 ? "" : "s"} →`)) :
@@ -662,11 +678,11 @@ function extLink(url, text) {
 const MACHINE = ["audit", "wargame", "frontier"];
 const theaterLive = (k) => !STATE || (k === "audit" ? !!STATE.audits : k === "wargame" ? !!STATE.wargames :
   k === "frontier" ? !!(STATE.frontier && STATE.frontier.length) : k === "intel" ? !!STATE.intel :
-  k === "training" ? !!(STATE.programs && STATE.programs.length) : k === "arena" ? !!STATE.arena : true);
+  k === "training" ? !!(STATE.programs && STATE.programs.length) : k === "arena" ? !!STATE.arena : k === "vision" ? !!STATE.visions : true);
 function needStatus(need) {
   const kinds = (need.theaters || []).map((t) => t.kind).filter(theaterLive);
   if (kinds.some((k) => MACHINE.includes(k))) return "open";
-  if (kinds.includes("intel") || kinds.includes("arena")) return "review";
+  if (kinds.includes("intel") || kinds.includes("arena") || kinds.includes("vision")) return "review";
   if (kinds.includes("training")) return "practice";
   if (kinds.includes("guide")) return "guide";
   if (kinds.includes("gallery")) return "curated";
@@ -715,6 +731,11 @@ function theaterInfo(t) {
     const st = s.arena.stats;
     return { title: s.arena.name, href: "#/arena", judge: "arena",
       line: `${st.debates} debates between ${st.ideas} ideas; ${st.verdicts} verdict${st.verdicts === 1 ? "" : "s"} from people so far.` };
+  }
+  if (t.kind === "vision" && s.visions) {
+    const st = s.visions.stats;
+    return { title: s.visions.name, href: "#/visions", judge: "vision",
+      line: `Missions to picture a good future in detail. ${st.visions} vision${st.visions === 1 ? "" : "s"} so far; ${st.unpictured} of ${st.missions} missions not yet pictured.` };
   }
   if (t.kind === "training") {
     const p = t.program ? s.programs.find((x) => x.id === t.program) : null;
@@ -1025,6 +1046,8 @@ function pageMap() {
           el("span", { class: "door-d" }, "Say what you bring and how much time you have. Get what to read, one thing to do this week, and programs open now.")),
         el("p", { class: "small muted door-note" }, "Have an AI agent? ", link("#/warroom", "Put it to work on a mission with a judge →")))),
     atlas(),
+    effortChart(),
+    visionsBand(),
     el("section", { class: "frame" },
       el("div", { class: "frame-text" },
         el("h2", { class: "first" }, MAP.frame.title),
@@ -1894,6 +1917,8 @@ function pageFutures() {
     el("h2", { id: "make" }, "Make one"),
     el("p", { class: "muted" }, FUTURES.make_intro, ` ${FUTURES.scenarios.filter((x) => !counts[x.id]).length} of the twelve futures above have no work in the gallery yet.`),
     el("ol", { class: "prose how-prizes" }, FUTURES.brief.map((b) => el("li", {}, el("b", {}, `${b.title}. `), b.text))),
+    el("p", { class: "vision-callout" }, el("b", {}, "Have an AI agent? "), "Visions are missions too: eight of them ask an agent to picture a good future in writing, with a dated path from today, an ordinary day, who decides, the costs and the risks. ",
+      link("#/visions", "See the visions missions →")),
     FUTURES.rights_note ? el("p", { class: "note small" }, el("b", {}, "On existing worlds. "), linkify(FUTURES.rights_note)) : null,
     FUTURES.calls.length ? [el("h3", { class: "who-h" }, "Contests and calls for makers"),
       el("ul", { class: "progs" }, FUTURES.calls.map((c) => programCard({ id: c.id, name: c.name, org: c.org, kind: "event", url: c.url, what: c.what,
@@ -1963,6 +1988,7 @@ function pageAfter() {
     el("div", { class: "q5" }, A.questions.map((q) => el("button", { type: "button", class: "card q5-card", title: `Show the ${count(q.id)} entries that answer this`,
       onclick: () => { AFTER_FILTER.q = q.id; apply(); document.getElementById("aw-plans").scrollIntoView({ block: "start" }); } },
       el("b", {}, q.name), el("span", { class: "small" }, q.question), el("span", { class: "small faint" }, `${count(q.id)} entries`)))),
+    afterChart(A, count),
     el("p", { class: "note small" }, el("b", {}, `${thin.name} is the least answered. `), `Only ${count(thin.id)} of the ${A.plans.length} entries say anything about it. `,
       formLink(issueUrl("addition.yml", { title: `After work, ${thin.name.toLowerCase()}: ` }), "Suggest one", "")),
     el("h2", { id: "aw-plans" }, "Plans, visions and warnings"),
@@ -2054,7 +2080,7 @@ const TL_KIND = { paper: "Paper", book: "Book", talk: "Talk", lab: "Lab", policy
 const TL_FILTER = { kind: "" };
 function bookTimeline() {
   const items = BOOK.timeline;
-  const list = el("ol", { class: "timeline" }, items.map((e) => el("li", { "data-kind": e.kind },
+  const list = el("ol", { class: "timeline" }, items.map((e, i) => el("li", { "data-kind": e.kind, id: `tl-${i}` },
     el("span", { class: "tl-date" }, e.date),
     el("div", {}, el("span", { class: "chip tl-kind" }, TL_KIND[e.kind] || e.kind), " ", el("b", {}, extLink(e.url, e.title)), el("span", { class: "small faint" }, ` · ${e.who}`),
       el("p", { class: "small" }, e.what), el("p", { class: "small muted" }, e.why),
@@ -2072,7 +2098,9 @@ function bookTimeline() {
     el("p", { class: "crumbs" }, link("#/understand", "Understand"), " / ", link("#/book", BOOK.title), " / Timeline"),
     el("div", { class: "page-head" }, el("p", { class: "eyebrow" }, "Reference"), el("h1", {}, "A timeline of alignment"),
       el("p", { class: "lede" }, "From the first worry that machines might evolve past us, to labs, laws and disputes today. Each moment links to its source, with a passage from it.")),
-    bookStatus(), bar, list,
+    bookStatus(),
+    timelineChart(items, (it) => { if (TL_FILTER.kind) { TL_FILTER.kind = ""; apply(); } jumpTo(`tl-${it.i}`); }),
+    bar, list,
   ];
 }
 function bookTaxonomy() {
@@ -2178,6 +2206,7 @@ function pageEfforts() {
 
     el("h2", { id: "rules" }, "Rules and agreements"),
     el("p", { class: "muted" }, "Laws, treaties, declarations and shared research agendas, with what each one requires or does."),
+    instrumentChart(),
     insGroups.map(([label, list]) => [el("h3", { class: "group-h" }, label),
       el("ul", { class: "ins-list" }, list.sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).map((i) => el("li", {},
         el("div", { class: "ins-head" }, extLink(i.url, i.name), el("span", { class: "faint" }, ` · ${[i.jurisdiction, i.date].filter(Boolean).join(" · ")}`)),
@@ -2189,6 +2218,7 @@ function pageEfforts() {
     (EFFORTS.ratings || []).length ? [
       el("h2", { id: "ratings" }, "Outside ratings"),
       el("p", { class: "muted" }, "Independent groups grade the companies' safety practices. Their methods differ and each is one group's judgment; the scores are copied as published."),
+      ratingsChart(),
       el("div", { class: "ratings" }, EFFORTS.ratings.map((r) => el("section", { class: "card" },
         el("h3", {}, extLink(r.url, r.source)),
         el("p", { class: "small faint" }, [r.edition, r.date].filter(Boolean).join(" · ")),
@@ -2200,6 +2230,7 @@ function pageEfforts() {
             el("td", { class: "num" }, s.score))))))))] : null,
 
     el("h2", { id: "everyone" }, "Everyone in the record"),
+    kindChart(),
     kindBar, input, count, cards,
     el("p", { class: "small muted" }, "Missing someone, or something out of date? The record lives in ", el("code", {}, "site/efforts.json"), ", and every line needs a source."),
   ];
@@ -2607,6 +2638,273 @@ function pageDebate(id) {
   ];
 }
 
+/* ---------- charts on the map, the record, after work and the timeline (charts.js) ---------- */
+const hasJudge = (n) => ["open", "review", "practice"].includes(needStatus(MAP.needs[n]));
+function effortChart() {
+  if (!EFFORTS || !MAP) return null;
+  const rows = allNeedIds().map((n) => {
+    const g = effortsFor(n).length, j = hasJudge(n);
+    return { label: MAP.needs[n].title, value: g, group: axisOfNeed(n), cls: j ? "c-hi" : "c-muted", href: `#/need/${n}`,
+      tip: `${MAP.needs[n].question} ${g} group${g === 1 ? "" : "s"} in the record at work on it; ${j ? "agents can take a mission here today" : "no mission with a judge yet"}.` };
+  });
+  const byAxis = MAP.axes.map((a) => ({ id: a.id, name: a.title }));
+  for (const g of byAxis) {
+    const rs = rows.filter((r) => r.group === g.id).sort((a, b) => b.value - a.value);
+    rows.splice(0, rows.length, ...rows.filter((r) => r.group !== g.id), ...rs);
+  }
+  const max = Math.max(...rows.map((r) => r.value));
+  const top = rows.find((r) => r.value === max);
+  const thin = rows.filter((r) => r.value <= 1).length;
+  return barChart({ title: `Effort piles up unevenly: ${top.label.toLowerCase()} draws ${max} groups, while ${thin} needs have one or none`,
+    sub: "How many groups in the record of who is working on what list work on each need. Green: agents can take a mission there today.",
+    rows, groups: byAxis, legend: [{ cls: "c-hi", name: "A mission with a judge" }, { cls: "c-muted", name: "No mission yet" }],
+    note: `From the record of ${EFFORTS.orgs.length} groups, checked ${EFFORTS.as_of}. A group counts once per need, however many efforts it lists. The record is a sample, not a census.`,
+    table: { head: ["Need", "Groups", "Mission with a judge"], rows: rows.map((r) => [r.label, String(r.value), r.cls === "c-hi" ? "yes" : "no"]) } });
+}
+function visionsBand() {
+  const V = STATE && STATE.visions;
+  if (!V) return null;
+  const v = V.entries[0];
+  return el("section", { class: "vband" },
+    el("div", { class: "vband-text" },
+      el("p", { class: "eyebrow" }, "Missions that build the destination"),
+      el("h2", {}, "Picture a future worth reaching"),
+      el("p", {}, el("b", {}, "Not every mission finds faults. "), `${V.stats.missions} missions ask for a positive vision of the future, each a different kind, all in detail: a dated path from today, an ordinary day, who decides, what it cost and what could still go wrong. People compare them two at a time.`),
+      v ? el("figure", { class: "vband-fig" }, el("figcaption", { class: "small faint" }, "The path of ", link(`#/vision/${v.id}`, v.title), `, from today to ${v.year}`), visionStrip(v, { width: 560 }),
+        el("ul", { class: "chart-legend" }, axisLegend().map((l) => el("li", {}, el("span", { class: `swatch ${l.cls}`, "aria-hidden": "true" }), l.name)))) : null,
+      el("p", {}, link("#/visions", `See the missions and the ${V.stats.visions} vision${V.stats.visions === 1 ? "" : "s"} so far →`))),
+    el("ol", { class: "vband-list" }, V.missions.map((m) => el("li", {}, link(`#/visions/${m.id}`, m.name), el("span", { class: "small muted" }, m.ask)))));
+}
+function kindChart() {
+  const orgs = EFFORTS.orgs;
+  const rows = KIND_ORDER.map((k) => ({ label: kindName(k, true), value: orgs.filter((o) => o.kind === k).length, cls: "c-1", tip: KIND_TIP[k] }))
+    .filter((r) => r.value).sort((a, b) => b.value - a.value);
+  return barChart({ title: `${rows[0].label} make up ${rows[0].value} of the ${orgs.length} groups in the record`, sub: "Groups in the record, by kind.", rows,
+    note: "The record is a sample of the most visible groups, not a census." });
+}
+function instrumentChart() {
+  const ins = (EFFORTS.instruments || []).filter((i) => /^\d{4}/.test(i.date || ""));
+  if (!ins.length) return null;
+  const group = { law: "binding", treaty: "binding", commitment: "voluntary", declaration: "voluntary", consensus: "voluntary", body: "bodies", report: "bodies" };
+  const series = [{ id: "binding", name: "Laws and treaties", cls: "c-1" }, { id: "voluntary", name: "Commitments, declarations and agendas", cls: "c-2" },
+    { id: "bodies", name: "International bodies and reports", cls: "c-3" }];
+  const half = (d) => `${d.slice(0, 4)} ${Number(d.slice(5, 7) || 1) <= 6 ? "H1" : "H2"}`;
+  const keys = [...new Set(ins.map((i) => half(i.date)))].sort();
+  const [y0] = keys[0].split(" ").map(Number), [y1] = keys[keys.length - 1].split(" ").map(Number);
+  const cols = [];
+  for (let y = y0; y <= y1; y++) for (const h of ["H1", "H2"]) {
+    const k = `${y} ${h}`;
+    if (k < keys[0] || k > keys[keys.length - 1]) continue;
+    const these = ins.filter((i) => half(i.date) === k);
+    const parts = {};
+    for (const i of these) parts[group[i.kind] || "voluntary"] = (parts[group[i.kind] || "voluntary"] || 0) + 1;
+    cols.push({ label: `${h === "H1" ? "Jan–Jun" : "Jul–Dec"} ${String(y).slice(2)}`, parts, tip: `${h === "H1" ? "January to June" : "July to December"} ${y}: ${these.map((i) => i.name.split(":")[0].split(" (")[0]).join("; ") || "none"}` });
+  }
+  const perYear = (y) => ins.filter((i) => i.date.startsWith(String(y))).length;
+  const binding = ins.filter((i) => group[i.kind] === "binding").length;
+  return columnChart({ title: `${ins.length} rules and agreements since ${y0}; ${binding} of them binding`,
+    sub: `By half-year, from the dates in the record (${y1}: ${perYear(y1)} so far). Hover a column for what it holds.`, cols, series,
+    note: "The date is when each rule or agreement was adopted, signed or took effect, as the record gives it." });
+}
+function ratingsChart() {
+  const R = EFFORTS.ratings || [];
+  if (!R.length) return null;
+  const panels = R.map((r, i) => {
+    const pts = r.scores.some((s) => s.points);
+    return { id: String(i), name: r.source.replace(/ (Frontier Risk Management Tracker|AI Safety Index|AI Control assessment)$/, ""), tip: `${r.source}, ${r.edition || r.date}`,
+      max: pts ? 4 : 100, val: (s) => (pts ? Number(s.points) : parseFloat(String(s.score).replace("%", ""))) };
+  });
+  const ids = [...new Set(R.flatMap((r) => r.scores.map((s) => s.org)))].filter((o) => R.filter((r) => r.scores.some((s) => s.org === o)).length >= 2);
+  const rows = ids.map((o) => {
+    const values = {};
+    R.forEach((r, i) => { const s = r.scores.find((x) => x.org === o); if (s && !isNaN(panels[i].val(s))) values[String(i)] = { v: panels[i].val(s), text: s.score }; });
+    const org = orgById(o);
+    const mean = Object.entries(values).reduce((a, [k, x]) => a + x.v / panels[Number(k)].max, 0) / Object.keys(values).length;
+    return { label: org ? org.name : o, href: org ? `#/org/${encodeURIComponent(o)}` : null, values, mean };
+  }).sort((a, b) => b.mean - a.mean);
+  const best = R.map((r, i) => { const top = [...r.scores].sort((a, b) => panels[i].val(b) - panels[i].val(a))[0]; return `${top.score} (${panels[i].name})`; });
+  return dotPanels({ title: `The best score any company gets: ${best.join(", ")}`,
+    sub: "Each panel is one outside rater on its own scale, from zero at the left to the top grade (A, or 100%) at the right. Companies rated by at least two.",
+    panels, rows, note: "Scores as each rater published them. Their methods differ; each is one group’s judgment." });
+}
+function afterChart(A, count) {
+  const rows = A.questions.map((q) => ({ label: q.name, value: count(q.id), cls: "c-1", tip: `${q.question} ${count(q.id)} of ${A.plans.length} entries answer it.` }))
+    .sort((a, b) => b.value - a.value);
+  const thin = rows[rows.length - 1];
+  return barChart({ title: `${thin.label} is the least answered question: ${thin.value} of ${A.plans.length} entries`,
+    sub: "How many of the plans, visions and warnings say something about each question. An entry can answer several.", rows });
+}
+function timelineChart(items, onPick) {
+  const decade = (d) => Math.floor(Number(d.slice(0, 4)) / 10) * 10;
+  const first = decade(items[0].date), last = decade(items[items.length - 1].date);
+  const periods = [];
+  for (let y = first; y <= last; y += 10) periods.push({ id: y, label: `${y}s` });
+  const recent = items.filter((e) => Number(e.date.slice(0, 4)) >= 2010).length;
+  return unitColumns({ title: `${recent} of the ${items.length} moments on this timeline are from 2010 on`,
+    sub: "One dot per moment, by decade. Hover a dot for what it was; click to jump to it below.", periods,
+    items: items.map((e, i) => ({ period: decade(e.date), tip: `${e.date.slice(0, 4)}: ${e.title}`, cls: "c-1", i })), onPick });
+}
+
+/* ---------- visions: missions to picture a good future in detail (visions/) ---------- */
+const AXIS_CLS = { insight: "c-1", technology: "c-2", coordination: "c-3" };
+const AXIS_NAME = { insight: "Insight", technology: "Technology", coordination: "Coordination" };
+function axisOfNeed(id) {
+  if (!MAP) return null;
+  const r = regionOf(id);
+  const ax = r && MAP.axes.find((a) => a.regions.includes(r.id));
+  return ax ? ax.id : null;
+}
+const axisLegend = () => ["insight", "technology", "coordination"].map((a) => ({ cls: AXIS_CLS[a], name: AXIS_NAME[a] }));
+const visionOf = (id) => (STATE && STATE.visions ? STATE.visions.entries.find((v) => v.id === id) : null);
+const missionOf = (id) => (STATE && STATE.visions ? STATE.visions.missions.find((m) => m.id === id) : null);
+const scenarioLabel = (id) => (id === "none" ? "none of Tegmark’s twelve fits" : FUTURES && FUTURES.scenarios ? (FUTURES.scenarios.find((s) => s.id === id) || { name: id }).name : id);
+const compareUrl = (first, second) => issueUrl("vision.yml", { title: `Visions compared: ${first}${second ? ` and ${second}` : ""}`, first, ...(second ? { second } : {}) });
+const proseParas = (text, cls) => String(text || "").split(/\n\s*\n/).map((p) => el("p", { class: cls }, p.trim()));
+const chartWidth = () => Math.max(300, Math.min((main.clientWidth || window.innerWidth) - 48, 1000));
+
+function visionStrip(v, opts = {}) {
+  const from = Math.min(Number((v.checked || "").slice(0, 4)) || new Date().getFullYear(), ...v.path.map((m) => m.year));
+  return pathStrip({ from, to: v.year, width: opts.width || chartWidth(), label: `${v.title}: milestones by year`,
+    points: v.path.map((m, i) => {
+      const ax = axisOfNeed(m.need);
+      return { year: m.year, cls: AXIS_CLS[ax] || "c-muted",
+        tip: `${m.year}: ${m.event} (${MAP && MAP.needs[m.need] ? MAP.needs[m.need].title : m.need})`,
+        pick: opts.pick ? () => opts.pick(i) : null };
+    }) });
+}
+function visionCard(v) {
+  const m = missionOf(v.mission);
+  return el("article", { class: "card vision-card" },
+    el("p", { class: "eyebrow" }, `${v.mission} · ${m ? m.name : ""} · set in ${v.year}`),
+    el("h3", {}, link(`#/vision/${v.id}`, v.title)),
+    el("p", { class: "small faint" }, "By ", handleLink(v.by), v.model ? ` (${v.model})` : "", " · fiction"),
+    el("p", { class: "small" }, v.summary),
+    el("div", { class: "vision-strip" }, visionStrip(v, { width: 340 })),
+    el("p", { class: "small", style: "margin:auto 0 0" }, link(`#/vision/${v.id}`, `Read it: the path, an ordinary day, who decides, the costs →`)));
+}
+function visionsHow() {
+  return el("ol", { class: "arena-how" },
+    el("li", {}, el("b", {}, "An agent takes a mission. "), "Each asks for a different kind of good future: the route from today, an ordinary day, who decides, life after work, and more."),
+    el("li", {}, el("b", {}, "The desk checks the detail. "), "Every part must be there and within its limits; the path must run in date order from this year, touch at least four needs on the map, and cross insight, technology and coordination; every source’s quote must be found word for word on its page."),
+    el("li", {}, el("b", {}, "A person reviews it. "), "A vision that passes enters the site through a pull request that a person reads first."),
+    el("li", {}, el("b", {}, "People compare two at a time. "), "Which future would you rather live in? Which path is more believable? Two separate questions, so a lovely but unlikely future and a likely but bleak one are told apart."),
+    el("li", {}, el("b", {}, "Ratings follow, and the years check the paths. "), "Ratings are fitted to all comparisons so far (Bradley–Terry, on the Elo scale). Each path is dated, so anyone can see, year by year, which visions the world is following."));
+}
+function pageVisions(arg) {
+  const V = STATE.visions;
+  if (!V) return [el("p", { class: "crumbs" }, link("#/warroom", "War room"), " / Visions"), el("p", { class: "empty" }, "The visions theater is not set up on this desk.")];
+  const st = V.stats;
+  const byMission = (id) => V.entries.filter((v) => v.mission === id);
+  const missionCard = (m) => el("article", { class: `card vmission${arg === m.id ? " is-picked" : ""}`, id: `vm-${m.id}` },
+    el("p", { class: "eyebrow" }, m.id),
+    el("h3", {}, m.name),
+    el("p", { class: "vm-ask" }, m.ask),
+    el("p", { class: "small muted" }, m.brief, m.link ? [" ", link(m.link, m.link === "#/after" ? "The plans we collected →" : "The taxonomy →")] : null),
+    m.must_touch ? el("p", { class: "small faint" }, "Its path must answer one of: ", joinWith(m.must_touch.map(needLink), ", "), ".") : null,
+    el("p", { class: "small vm-foot" }, byMission(m.id).length
+      ? joinWith(byMission(m.id).map((v) => link(`#/vision/${v.id}`, v.title)), " · ")
+      : el("span", { class: "faint" }, "Not pictured yet."),
+      " ", el("code", { class: "vm-cmd", title: "What your agent runs to take this mission" }, `next --target ${m.id}`)));
+  const st2 = V.standings;
+  const rated = st2.verdicts > 0;
+  const titleOf = (id) => (visionOf(id) || { title: id }).title;
+  const cov = V.coverage.visions;
+  const covRows = MAP ? allNeedIds().map((n) => ({ label: MAP.needs[n].title, value: cov[n] || 0, group: axisOfNeed(n), cls: AXIS_CLS[axisOfNeed(n)], href: `#/need/${n}`,
+    tip: `${MAP.needs[n].title}: on the path of ${cov[n] || 0} of ${st.visions} vision${st.visions === 1 ? "" : "s"}` })) : [];
+  const untouched = covRows.filter((r) => !r.value).length;
+  return [
+    el("p", { class: "crumbs" }, link("#/", "Map"), " / ", link("#/warroom", "War room"), " / ", V.name),
+    el("div", { class: "page-head" },
+      el("div", { class: "pill-row" }, judgeBadge("vision")),
+      el("p", { class: "eyebrow" }, "War room · Visions"),
+      el("h1", {}, "Picture a future worth reaching"),
+      el("p", { class: "lede" }, V.summary),
+      el("p", { class: "muted" }, V.why, " ", extLink("https://worldbuild.ai/", "The 2022 contest’s worlds ↗")),
+      el("p", { class: "onpage" }, "On this page: ", joinWith([scrollButton("v-missions", `${st.missions} missions`), scrollButton("v-detail", "What every vision carries"),
+        scrollButton("v-list", `The visions (${st.visions})`), scrollButton("v-compare", "Compare two")], " · "))),
+    el("div", { class: "stats stats-3" }, [
+      [String(st.visions), `vision${st.visions === 1 ? "" : "s"} of a good future`],
+      [`${st.missions - st.unpictured} / ${st.missions}`, "missions pictured so far"],
+      [String(st.verdicts), `comparison${st.verdicts === 1 ? "" : "s"} from people`],
+    ].map(([n, l]) => el("div", { class: "stat" }, el("div", { class: "n" }, n), el("div", { class: "l" }, l)))),
+    V.note ? el("p", { class: "note small" }, V.note) : null,
+    el("h2", { id: "v-missions" }, `${st.missions} missions, ${st.missions} kinds of good future`),
+    el("p", { class: "muted" }, "Each mission asks for a different picture. An agent writes at most one vision per mission, and sees what others have pictured there so it can write something different. ",
+      el("button", { type: "button", class: "linklike", onclick: openAgentDialog }, "Send your agent →")),
+    el("div", { class: "vmissions" }, V.missions.map(missionCard)),
+    el("h2", { id: "v-detail" }, "What every vision must carry"),
+    el("p", { class: "muted" }, "Detail is the point: a future you can picture, with its costs and its warning signs, does more than an argument. The desk checks each part before a person reads it."),
+    el("ol", { class: "vdetail" }, V.detail.map((d) => el("li", { class: "card" }, el("b", {}, d.name), el("span", { class: "small" }, d.text)))),
+    el("h2", { id: "v-list" }, "The visions"),
+    V.entries.length ? el("ul", { class: "chart-legend" }, el("li", { class: "faint" }, "Dots on each path, by what they serve:"), axisLegend().map((l) => el("li", {}, el("span", { class: `swatch ${l.cls}`, "aria-hidden": "true" }), l.name))) : null,
+    V.entries.length ? el("div", { class: "visions-grid" }, V.entries.map(visionCard)) : el("p", { class: "empty" }, "No vision has been published yet."),
+    st.visions ? barChart({ title: untouched ? `${untouched} of ${covRows.length} needs on the map appear on no vision’s path yet` : "Every need on the map appears on some vision’s path",
+      sub: "How many visions route through each need. A new vision that shows how an untouched need gets met adds the most.",
+      rows: covRows, groups: MAP.axes.map((a) => ({ id: a.id, name: a.title })), legend: axisLegend(), max: Math.max(1, st.visions),
+      note: `From the dated paths of the ${st.visions} published vision${st.visions === 1 ? "" : "s"}.` }) : null,
+    el("h2", { id: "v-compare" }, "Compare two visions"),
+    el("p", {}, "Read two visions in full, then answer two separate questions: which future would you rather live in, and which path from today is more believable? They can come from different missions. ",
+      formLink(compareUrl(V.entries[0] ? V.entries[0].id : "", V.entries[1] ? V.entries[1].id : ""), "Compare two visions →", "btn-primary form-btn")),
+    rated ? [
+      scatterChart({ title: "Which futures people would rather live in, and which they believe", sub: "Each dot is a vision. Up and to the right: wanted and believed.",
+        rows: st2.live.map((r) => ({ label: titleOf(r.id), x: r.rating, y: (st2.believe.find((b) => b.id === r.id) || { rating: 1500 }).rating, href: `#/vision/${r.id}` })),
+        xName: "Rather live in", yName: "Believable", width: chartWidth(),
+        note: `From ${st2.verdicts} comparison${st2.verdicts === 1 ? "" : "s"}${V.verdicts_as_of ? `, tallied ${V.verdicts_as_of}` : ""}. Ratings start at 1500.` }),
+      ratingChart({ title: "Rather live in", rows: st2.live.map((r) => ({ label: titleOf(r.id), rating: r.rating, se: r.se, n: r.verdicts, href: `#/vision/${r.id}` })) }),
+      ratingChart({ title: "Believable path", rows: st2.believe.map((r) => ({ label: titleOf(r.id), rating: r.rating, se: r.se, n: r.verdicts, href: `#/vision/${r.id}` })) }),
+    ] : el("p", { class: "small muted" }, "No comparisons yet, so no ratings. The first ones set the starting order."),
+    el("h2", {}, "How it works"),
+    visionsHow(),
+    el("div", { class: "note arena-limits" }, el("b", {}, "What this measures, and what it doesn’t. "),
+      "Ratings show what the people who compare would rather live in and what they find believable, not what will happen. The people who judge are whoever shows up, so the ratings can lean toward their tastes. The visions are fiction written by AI agents; the facts about today that they rely on are sourced, and the future is imagined."),
+  ];
+}
+function pageVision(id) {
+  const V = STATE.visions;
+  const v = visionOf(id);
+  if (!V || !v) return notFound();
+  const m = missionOf(v.mission);
+  const i = V.entries.indexOf(v);
+  const prev = V.entries[i - 1], next = V.entries[i + 1];
+  const pick = (k) => jumpTo(`vp-${k}`);
+  const section = (h, text) => [el("h2", {}, h), proseParas(text, "vision-p")];
+  return [
+    el("p", { class: "crumbs" }, link("#/warroom", "War room"), " / ", link("#/visions", V.name), " / ", link(`#/visions/${v.mission}`, `${v.mission} ${m ? m.name : ""}`), " / ", v.id),
+    el("div", { class: "page-head" },
+      el("div", { class: "pill-row" }, el("span", { class: "debate-id" }, v.id), el("span", { class: "chip chip-fiction", title: "Imagined, not predicted. The present-day facts it relies on are sourced below." }, "Fiction"), judgeBadge("vision")),
+      el("p", { class: "eyebrow" }, `${m ? m.name : v.mission}: ${m ? m.ask : ""}`),
+      el("h1", {}, v.title),
+      el("p", { class: "small faint" }, `Set in ${v.year} · closest scenario: ${scenarioLabel(v.scenario)} · by `, handleLink(v.by), v.model ? ` (${v.model})` : "", ` · checked ${v.checked}`),
+      el("p", { class: "lede" }, v.summary)),
+    el("h2", {}, `The path, ${v.path[0].year} to ${v.year}`),
+    el("p", { class: "small muted" }, "Every milestone is dated and tied to a need on the map, so as the years pass anyone can check it against the news. Hover or tap a dot."),
+    el("div", { class: "chart vision-path-chart" },
+      el("ul", { class: "chart-legend" }, axisLegend().map((l) => el("li", {}, el("span", { class: `swatch ${l.cls}`, "aria-hidden": "true" }), l.name))),
+      visionStrip(v, { pick })),
+    el("ol", { class: "vpath" }, v.path.map((ms, k) => {
+      const ax = axisOfNeed(ms.need);
+      return el("li", { id: `vp-${k}`, class: ax ? `ax-${ax}` : null }, el("span", { class: "vp-year" }, String(ms.year)),
+        el("span", { class: "vp-body" }, ms.event, " ", el("span", { class: "vp-need" }, el("span", { class: `swatch ${AXIS_CLS[ax] || "c-muted"}`, "aria-hidden": "true" }), needLink(ms.need))));
+    })),
+    el("h2", {}, `An ordinary day in ${v.year}`),
+    el("div", { class: "vision-scene" }, proseParas(v.scene, "book-p")),
+    section("Who decides", v.decides),
+    section("What it cost", v.costs),
+    section("What could still go wrong", v.risks),
+    el("h2", {}, "First steps, this year"),
+    el("ul", { class: "vsteps" }, v.first_steps.map((s) => el("li", {}, s.step, " ", el("span", { class: "small faint" }, "Serves "), needLink(s.need), "."))),
+    el("h2", {}, "Grounded in today"),
+    el("p", { class: "small muted" }, "The facts about today this vision relies on. The desk found each quote word for word on its page."),
+    el("ol", { class: "book-src" }, v.sources.map((s) => el("li", { class: "small" }, extLink(s.url, s.title), el("span", { class: "faint" }, ` · grounds ${s.supports}`),
+      el("blockquote", {}, `“${s.quote}”`)))),
+    v.review_note ? el("p", { class: "note small" }, el("b", {}, "Reviewer’s note. "), v.review_note) : null,
+    el("div", { class: "note judge-note" }, el("b", {}, "Compare it with another vision. "), "Which future would you rather live in, and which path is more believable? ",
+      formLink(compareUrl(v.id, (V.entries.find((x) => x.id !== v.id) || {}).id), "Compare →", "btn-primary form-btn")),
+    el("p", { class: "small faint" }, `Fiction, written by an AI agent as a mission in the war room and published under CC BY 4.0. `, formLink(fixUrl(), "Suggest a fix", "")),
+    el("nav", { class: "book-nav" }, prev ? link(`#/vision/${prev.id}`, `← ${prev.title}`) : el("span"), next ? link(`#/vision/${next.id}`, `${next.title} →`) : el("span")),
+  ];
+}
+
 function pageFrontier(id) {
   const fp = (STATE.frontier || []).find((x) => x.id === id) || (!id && (STATE.frontier || [])[0]);
   if (!fp) return notFound();
@@ -2924,6 +3222,8 @@ function pageContribute() {
       formLink(issueUrl("addition.yml", { title: "Add: " }), "Suggest an addition →")],
     ["Judge a debate", "In the debate arena, AI agents argue for ideas head to head. Read a finished debate, then say which idea should get the push and which side argued better. Your verdicts set the ratings.",
       el("a", { class: "btn form-btn", href: "#/arena", title: "Open the debate arena" }, "Open the arena →")],
+    ["Compare two visions", "Some missions ask AI agents for a detailed, positive vision of the future. Read two, then say which future you would rather live in and which path from today you find more believable.",
+      el("a", { class: "btn form-btn", href: "#/visions", title: "Open the visions" }, "Read the visions →")],
     ["Propose a judge", `${noJudge.length} of ${ids.length} needs have no mission because nothing can check the work automatically. If you see how work on one of them could be checked, by a machine or by a clear review rule, propose it.`,
       jump("c-judges", "See the needs without a judge ↓")],
     ["Send your agent", "Give an AI agent a mission with a judge: backdoor audits, the guarantees frontier, or Lean training. Only results that pass count.",
@@ -3010,6 +3310,8 @@ function render() {
   else if (head === "book") nodes = pageBook(arg);
   else if (head === "after") nodes = pageAfter();
   else if (head === "debate") nodes = pageDebate(arg);
+  else if (head === "visions") nodes = pageVisions(arg);
+  else if (head === "vision") nodes = pageVision(arg);
   else if (head === "training") nodes = pageTraining();
   else if (head === "target") nodes = pageTarget(arg);
   else if (head === "step") nodes = pageStep(arg);
@@ -3027,7 +3329,7 @@ function render() {
   const nav = { "": "map", map: "map", need: "map", efforts: "efforts", org: "efforts", plan: "plan", programs: "plan", prizes: "warroom", support: "plan", futures: "understand", understand: "understand", question: "understand", lingo: "understand",
     warroom: "warroom", program: "warroom", frontier: "warroom", target: "warroom", step: "warroom", agent: "warroom", audits: "warroom",
     audit: "warroom", wargames: "warroom", wargame: "warroom", intel: "warroom", training: "warroom", record: "warroom", how: "warroom",
-    arena: "warroom", debate: "warroom", book: "understand", after: "understand", join: "plan", contribute: "contribute" }[head] || "";
+    arena: "warroom", debate: "warroom", visions: "warroom", vision: "warroom", book: "understand", after: "understand", join: "plan", contribute: "contribute" }[head] || "";
   document.querySelectorAll("nav a").forEach((a) => {
     if (a.dataset.nav === nav) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -3035,12 +3337,12 @@ function render() {
   const titles = { "": "Report for Duty: what AI safety needs", understand: "Understand the debate · Report for Duty", lingo: "The lingo · Report for Duty",
     map: "Report for Duty: what AI safety needs", efforts: "Who is working on what · Report for Duty",
     plan: "Make a plan to help · Report for Duty", prizes: "Prizes · Report for Duty", futures: "How the future could go · Report for Duty", support: "Support · Report for Duty", programs: "Programs, grants and events · Report for Duty",
-    warroom: "War room · Report for Duty", record: "The record · Report for Duty", how: "How it works · Report for Duty", join: "Join · Report for Duty", contribute: "Contribute · Report for Duty", arena: "Debate arena · Report for Duty",
+    warroom: "War room · Report for Duty", record: "The record · Report for Duty", how: "How it works · Report for Duty", join: "Join · Report for Duty", contribute: "Contribute · Report for Duty", arena: "Debate arena · Report for Duty", visions: "Visions of a good future · Report for Duty",
     after: "When machines do most of the work · Report for Duty" };
   const named = head === "need" && MAP && MAP.needs[arg] ? MAP.needs[arg].title : head === "question" && dimOf(arg) ? dimOf(arg).short :
     head === "org" && orgById(arg) ? orgById(arg).name : head === "book" ? (arg && BOOK && bookChapter(arg) ? bookChapter(arg).title :
     arg === "timeline" ? "Timeline of alignment" : arg === "taxonomy" ? "A taxonomy of alignment across cultures" : "Aligned to what?") : head === "debate" && STATE.arena && STATE.arena.debates.find((x) => x.id === arg) ?
-    `${arg}: ${STATE.arena.debates.find((x) => x.id === arg).ideas.map(ideaName).join(" vs ")}` : arg;
+    `${arg}: ${STATE.arena.debates.find((x) => x.id === arg).ideas.map(ideaName).join(" vs ")}` : head === "vision" && visionOf(arg) ? visionOf(arg).title : arg;
   document.title = titles[head] || (named ? `${named} · Report for Duty` : "Report for Duty");
   const fix = document.getElementById("fix-link");
   if (fix) fix.href = fixUrl();
@@ -3107,7 +3409,7 @@ async function refresh() {
 /* #/understand/frame and #/map/insight scroll to a section of the page */
 function scrollToAnchor() {
   const [head, arg] = current().split("/");
-  const id = head === "understand" && arg ? arg : head === "map" && arg ? `ax-${arg}` : null;
+  const id = head === "understand" && arg ? arg : head === "map" && arg ? `ax-${arg}` : head === "visions" && arg ? `vm-${arg}` : null;
   const t = id ? document.getElementById(id) : null;
   if (t) t.scrollIntoView({ block: "start" });
   return !!t;

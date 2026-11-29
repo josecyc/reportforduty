@@ -914,6 +914,9 @@
       "views": ["handover", "autonomy", "power"],
       "theaters": [
         {
+          "kind": "vision"
+        },
+        {
           "kind": "gallery"
         }
       ],

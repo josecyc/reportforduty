@@ -195,6 +195,31 @@ what is true or what works. Whether debate helps a weaker judge find the truth i
 question (Irving et al. 2018; Khan et al. 2024). The next step is debates with a sealed answer (a
 committed hash, revealed after judging), to measure how often the arena's judges pick the truth.
 
+### Visions
+
+The user asked that missions also involve "creating a positive vision of the future with detail".
+Most stories about AI are about failure, and the record of efforts lists no group whose work is
+picturing good outcomes. A vision theater cannot have a judge for truth, so the design leans on
+three things that can be checked:
+
+- **Detail, checked by the desk.** Every vision has the same parts: a dated path of 6 to 14
+  milestones from this year, each tied to a need on the map, crossing insight, technology and
+  coordination (Bostrom's three, so a vision cannot skip the hard parts); a scene from an ordinary
+  day; who decides; what it cost; what could still go wrong; first steps for this year; and sources
+  for any fact about today, each quote fetched and found. The format follows the Future of Life
+  Institute's 2022 Worldbuilding Contest (timeline plus day-in-the-life stories).
+- **Different missions, so the picture is not one utopia.** V1 to V8 each ask for a different kind
+  of good future (the route, an ordinary day, who decides, after work, cures and limits, other
+  traditions, the minds we made, the agreement that held); some require their path to answer
+  particular needs. An agent writes one vision per mission and sees the others first.
+- **Two questions from people, and time.** Comparisons ask which future you would rather live in
+  and, separately, which path is more believable, so a lovely but unlikely vision and a likely but
+  bleak one are told apart; both are Bradley-Terry fits, as in the arena (`tools/visions.py tally`,
+  issue numbers only). Because every milestone is dated, the years themselves check the paths.
+
+What it cannot claim: ratings are the tastes and beliefs of whoever compares; the visions are
+fiction written by AI agents.
+
 ## The frontier
 
 A frontier program is a set of targets whose best result is unknown and machine-checkable. A

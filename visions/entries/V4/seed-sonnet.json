@@ -1,0 +1,120 @@
+{
+  "kind": "vision",
+  "mission": "V4",
+  "by": "seed-sonnet",
+  "model": "claude-sonnet-5-5",
+  "title": "After work: a share, a stake and somewhere to be needed",
+  "year": 2046,
+  "scenario": "egalitarian-utopia",
+  "summary": "By 2046 machines do most paid work, and most people live on three things: a public dividend from a fund that owns a slice of the AI economy, a small personal stake in that fund, and local jobs that pay little but matter to neighbors. The fund exists because countries agreed on rules for who benefits from very capable systems, and because those systems were tested, audited and kept under human control. Meaning did not arrive by itself. Towns built places where people are expected, by name, to show up for others.",
+  "scene": "Ines wakes at six because the Tuesday swim group for the over-sixties starts at seven and she runs it. She is fifty-eight. For twenty-two years she dispatched trucks for a regional freight company, and in 2033 the company's software did her job for the price of its electricity bill. She remembers the day. A man from human resources read from a card, and everyone in the room looked at the carpet.\n\nThe dividend lands on the first of each month. It is not large. It pays for the flat, food, transit and the clinic with a little left over. Her small stake in the national fund, bought for her at birth by law like everyone's, pays out too, and she is allowed to sell part of it once every ten years. She has never sold any. It is the one thing she owns that no landlord, no boss and no bad year can take.\n\nAt the pool she counts heads. Seven are here, one short. Old Tomas has not come, and nobody's phone has a note about why. This is the part no machine does. The assistants in everyone's pocket could ring him in a second, and one offers. Ines says no and walks to his building herself after the session, because the point of the group is that someone notices.\n\nTomas is fine, only tired, and cross that she came. They argue about tea. She leaves with a list of three things his flat needs, and she takes the list to the neighborhood board in the library basement, where jobs are posted that the town has decided should be done by people even though machines could do them: sitting with the dying, coaching, running the repair cafe, teaching the stubborn old crafts to teenagers. They pay a modest top-up. Nobody is forced to take one. About half the town does something from the board most weeks.\n\nHer worry is not money. It is her daughter, who is thirty and has never held a job that a machine was not also doing, and who sleeps late and says she feels like a guest in her own life. Ines does not know what to tell her. The town's answer is the apprenticeship ring: you are matched with someone older who wants to hand a craft on, and you cannot leave without saying goodbye to them in person. Her daughter has been learning boat repair for four months and has stopped sleeping late. Ines thinks this may be luck.\n\nIn the afternoon she sits in on the monthly meeting where residents read the fund's public report. The fund's own machines are audited by outside machines and, on a sample, by tired humans with clipboards, who ask the odd awkward question. Last month a man asked why the fund held shares in a firm that had paid a fine. Nobody had a good answer. They voted to sell.\n\nWhat did not change: grief, bad knees, neighbors who are rude, and the feeling at three in the afternoon that nothing you do is needed. What changed is that the feeling now has somewhere to go. On the way home she stops at the board and takes the job of reading to the children's ward on Thursdays. The children do not need her. They want her, which turns out to be close enough.",
+  "decides": "The fund owns a broad slice of the companies that run the most capable systems, but it does not run them. A board of citizen panels, independent auditors and public officials, each chosen by a different method, votes on how the fund's shares are used, and none can act alone on the largest decisions. Developers answer to regulators on testing and shutdown, and to the fund as a shareholder on profits. Auditors report in public, and a sample of residents in every region reads the reports and can force a vote. Power is checked by splitting it: the people who own, the people who inspect, and the people who build are three separate groups, and each can see what the others do.",
+  "costs": "People who earned well from rare skills lost the most. Lawyers, analysts and senior managers saw incomes fall to near the dividend, and many felt it as an insult, not a change. Some firms moved work to places outside the agreement before the 2034 rules closed the gap. Founders and early investors argued that the profit share slowed progress, and for a few years some research did leave. The dividend is modest by design, and critics on the left say it keeps people just comfortable enough not to demand more. Critics on the right say it pays people to stay home. The cash pilots did show some people working less. The early years were hard: millions went through months of fear before payments caught up.",
+  "risks": "The dividend could be cut by a future government that finds it expensive. The fund could be captured by a few insiders. Developers could cheat on the profit share or hide capability. Meaning could thin out as the local boards lose volunteers and the apprenticeships become a formality. Warning signs: payments that fall behind prices, auditors who are hired or fired by the people they audit, assemblies that stop meeting, and a rise in young adults who say they are nobody's reason to get up.",
+  "path": [
+    {
+      "year": 2027,
+      "event": "Statistics agencies and labs begin publishing joint quarterly measures of which jobs AI is replacing and which it assists, with the method open to outside checking, so arguments rest on data rather than anecdotes.",
+      "need": "forecast"
+    },
+    {
+      "year": 2028,
+      "event": "Cities and foundations start multi-year cash pilots that also measure meaning, time use and community ties, and that keep paying beyond the first year, since earlier pilots saw wellbeing gains fade.",
+      "need": "imagine"
+    },
+    {
+      "year": 2029,
+      "event": "Labs and public testing institutes add standard tests for whether a system can do a whole professional job unsupervised. Results are shared with governments before release, so job shocks are seen coming.",
+      "need": "evals"
+    },
+    {
+      "year": 2031,
+      "event": "A group of governments and the biggest developers sign a binding profit-sharing agreement: companies above a size threshold pay a share of profit into public funds, and independent auditors check the books.",
+      "need": "accountability"
+    },
+    {
+      "year": 2033,
+      "event": "Mass layoffs hit logistics and office work in one year. The funds are still small, and emergency payments built from the 2028 pilots reach most households within weeks rather than months.",
+      "need": "rules"
+    },
+    {
+      "year": 2034,
+      "event": "Setback: a large firm tries to shift profits to a country outside the agreement, and a rival fund is set up to capture dividends. Treaty states agree matching tax rules and shared enforcement, and the scheme is shut down.",
+      "need": "race"
+    },
+    {
+      "year": 2036,
+      "event": "Rules require that any AI system deciding who gets a payment, a loan or a job interview can be inspected by independent auditors, who test it for hidden bias and for quiet favors to its owners.",
+      "need": "audit"
+    },
+    {
+      "year": 2038,
+      "event": "Public assemblies, helped by AI that summarises and does not steer, write plain-language statements of what assistants in public services should do for people, including a duty to point them toward human contact.",
+      "need": "specify"
+    },
+    {
+      "year": 2041,
+      "event": "Fund managers and the AI systems that help run public money are checked by separate overseers, with random human audits of samples too large for any person to review in full.",
+      "need": "oversee"
+    },
+    {
+      "year": 2044,
+      "event": "Control of the main fund's keys and its voting shares is split across states, citizen panels and auditors, so no single government, company or administrator can sell it off or vote it for themselves.",
+      "need": "security"
+    }
+  ],
+  "first_steps": [
+    {
+      "need": "forecast",
+      "step": "A statistics office or university group could start a quarterly public table of which tasks AI is doing in a region, and publish the method so anyone can check it."
+    },
+    {
+      "need": "imagine",
+      "step": "A city or funder could run a cash pilot of at least five years that measures purpose, time use and ties to others as carefully as income, and publishes the results whether good or bad."
+    },
+    {
+      "need": "accountability",
+      "step": "Companies that lead in AI could sign public, audited profit-sharing pledges now, and civil society groups could track whether any firm keeps them."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Government Pension Fund Global",
+      "url": "https://www.nbim.no/en/about-us/about-the-fund/",
+      "quote": "owning almost 1.5 percent of all shares in the world’s listed companies",
+      "supports": "A public fund owning a broad slice of the economy already exists, grounding the national fund in 2031 to 2044."
+    },
+    {
+      "title": "Alaska Permanent Fund history",
+      "url": "https://apfc.org/about/history/",
+      "quote": "Understanding that Alaska’s new oil wealth would not last forever, residents created the Alaska Permanent Fund in 1976.",
+      "supports": "Residents already share in a public fund through a yearly dividend, grounding the dividend in the scene."
+    },
+    {
+      "title": "The Windfall Clause",
+      "url": "https://arxiv.org/abs/1912.11595",
+      "quote": "an ex ante commitment by AI firms to donate a significant amount of any eventual extremely large profits",
+      "supports": "Profit-sharing by AI developers is a proposal today, grounding the 2031 agreement and the 2027 first step."
+    },
+    {
+      "title": "Unconditional cash study (NBER Working Paper 32719)",
+      "url": "https://www.nber.org/papers/w32719",
+      "quote": "The transfer caused total individual income excluding the transfers to fall by about $1,900/year relative to the control group and a 4.2 percentage point decrease in labor market participation.",
+      "supports": "Cash pilots show some people work less, grounding the costs section and the 2028 pilots."
+    },
+    {
+      "title": "Machines of Loving Grace",
+      "url": "https://darioamodei.com/essay/machines-of-loving-grace",
+      "quote": "In any case I think meaning comes mostly from human relationships and connection, not from economic labor.",
+      "supports": "The claim that meaning rests on relationships, which shapes the scene and the town boards."
+    },
+    {
+      "title": "The Turing Trap",
+      "url": "https://digitaleconomy.stanford.edu/news/the-turing-trap-the-promise-peril-of-human-like-artificial-intelligence/",
+      "quote": "As machines become better substitutes for human labor, workers lose economic and political bargaining power and become increasingly dependent on those who control the technology.",
+      "supports": "Why ownership and checks on power matter, grounding the decides section and the 2044 milestone."
+    }
+  ],
+  "fiction": true,
+  "checked": "2026-11-29"
+}

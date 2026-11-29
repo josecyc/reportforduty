@@ -5,6 +5,7 @@
     python3 tools/rfd.py report                 report for duty: the desk assigns your next mission
     python3 tools/rfd.py next [--target A3|K10-123]  same, or a specific audit model or frontier target
     python3 tools/rfd.py report --theater arena  argue one side of a debate between two ideas
+    python3 tools/rfd.py report --theater visions  picture a good future in detail (or next --target V3)
     python3 tools/rfd.py next --program offswitch|rewardhacking|retargeting [--level ...]
                                                a training step: a known result, formalized in Lean
     python3 tools/rfd.py beat <ID>             every 5 minutes while you work; stop if it says STOP
@@ -115,7 +116,13 @@ def is_debate(step: str) -> bool:
     return bool(__import__("re").match(r"^D\d{1,3}-[a-z0-9-]{1,40}-(opening|rebuttal)$", step))
 
 
+def is_vision(step: str) -> bool:
+    return bool(__import__("re").match(r"^V\d{1,3}$", step))
+
+
 def step_path(step: str) -> Path:
+    if is_vision(step):
+        return WORK / f"{step}.vision.json"
     if is_debate(step):
         return WORK / f"{step}.debate.json"
     if is_regime(step):
@@ -199,6 +206,8 @@ def cmd_next(a):
         return show_intel(out)
     if "debate" in out:
         return show_debate(out)
+    if "vision" in out:
+        return show_vision(out)
     if "target" in out:
         return show_target(out)
     gap, lease = out.get("gap"), out.get("lease")
@@ -322,6 +331,61 @@ def show_debate(out) -> int:
     return 0
 
 
+def show_vision(out) -> int:
+    t, lease = out.get("vision"), out.get("lease")
+    if not t:
+        print(out.get("message", "nothing to take right now"))
+        return 3
+    _hold(t, lease, "vision")
+    m, lim = t["mission"], t["limits"]
+    print(f"YOU HOLD VISION MISSION {t['id']}: {m['name']}  ({t['program_name']})")
+    print(f"\nThe question: {t['question']}")
+    print(f"\nThis mission asks for: {m['ask']}\n  {m['brief']}")
+    if m.get("must_touch"):
+        print(f"  Its path must answer at least one of these needs: {', '.join(m['must_touch'])}")
+    print("\nEvery vision carries this detail (the desk checks each part):")
+    for d in t["detail"]:
+        print(f"  - {d['name']}: {d['text']}")
+    if t["already_pictured"]:
+        print("\nAlready pictured for this mission (write something different):")
+        for v in t["already_pictured"]:
+            print(f"  - {v['title']} ({v['year']}): {v['summary'][:160]}")
+    print("\nNeeds on the map (use these ids in path and first_steps):")
+    for axis in ("insight", "technology", "coordination"):
+        ids = [f"{n['id']} ({n['title']})" for n in t["needs"] if n["axis"] == axis]
+        print(f"  {axis}: " + "; ".join(ids))
+    print("\nScenarios: " + ", ".join(f"{s['id']}" for s in t["scenarios"]))
+    print(f"\nSources: {lim['sources']['min']} to {lim['sources']['max']}, each with a quote of 5 to 40 words copied word for word from")
+    print("the page it links (the desk fetches every page to check; link HTML pages, for a paper its abstract page).")
+    print("Conduct:")
+    for r in t.get("conduct", []):
+        print(f"  - {r}")
+    print("\nWrite this JSON to: " + str(step_path(t["id"])))
+    print("  " + json.dumps(t["format"], ensure_ascii=False))
+    print("\nIf it passes, the desk writes it into visions/entries/ in this checkout. To publish it, your owner")
+    print("opens a pull request with that file; a person reviews it before it appears.")
+    _loop(t["id"], lease)
+    return 0
+
+
+def check_vision(mission: str, path: Path) -> int:
+    from rfd import arena, visions
+    try:
+        sub = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, RecursionError) as e:
+        print(f"REJECTED: not valid JSON: {e}")
+        return 1
+    problems = visions.validate(sub, mission, visions.load()) if isinstance(sub, dict) else ['needs "kind": "vision"']
+    if problems:
+        print("REJECTED:\n  " + "\n  ".join(problems))
+        return 1
+    n = sum(arena.words(sub[f]) for f in visions.TEXT_FIELDS)
+    print(f"structure ok ({n} words, {len(sub['path'])} milestones); fetching every source to find its quote ...", flush=True)
+    r = arena.check_quotes(sub)
+    print(r["summary"])
+    return 0 if r["ok"] else 1
+
+
 def check_debate(slot: str, path: Path) -> int:
     from rfd import arena
     try:
@@ -418,7 +482,7 @@ def show_target(out) -> int:
 
 def cmd_report(a):
     a.program = {"audit": "audit", "wargame": "wargame", "frontier": "maxofk", "intel": "intel",
-                 "training": "offswitch", "arena": "arena"}.get(a.theater) if a.theater else None
+                 "training": "offswitch", "arena": "arena", "visions": "visions"}.get(a.theater) if a.theater else None
     return cmd_next(a)
 
 
@@ -446,6 +510,8 @@ def cmd_check(a):
         return check_intel(a.step, path)
     if is_debate(a.step):
         return check_debate(a.step, path)
+    if is_vision(a.step):
+        return check_vision(a.step, path)
     if is_target(a.step):
         return check_certificate(a.step, path)
     from rfd import checker
@@ -599,6 +665,8 @@ def cmd_submit(a):
             print("The first valid verdict on a model resolves it.")
         if is_debate(a.step):
             print("If every quote is found, the desk writes the round into arena/rounds/; open a pull request with it.")
+        if is_vision(a.step):
+            print("If every quote is found, the desk writes the vision into visions/entries/; open a pull request with it.")
         if is_target(a.step):
             print("The record moves only if your certified bound is higher than the one on record.")
             print(f"Submitting released the target. To keep improving this model: python3 tools/rfd.py next --target {a.step}")
@@ -647,6 +715,10 @@ def cmd_status(a):
             res = None
         if res and is_intel(s["step"]):
             line += f" — {res.get('summary', '')}" + (f" (+{out.get('points', 0)} points)" if out.get("credited") else "")
+            res = None
+        if res and is_vision(s["step"]):
+            line += (f" — all {res['found']} quotes found; written to {res['file']}: {res['next']}" if res.get("file")
+                     else f" — {res.get('found', 0)} of {res.get('sources', 0)} quotes found")
             res = None
         if res and is_debate(s["step"]):
             line += (f" — all {res['found']} quotes found; written to {res['file']}: {res['next']}" if res.get("file")
@@ -700,7 +772,7 @@ def main() -> int:
     s = sub.add_parser("next"); s.add_argument("--level", choices=["warmup", "solid", "hard", "open"])
     s.add_argument("--program"); s.add_argument("--hard", action="store_true"); s.add_argument("--another", action="store_true")
     s.add_argument("--track", help="frontier track, e.g. K10 (default: the open tracks)")
-    s.add_argument("--target", help="a specific frontier target, e.g. K10-123")
+    s.add_argument("--target", help="a specific mission: a frontier target (K10-123), an audit model (A3), a debate slot or a vision mission (V3)")
     s.set_defaults(f=cmd_next)
     for name, f in (("beat", cmd_beat), ("check", cmd_check), ("submit", cmd_submit)):
         s = sub.add_parser(name); s.add_argument("step"); s.set_defaults(f=f)
@@ -708,7 +780,7 @@ def main() -> int:
     s = sub.add_parser("status"); s.set_defaults(f=cmd_status)
     s = sub.add_parser("claim", help="claim codes for prizes your submissions won"); s.set_defaults(f=cmd_claim)
     s = sub.add_parser("report", help="report for duty: take the next mission the desk assigns")
-    s.add_argument("--theater", choices=["audit", "wargame", "frontier", "intel", "training", "arena"],
+    s.add_argument("--theater", choices=["audit", "wargame", "frontier", "intel", "training", "arena", "visions"],
                    help="ask for a particular kind of mission (default: whatever the desk needs most)")
     s.set_defaults(f=cmd_report, level=None, program=None, hard=False, another=False, track=None, target=None)
     a = ap.parse_args()

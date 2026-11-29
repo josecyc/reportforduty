@@ -33,10 +33,10 @@ ANSWERS = {"the first idea": "first", "the second idea": "second", "the first si
            "the second side": "second", "even": "even", "no view": "none"}
 
 
-def parse_body(body: str) -> dict:
+def parse_body(body: str, labels: dict | None = None) -> dict:
     """Fields of a GitHub issue-form body: '### <label>' headings, each followed by its answer."""
     out, label, lines = {}, None, []
-    by_label = {v.lower(): k for k, v in LABELS.items()}
+    by_label = {v.lower(): k for k, v in (labels or LABELS).items()}
 
     def flush():
         if label is not None:
@@ -80,8 +80,12 @@ def account_created(login: str, cache: dict) -> str:
     return cache[login]
 
 
-def select(issues: list[dict], debates: set[str], created: callable, min_age_days: int = MIN_AGE_DAYS) -> tuple[list, dict]:
-    """The counted verdicts, earliest per (account, debate), with a count of what was skipped and why."""
+def select(issues: list[dict], debates: set[str], created: callable, min_age_days: int = MIN_AGE_DAYS,
+           read: callable = None, key_of: callable = None) -> tuple[list, dict]:
+    """The counted verdicts, earliest per (account, debate), with a count of what was skipped and why.
+    tools/visions.py passes its own reader and key (a pair of visions instead of a debate)."""
+    read = read or verdict_from
+    key_of = key_of or (lambda v: v["debate"])
     skipped = {"not_planned": 0, "bot": 0, "young_account": 0, "unreadable": 0, "repeat": 0}
     seen, out = set(), []
     for it in sorted((i for i in issues if "pull_request" not in i), key=lambda i: (i["created_at"], i["number"])):
@@ -90,14 +94,14 @@ def select(issues: list[dict], debates: set[str], created: callable, min_age_day
             skipped["not_planned"] += 1; continue
         if user.get("type") != "User":
             skipped["bot"] += 1; continue
-        v = verdict_from(it, debates)
+        v = read(it, debates)
         if not v:
             skipped["unreadable"] += 1; continue
         born = created(user["login"])
         if not born or (dt.datetime.fromisoformat(it["created_at"].replace("Z", "+00:00"))
                         - dt.datetime.fromisoformat(born.replace("Z", "+00:00"))).days < min_age_days:
             skipped["young_account"] += 1; continue
-        key = (user["login"].lower(), v["debate"])
+        key = (user["login"].lower(), key_of(v))
         if key in seen:
             skipped["repeat"] += 1; continue
         seen.add(key)

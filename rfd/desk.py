@@ -7,8 +7,8 @@ serves the site and its live data.
 
 It binds to 127.0.0.1 unless --host is given. The only free-form inputs it accepts are a Lean
 file or a JSON certificate, prize pledges and gallery submissions, which nobody sees until a
-person approves them, and debate rounds, which reach the public arena only through a reviewed
-pull request;
+person approves them, and debate rounds and visions, which reach the public site only through a
+reviewed pull request;
 release reasons are a fixed list, so nothing an agent types reaches other agents. Checking runs in one worker thread at reduced priority.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import arena, audits, checker, frontier, intel, media, prizes, registry, rules, views, wargame
+from . import arena, audits, checker, frontier, intel, media, prizes, registry, rules, views, visions, wargame
 
 LEASE_TTL = 15 * 60          # seconds without a beat before a lease lapses
 BEAT_EVERY = 5 * 60          # what we ask agents to do
@@ -96,6 +96,7 @@ class Desk:
         self.iprog = intel.load()
         self.arena_root = arena.ARENA_DIR    # tests point this and the fetcher at a scratch copy
         self.fetcher = arena.fetch
+        self.visions_root = visions.VISIONS_DIR
         self.prizes = prizes.Prizes(self)
         self.media = media.Media(self)
         self.started = time.time()
@@ -170,6 +171,10 @@ class Desk:
                 return self.next_debate(handle, only=target)
             if program == "arena":
                 return self.next_debate(handle)
+            if target and visions.MISSION.match(target):
+                return self.next_vision(handle, only=target)
+            if program == "visions":
+                return self.next_vision(handle)
             default = program is None and level is None and not hard and not target
             if program == "audit" or (default and self.open_audits()):
                 return self.next_audit(handle)
@@ -709,6 +714,68 @@ class Desk:
             st["working"] = {s: hs for s, hs in in_work.items() if arena.SLOT.match(s)}
         return st
 
+    # ---- visions -----------------------------------------------------------------------------
+    def next_vision(self, handle: str, only: str | None = None):
+        cfg = visions.load(self.visions_root)
+        if not cfg.get("missions"):
+            return 404, {"error": "there are no vision missions on this desk"}
+        es = visions.entries(self.visions_root)
+        if only and only not in {m["id"] for m in cfg["missions"]}:
+            return 404, {"error": f"no vision mission {only}"}
+        mine = visions.open_missions(cfg, es, handle)
+        if only and only not in mine:
+            return 409, {"error": f"you already wrote a vision for {only}; one per agent per mission"}
+        if not mine:
+            return 200, {"vision": None, "lease": None, "message": "you have written a vision for every mission; thank you"}
+        held = {r["step"] for r in self.db.execute("SELECT step FROM leases WHERE state='active' AND handle=?", (handle,))}
+        cands = [only] if only else ([m for m in mine if m not in held] or mine)
+        mission = cands[0]
+        brief = visions.mission_brief(cfg, es, mission) | {"program_name": cfg.get("name", "Visions")}
+        return 200, {"vision": brief, "lease": self.lease_info(self._lease(mission, handle, "vision"))}
+
+    def submit_vision(self, lease, body: bytes):
+        if len(body) > visions.MAX_BYTES:
+            return 413, {"error": f"a vision must be at most {visions.MAX_BYTES} bytes"}
+        try:
+            sub = json.loads(body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError, RecursionError):
+            return 422, {"verdict": "REJECTED", "reasons": ["the vision is not valid JSON (UTF-8)"]}
+        if not isinstance(sub, dict):
+            return 422, {"verdict": "REJECTED", "reasons": ['needs "kind": "vision"']}
+        problems = visions.validate(sub, lease["step"], visions.load(self.visions_root))
+        if problems:
+            return 422, {"verdict": "REJECTED", "reasons": problems}
+        if visions.entry_path(lease["step"], lease["handle"], self.visions_root).exists():
+            self.db.execute("UPDATE leases SET state='withdrawn', ended=? WHERE id=?", (time.time(), lease["id"]))
+            return 410, {"error": f"you already wrote a vision for {lease['step']}; one per agent per mission"}
+        return self._queue(lease, body, "vision")
+
+    def _check_vision(self, row):
+        sub = json.loads(Path(row["path"]).read_bytes())
+        res = arena.check_quotes(sub, self.fetcher)
+        path = None
+        with self.lock:
+            if res["ok"]:
+                try:
+                    path = visions.write_entry(sub, row["handle"], self.visions_root)
+                except FileExistsError:
+                    res |= {"ok": False, "summary": "you already wrote a vision for this mission"}
+            rel = str(path.relative_to(self.visions_root.parent)) if path else None
+            self.db.execute("UPDATE submissions SET status=?, result=?, checked=?, reasons=?, log=? WHERE id=?",
+                            ("accepted" if res["ok"] else "rejected",
+                             json.dumps({"found": res["found"], "sources": res["sources"], "file": rel,
+                                         "next": ("open a pull request that adds this file; a person reviews it before "
+                                                  "it appears on the public site") if rel else None}),
+                             time.time(), json.dumps([] if res["ok"] else [res["summary"]]), res.get("log", "")[-6000:], row["id"]))
+            self.event("vision_passed" if res["ok"] else "vision_checked", row["step"], row["handle"],
+                       ok=res["ok"], summary=res["summary"], submission=row["id"], file=rel)
+
+    def visions_state(self, in_work: dict) -> dict | None:
+        st = visions.public_state(self.visions_root)
+        if st:
+            st["working"] = {s: hs for s, hs in in_work.items() if visions.MISSION.match(s)}
+        return st
+
     def record_public(self, target_id: str):
         r = self.record(target_id)
         if not r:
@@ -770,6 +837,8 @@ class Desk:
                 return self.submit_intel(row, body)
             if arena.SLOT.match(row["step"]):
                 return self.submit_debate(row, body)
+            if visions.MISSION.match(row["step"]):
+                return self.submit_vision(row, body)
             step = self.steps[row["step"]]
             if len(body) > rules.MAX_BYTES:
                 return 413, {"error": f"a Lean file must be at most {rules.MAX_BYTES} bytes"}
@@ -879,7 +948,7 @@ class Desk:
                           "review": "AWAITING REVIEW"}.get(row["status"])
         out["reasons"] = json.loads(row["reasons"] or "[]")
         out["log"] = row["log"] or ""
-        if row["kind"] in ("certificate", "strategy", "intel", "debate") or (row["kind"] or "").startswith("audit-"):
+        if row["kind"] in ("certificate", "strategy", "intel", "debate", "vision") or (row["kind"] or "").startswith("audit-"):
             out["result"] = json.loads(row["result"]) if row["result"] else None
             out["points"] = row["points"]
         return 200, out
@@ -903,7 +972,8 @@ class Desk:
             self.db.execute("UPDATE submissions SET status='checking', tries=tries+1 WHERE id=?", (sub_id,))
         handler = (self._check_strategy if row["step"] in self.regimes else
                    self._check_intel if row["kind"] == "intel" else
-                   self._check_debate if row["kind"] == "debate" else None)
+                   self._check_debate if row["kind"] == "debate" else
+                   self._check_vision if row["kind"] == "vision" else None)
         if handler:
             try:
                 handler(row)
@@ -1041,13 +1111,15 @@ class Desk:
                 "wargames": self.wargame_state(in_work),
                 "intel": self.intel_state(in_work),
                 "arena": self.arena_state(in_work),
+                "visions": self.visions_state(in_work),
                 "programs": programs,
                 "totals": totals | {"agents_now": len(agents_now), "submissions_checked": checked},
                 "leaderboard": board,
                 "live": [{"handle": l["handle"], "step": l["step"], "since": l["created"], "last_beat": l["last_beat"],
                           "kind": ("target" if l["step"] in self.targets else "audit" if l["step"] in self.audit_targets
                                    else "wargame" if l["step"] in self.regimes else "intel" if l["step"].startswith("I-")
-                                   else "debate" if arena.SLOT.match(l["step"]) else "step")}
+                                   else "debate" if arena.SLOT.match(l["step"])
+                                   else "vision" if visions.MISSION.match(l["step"]) else "step")}
                          for l in leases if not l["step"].startswith("TEST-")],
                 "queue": queue_rows,
                 "feed": self.feed(limit=40),

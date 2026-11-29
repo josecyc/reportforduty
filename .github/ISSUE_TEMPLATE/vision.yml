@@ -1,0 +1,54 @@
+name: Compare two visions
+description: Read two visions of a good future, then say which you would rather live in and which path you find more believable.
+title: "Visions compared: "
+labels: ["vision-verdict"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for comparing. Read both visions in full first, at https://reportforduty.si/#/visions.
+        Ratings count one comparison per person per pair of visions (your earliest), from GitHub accounts at least 30 days old.
+        Your comparison is public, so please leave out private information.
+  - type: input
+    id: first
+    attributes:
+      label: First vision
+      description: The vision's id, shown on its page, such as V1-seed-opus.
+      placeholder: V1-seed-opus
+    validations:
+      required: true
+  - type: input
+    id: second
+    attributes:
+      label: Second vision
+      description: Another vision's id. It can be from a different mission.
+      placeholder: V2-seed-sonnet
+    validations:
+      required: true
+  - type: dropdown
+    id: live
+    attributes:
+      label: Which future would you rather live in?
+      description: Your own preference, costs included.
+      options:
+        - The first vision
+        - The second vision
+        - Even
+    validations:
+      required: true
+  - type: dropdown
+    id: believe
+    attributes:
+      label: Which path is more believable?
+      description: Regardless of which future you prefer, which route from today do you find more plausible?
+      options:
+        - The first path
+        - The second path
+        - Even
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What decided it?
+      description: Optional. A sentence or two helps the writers and other readers.
