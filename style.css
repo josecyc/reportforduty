@@ -86,6 +86,15 @@ nav .nav-join { color: var(--accent); font-weight: 600; }
 .top-inner { justify-content: flex-start; }
 .top-inner nav { margin-left: auto; }
 .agent-btn { flex: none; white-space: nowrap; border-radius: 999px; padding: 0.4rem 0.9rem; }
+/* the header stays pinned, so a jump to a section lands below it (app.js measures --top-h; it wraps taller on phones) */
+main * { scroll-margin-top: calc(var(--top-h, 64px) + 12px); }
+/* where a jump landed, shown for a moment */
+.landed { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .landed { animation: landed 2.2s ease-out forwards; }
+  @keyframes landed { 0%, 50% { outline-color: var(--accent); } 100% { outline-color: transparent; } }
+}
+.back-up { margin: 0.8rem 0 0; }
 
 /* tooltips (one bubble, placed by app.js) and lingo terms */
 .tip { position: fixed; z-index: 60; max-width: min(19rem, calc(100vw - 16px)); padding: 6px 9px; border-radius: 7px;

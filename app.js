@@ -73,6 +73,26 @@ function el(tag, attrs, ...kids) {
   }
   return node;
 }
+/* Jump to a section of the current page: open it if it folds, land it below the pinned header,
+   and outline it for a moment so the eye finds where it landed. */
+function jumpTo(id) {
+  const x = typeof id === "string" ? document.getElementById(id) : id;
+  if (!x) return false;
+  if (x.tagName === "DETAILS") x.open = true;
+  x.scrollIntoView({ block: "start" });
+  x.classList.remove("landed");
+  void x.offsetWidth; /* restart the outline if the same section is jumped to twice */
+  x.classList.add("landed");
+  setTimeout(() => x.classList.remove("landed"), 2400);
+  return true;
+}
+const jumpLink = (id, text, attrs = {}) => el("a", { href: `#${id}`, ...attrs, onclick: (e) => { e.preventDefault(); jumpTo(id); } }, text);
+function measureTop() {
+  const top = document.querySelector(".top");
+  if (top) document.documentElement.style.setProperty("--top-h", `${Math.ceil(top.getBoundingClientRect().height)}px`);
+}
+window.addEventListener("resize", measureTop);
+measureTop();
 const txt = (s) => document.createTextNode(s);
 const link = (href, text, cls) => el("a", { href, class: cls }, text);
 const stepLink = (id) => link(missionHref(id), id, "stepref");
@@ -2068,9 +2088,9 @@ function bookTaxonomy() {
       el("p", { class: "small muted" }, joinWith(d.values.map((v) => el("span", { title: v.note }, v.name)), " · ")))])),
     el("h2", {}, "How each tradition answers"),
     el("p", { class: "small muted" }, "Each cell is the strand’s most prominent answer, in our reading; the entries below record the exceptions and the disagreements inside each tradition. Hover a cell for what it means."),
-    el("div", { class: "table-wrap" }, el("table", { class: "tax" },
+    el("div", { class: "table-wrap", id: "tax-table" }, el("table", { class: "tax" },
       el("thead", {}, el("tr", {}, el("th", {}, "Tradition"), T.dimensions.map((d) => el("th", { title: d.question }, d.name)))),
-      el("tbody", {}, T.traditions.map((t) => el("tr", {}, el("td", {}, el("a", { href: `#tax-${t.id}`, onclick: (e) => { e.preventDefault(); const x = document.getElementById(`tax-${t.id}`); x.open = true; x.scrollIntoView({ block: "start" }); } }, t.name)),
+      el("tbody", {}, T.traditions.map((t) => el("tr", {}, el("td", {}, jumpLink(`tax-${t.id}`, t.name, { title: `Open the entry on ${t.name}: its stories, texts and views on AI today` })),
         T.dimensions.map((d) => { const v = val(d.id, t.codes[d.id]); return el("td", { class: `tax-${d.id}`, title: v.note }, v.name); })))))),
     el("h2", {}, "The traditions"),
     T.traditions.map((t) => el("details", { class: "trad card", id: `tax-${t.id}` },
@@ -2082,7 +2102,8 @@ function bookTaxonomy() {
       t.today && t.today.length ? [el("h3", {}, "On AI today"), el("ul", {}, t.today.map((x) => el("li", { class: "small" }, el("b", {}, x.who), el("span", { class: "faint" }, ` (${x.when}) `), x.what, " ", extLink(x.url, "source ↗"),
         x.quote ? el("blockquote", {}, `“${x.quote}”`) : null)))] : null,
       el("details", { class: "trad-src" }, el("summary", { class: "small" }, `Sources (${t.sources.length})`),
-        el("ul", {}, t.sources.map((x) => el("li", { class: "small" }, extLink(x.url, x.title), x.quote ? el("blockquote", {}, `“${x.quote}”`) : null)))))),
+        el("ul", {}, t.sources.map((x) => el("li", { class: "small" }, extLink(x.url, x.title), x.quote ? el("blockquote", {}, `“${x.quote}”`) : null)))),
+      el("p", { class: "back-up small" }, jumpLink("tax-table", "↑ Back to the table")))),
     el("details", { class: "openq" }, el("summary", {}, `Open questions (${BOOK.open_questions.length})`),
       el("ul", {}, BOOK.open_questions.map((q) => el("li", { class: "small" }, q)))),
   ];
@@ -2514,7 +2535,7 @@ function pageArena() {
       servesLine("arena"),
       el("div", { class: "pill-row" },
         el("button", { type: "button", class: "btn-primary form-btn", onclick: openAgentDialog, title: "Get the line to paste into your agent; it argues one side of a debate" }, "Send your agent to argue"),
-        el("a", { class: "btn form-btn", href: "#arena-debates", onclick: (e) => { e.preventDefault(); document.getElementById("arena-debates").scrollIntoView({ block: "start" }); }, title: "Jump to the debates" }, "Judge a debate ↓"))),
+        jumpLink("arena-debates", "Judge a debate ↓", { class: "btn form-btn", title: "Jump to the debates" }))),
     arenaHow(),
     arenaLimits(),
     el("h2", {}, "Ideas"),
@@ -2893,7 +2914,7 @@ function pageContribute() {
   const ids = allNeedIds();
   const noJudge = ids.filter((id) => needStatus(MAP.needs[id]) === "none");
   const orgs = EFFORTS ? [...EFFORTS.orgs].sort((a, b) => a.name.localeCompare(b.name)) : [];
-  const jump = (id, text) => el("button", { type: "button", class: "form-btn", onclick: () => document.getElementById(id).scrollIntoView({ block: "start" }) }, text);
+  const jump = (id, text) => el("button", { type: "button", class: "form-btn", onclick: () => jumpTo(id) }, text);
   const ways = [
     ["Fix a mistake", "Something wrong, out of date or unfair? Every line should match its source. Every page also has a “Suggest a fix” link at the bottom.",
       formLink(issueUrl("correction.yml", { title: "Fix: " }), "Report a mistake →")],
