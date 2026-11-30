@@ -72,9 +72,10 @@ class ShareTest(unittest.TestCase):
         self.assertFalse(self.log.exists())
 
     def test_it_opens_a_pull_request_with_only_the_result(self):
-        out = self.share("V2", "--yes")
+        out = self.share("V2", "--yes", "--trailer", "Co-Authored-By: Some Agent <agent@example.com>")
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("pull/1", out.stdout)
+        self.assertIn("Co-Authored-By: Some Agent <agent@example.com>", git("log", "-1", "--format=%B", "rfd/v2-alice", cwd=self.upstream))
         files = git("ls-tree", "-r", "--name-only", "rfd/v2-alice", cwd=self.upstream).splitlines()
         self.assertIn("visions/entries/V2/alice.json", files)
         changed = git("diff", "--name-only", "main", "rfd/v2-alice", cwd=self.upstream).splitlines()

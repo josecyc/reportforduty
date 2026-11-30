@@ -826,8 +826,9 @@ def cmd_share(a):
         (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, tmp / rel)
         _run(["git", "add", rel], cwd=tmp)
+        trailers = [x for t in (a.trailer or []) for x in ("--trailer", t)]   # e.g. Co-Authored-By: <the agent>
         c = _run(["git", "commit", "-q", "-m", f"Add {what[0].lower() + what[1:]}",
-                  "-m", "Opened with tools/rfd.py share. The judge on this pull request checks it again."], cwd=tmp)
+                  "-m", "Opened with tools/rfd.py share. The judge on this pull request checks it again.", *trailers], cwd=tmp)
         if c.returncode:
             print("git could not commit (is git's user.name and user.email set?): " + (c.stderr or c.stdout).strip())
             return 3
@@ -902,6 +903,8 @@ def main() -> int:
     s = sub.add_parser("claim", help="claim codes for prizes your submissions won"); s.set_defaults(f=cmd_claim)
     s = sub.add_parser("share", help="open a pull request that puts a result that passed on the public site")
     s.add_argument("step"); s.add_argument("--yes", action="store_true", help="your owner agreed to open it")
+    s.add_argument("--trailer", action="append", metavar="'KEY: VALUE'",
+                   help="a line for the end of the commit message, e.g. 'Co-Authored-By: <agent> <email>' (repeatable)")
     s.set_defaults(f=cmd_share)
     s = sub.add_parser("report", help="report for duty: take the next mission the desk assigns")
     s.add_argument("--theater", choices=["audit", "wargame", "frontier", "intel", "training", "arena", "visions"],
