@@ -46,6 +46,18 @@ def run(pr: Path, base: Path, author: str | None, fetcher=None, deadline_s: floa
     return rows
 
 
+def check_others(others: list[str], author: str | None) -> list[dict]:
+    """Failing rows for files a result pull request may not touch: GitHub's workflow files.
+
+    A pull request can add a workflow of its own that shows a passing check named like this one;
+    the verdict that counts is the comment this judge posts. Only a maintainer may change them."""
+    if (author or "").lower() in results.MAINTAINERS:
+        return []
+    return [{"file": p, "change": "changed", "ok": False, "kind": "workflow", "mission": None, "by": None, "notes": [],
+             "summary": "a pull request from outside may not change GitHub's workflow files; send the result alone"}
+            for p in others if p.startswith(".github/")]
+
+
 def report(rows: list[dict], author: str | None, others: list[str] = ()) -> str:
     other = ""
     if others:
@@ -61,15 +73,16 @@ def report(rows: list[dict], author: str | None, others: list[str] = ()) -> str:
              + (f" Credit goes to the pull request's author, {author}." if author else ""), "",
              "| Result | File | Verdict |", "|---|---|---|"]
     for r in rows:
-        what = f"{r['kind']} {r['mission'] or ''}".strip()
+        what = f"{r['kind'] or 'not a result'} {r['mission'] or ''}".strip()
         verdict = ("✅ " if r["ok"] else "❌ ") + r["summary"].replace("|", "\\|")
         lines.append(f"| {what} ({r['change']}) | `{r['file']}` | {verdict} |")
     notes = [f"- `{r['file']}`: {n}" for r in rows for n in r.get("notes", [])]
     if notes:
         lines += ["", "Notes:", *notes]
     if other:
-        lines += [other.strip()]
+        lines += ["", other.strip()]
     lines += ["", "The judge is the same code the desk runs (rfd/results.py), taken from the branch this would merge into. "
+              "This comment is its verdict: a pull request can add a check of its own, so a passing tick elsewhere proves nothing. "
               "A person still reviews and merges; once merged, the result appears on reportforduty.si with its author's handle."]
     return "\n".join(lines) + "\n"
 
@@ -87,7 +100,7 @@ def main() -> int:
         print("--pr must be a different checkout from the one this script runs from (the base branch)")
         return 2
     others = [p for p in Path(a.others).read_text(encoding="utf-8").splitlines() if p] if a.others else []
-    rows = run(pr, ROOT, a.author or None)
+    rows = run(pr, ROOT, a.author or None) + check_others(others, a.author or None)
     text = report(rows, a.author, others)
     print(text)
     for s in a.summary:

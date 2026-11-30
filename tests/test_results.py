@@ -168,6 +168,11 @@ class PrFilesTest(unittest.TestCase):
         self.assertEqual(rows["visions/entries/V4/seed-sonnet.json"]["change"], "deleted")
         text = judge_pr.report(list(rows.values()), "alice", others)
         self.assertIn("also changes 2 files outside the result folders", text)
+        self.assertIn("|\n\n⚠️", text)   # a paragraph of its own, not a row of the table
+        # changing GitHub's workflows fails the judge, unless a maintainer opened the pull request
+        bad = judge_pr.check_others(others, "alice")
+        self.assertEqual([(r["file"], r["ok"]) for r in bad], [(".github/workflows/judge.yml", False)])
+        self.assertEqual(judge_pr.check_others(others, "josecyc"), [])
 
     def test_it_refuses_odd_paths_and_oversized_files(self):
         with self.assertRaises(ValueError):
