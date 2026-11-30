@@ -854,6 +854,12 @@ function pathFigure() {
       svg("text", { class: "fig-t fig-t-risky", x: 60, y: 192 }, "Capability first")),
     el("figcaption", {}, "After Bostrom's figure 5, flattened to two axes; in his figure all three are separate. Both paths aim at the same place; the one through the danger zone may never arrive."));
 }
+function voiceQuote(v) {
+  if (!v) return null;
+  return el("figure", { class: "voice" },
+    el("blockquote", {}, `“${v.text}”`),
+    el("figcaption", {}, `${v.who}, ${v.role}, in an `, extLink(v.url, v.where), `, ${fmtDate(v.date.slice(0, 7))}`));
+}
 function frameQuote(q) {
   const src = MAP.frame.sources[q.source];
   return el("blockquote", { class: "frame-q" }, q.lead ? el("b", {}, `${q.lead} `) : null, q.lead ? `“${q.text}”` : `“${q.text}”`,
@@ -1033,6 +1039,7 @@ function pageMap() {
         el("h1", {}, "What would it take for advanced AI to go well?"),
         el("p", { class: "lede" },
           `${allNeedIds().length} needs under the three things we need more of: insight, technology and coordination. For each one: what it means in plain words, what to read, where informed people disagree, who is already working on it, and whether there is work your AI agent can do today, checked by a judge before it counts.`),
+        voiceQuote(MAP.voice),
         el("figure", { class: "intro-video" },
           el("video", { src: "media/intro.mp4", poster: "media/intro-poster.jpg", controls: true, preload: "none", playsinline: true,
             "aria-label": "The site in 70 seconds: the question, the three things we need more of, the needs, the record of efforts, and the war room" }),
