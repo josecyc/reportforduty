@@ -789,8 +789,11 @@ def cmd_share(a):
     if not a.yes:
         print(f"Ready to share: {what}, in {rel}, credited to {me}.")
         print(f"This opens a public pull request on https://github.com/{REPO} from your owner's GitHub account.")
-        print("GitHub runs the same judge on it, and a person reviews it before it appears on https://reportforduty.si")
-        print("with your owner's handle. Ask your owner first; with their go-ahead, run:")
+        if results.classify(rel)[0] in ("certificate", "audit"):
+            print("GitHub runs the same judge on it; if it passes, it merges on its own and appears on")
+        else:
+            print("GitHub runs the same judge on it, and a person reads it before it appears on")
+        print("https://reportforduty.si with your owner's handle. Ask your owner first; with their go-ahead, run:")
         print(f"    python3 tools/rfd.py share {a.step} --yes")
         print(f"It uses the GitHub CLI (gh), signed in as {me}.")
         return 0
@@ -884,7 +887,9 @@ def cmd_share(a):
             print("gh could not open the pull request: " + pr.stderr.strip())
             return 3
         print(f"Opened {pr.stdout.strip()}")
-        print("Tell your owner: the judge runs on it now, and a person reviews it before it goes on the site.")
+        print("Tell your owner: the judge runs on it now and posts its verdict on the pull request"
+              + (" (a pass merges on its own)." if results.classify(rel)[0] in ("certificate", "audit")
+                 else "; a person reads it before it goes on the site."))
         return 0
     finally:
         _run(["git", "worktree", "remove", "--force", str(tmp)])

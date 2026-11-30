@@ -1,5 +1,6 @@
 # The judge for results sent as pull requests (rfd/results.py), run on every pull request that
-# touches a result folder, from anyone, with no one's approval.
+# touches a result folder, from anyone, with no one's approval. Certificates and audit verdicts
+# that pass merge on their own; debate rounds and visions wait for a person.
 #
 # Why pull_request_target: with pull_request, a pull request from a fork runs ITS OWN copy of
 # this file, so it could make the check pass whatever it sends, and GitHub holds the run of
@@ -10,8 +11,10 @@
 # them as data (JSON). Keep it that way: never check out, install, build or run anything
 # from the pull request in this workflow.
 #
-# The token can read the repository and write comments on pull requests, nothing else; it is
-# given only to the steps that read the pull request's files and post the verdict.
+# Tokens: the judge job can read the repository and comment on pull requests, and gives the
+# token only to the steps that read the pull request's files and post the verdict. The land job,
+# which can merge, reads nothing from the pull request: it merges the exact commit the judge
+# read (GitHub refuses if anything was pushed since) and starts publish.yml.
 name: Judge
 on:
   pull_request_target:
@@ -21,9 +24,7 @@ on:
       - "results/**"
       - "arena/rounds/**"
       - "visions/entries/**"
-permissions:
-  contents: read
-  pull-requests: write
+permissions: {}
 concurrency:
   group: judge-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -31,6 +32,13 @@ jobs:
   judge:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      auto_merge: ${{ steps.verdict.outputs.auto_merge }}
+      head_sha: ${{ steps.verdict.outputs.head_sha }}
+      title: ${{ steps.verdict.outputs.title }}
     steps:
       - name: Check out the judge (main, never the pull request)
         uses: actions/checkout@v4
@@ -48,7 +56,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-        run: python3 -I judge/tools/pr_files.py --repo "$REPO" --pr "$PR" --out pr --others others.txt --report report.md
+        run: python3 -I judge/tools/pr_files.py --repo "$REPO" --pr "$PR" --out pr --others others.txt --report report.md --head-sha head_sha.txt
       - name: Judge them
         id: judge
         if: steps.read.outcome == 'success'
@@ -56,7 +64,7 @@ jobs:
         env:
           AUTHOR: ${{ github.event.pull_request.user.login }}
           OMP_NUM_THREADS: "1"
-        run: python3 -I judge/tools/judge_pr.py --pr pr --author "$AUTHOR" --others others.txt --summary report.md
+        run: python3 -I judge/tools/judge_pr.py --pr pr --author "$AUTHOR" --others others.txt --summary report.md --verdict verdict.json
       - name: Post the verdict on the pull request
         if: always()
         env:
@@ -76,7 +84,55 @@ jobs:
             gh api "repos/$REPO/issues/$PR/comments" -F body=@comment.md > /dev/null
           fi
       - name: Verdict
-        if: steps.read.outcome != 'success' || steps.judge.outcome != 'success'
+        id: verdict
+        if: always()
         run: |
-          echo "The judge found a problem; the comment on the pull request says what."
-          exit 1
+          if [ "${{ steps.read.outcome }}" != success ] || [ "${{ steps.judge.outcome }}" != success ]; then
+            echo "The judge found a problem; the comment on the pull request says what."
+            exit 1
+          fi
+          python3 -I - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json, re
+          v = json.load(open("verdict.json"))
+          sha = open("head_sha.txt").read().strip()
+          assert re.fullmatch(r"[0-9a-f]{40}", sha)
+          title = (v.get("title") or "").replace("\n", " ")[:200]
+          print(f"auto_merge={'true' if v.get('auto_merge') else 'false'}")
+          print(f"head_sha={sha}")
+          print(f"title={title}")
+          EOF
+
+  land:
+    needs: judge
+    if: needs.judge.outputs.auto_merge == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Merge the commit the judge passed, then publish the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ needs.judge.outputs.head_sha }}
+          TITLE: ${{ needs.judge.outputs.title }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
+          gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f sha="$SHA" -f merge_method=squash \
+            -f commit_title="$TITLE (#$PR)" \
+            -f commit_message="Merged automatically: the judge passed every result in it ($run_url)." > /dev/null
+          gh workflow run publish.yml --repo "$REPO" --ref main
+          gh api "repos/$REPO/issues/$PR/comments" \
+            -f body="Merged automatically after the judge passed it. The site is being rebuilt; the result appears on https://reportforduty.si within a few minutes." > /dev/null
+      - name: Say so if the merge did not happen
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api "repos/$REPO/issues/$PR/comments" \
+            -f body="The judge passed this, but GitHub would not merge it automatically: most often because something was pushed after the judge read it, or because another result for the same mission merged first (then the judge runs again on your next push). A maintainer will look." > /dev/null

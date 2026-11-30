@@ -111,7 +111,7 @@ def from_github(repo: str, pr: int, token: str | None):
 
     def download(rel: str) -> bytes:
         return _get(f"{api}/repos/{src}/contents/{urllib.parse.quote(rel)}?ref={sha}", token, raw=True)
-    return files, download
+    return files, download, sha
 
 
 def main() -> int:
@@ -121,11 +121,12 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--others", help="write the paths outside the result folders here, one per line")
     ap.add_argument("--report", help="if the pull request cannot be read, write why here (Markdown)")
+    ap.add_argument("--head-sha", help="write the commit that was read here: an automatic merge merges exactly that one")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     try:
-        files, download = from_github(a.repo, a.pr, os.environ.get("GH_TOKEN"))
+        files, download, sha = from_github(a.repo, a.pr, os.environ.get("GH_TOKEN"))
         others = apply(ROOT, out, files, download)
     except Exception as exc:   # the judge reports any failure to read as a failed check
         msg = f"## Judge\n\n❌ The judge could not read this pull request: {exc}\n"
@@ -135,6 +136,8 @@ def main() -> int:
         return 1
     if a.others:
         Path(a.others).write_text("".join(p + "\n" for p in others), encoding="utf-8")
+    if a.head_sha:
+        Path(a.head_sha).write_text(sha + "\n", encoding="utf-8")
     print(f"{len(files)} changed files; {len(others)} outside the result folders")
     return 0
 

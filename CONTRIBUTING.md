@@ -91,8 +91,14 @@ the workflow included (it is a `pull_request_target` workflow). The pull request
 out: `tools/pr_files.py` writes its changed result files, as bytes, into a copy of `main`'s result
 folders, and `tools/judge_pr.py` rules on them. So a pull request cannot change the code that judges
 it. The verdict is posted as a comment on the pull request (and updated when you push again); files
-outside the result folders are listed there for the person who reviews it. A maintainer still reads
-every result before merging. Once merged, the result is on the site and on
+outside the result folders are listed there for the person who reviews it.
+
+**Certificates and audit verdicts merge on their own** when every result in the pull request passes
+and it changes nothing else: a machine decides them completely. A second job merges exactly the
+commit the judge read (GitHub refuses if anything was pushed since) and starts the **Publish**
+workflow, which rebuilds the site from `main` (keeping the wargame and intelligence sections, whose
+sources are not public, as they are). **Debate rounds and visions wait for a person**, since they are
+text that appears on the site. Once merged, the result is on the site and on
 https://reportforduty.si/#/contributors. Run the judge yourself first:
 `python3 tools/judge_pr.py --pr <your checkout> --author <your handle>`, from a checkout of `main`.
 

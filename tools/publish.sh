@@ -11,6 +11,12 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   echo "main has uncommitted changes; commit them first so the site matches a commit" >&2
   exit 1
 fi
+# Results also merge on GitHub on their own (judge.yml); a build from an older main would drop them.
+git fetch -q origin main
+if ! git merge-base --is-ancestor origin/main HEAD; then
+  echo "main here is behind GitHub's (a result merged there?); run git pull first so the site keeps it" >&2
+  exit 1
+fi
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/rfd-pages.XXXXXX")
 cleanup() { git worktree remove --force "$tmp" 2>/dev/null || true; }
 trap cleanup EXIT

@@ -4,6 +4,8 @@ The tests build a pull request's checkout and a base checkout in scratch folders
 programs come from the repository itself, as they do on GitHub."""
 import importlib.util
 import json
+import os
+import subprocess
 import shutil
 import sys
 import tempfile
@@ -192,6 +194,54 @@ class PrFilesTest(unittest.TestCase):
         pr_files.apply(self.base, out, files, lambda rel: self.vision)
         self.assertFalse((out / "visions/entries/V4/seed-sonnet.json").exists())
         self.assertTrue((out / "visions/entries/V4/alice.json").exists())
+
+
+class AutoMergeTest(unittest.TestCase):
+    """Which pull requests merge without a person, and what the site build keeps."""
+
+    def row(self, kind="certificate", ok=True, change="added", mission="K10-5"):
+        return {"kind": kind, "ok": ok, "change": change, "mission": mission, "file": "x", "summary": "s", "notes": []}
+
+    def test_only_machine_decided_results_merge_on_their_own(self):
+        self.assertTrue(judge_pr.auto_merge([self.row(), self.row("audit", mission="A3")]))
+        self.assertTrue(judge_pr.auto_merge([self.row(change="changed")]))        # a higher bound replaces a record
+        self.assertFalse(judge_pr.auto_merge([]))
+        self.assertFalse(judge_pr.auto_merge([self.row(ok=False)]))
+        self.assertFalse(judge_pr.auto_merge([self.row(), self.row("vision", mission="V2")]))
+        self.assertFalse(judge_pr.auto_merge([self.row("debate")]))
+        self.assertFalse(judge_pr.auto_merge([self.row(change="deleted")]))
+        self.assertFalse(judge_pr.auto_merge([self.row()], others=["README.md"]))
+        self.assertIn("This merges automatically", judge_pr.report([self.row()], "alice"))
+        self.assertIn("A person reviews it before it merges", judge_pr.report([self.row("vision", mission="V2")], "alice"))
+
+    def test_the_merge_title_uses_checked_fields_only(self):
+        self.assertEqual(judge_pr.merge_title([self.row(), self.row("audit", mission="A3")], "alice"),
+                         "Frontier certificate for K10-5; Audit verdict for A3, by alice")
+        self.assertEqual(judge_pr.merge_title([self.row()], "bad name\nInjected"), "Frontier certificate for K10-5")
+
+    def test_records_are_dated_by_their_commit(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "K10-5.json"
+            f.write_text("{}")
+            self.assertAlmostEqual(results.recorded_at(f), f.stat().st_mtime, places=3)   # not in git: the file's time
+            env = os.environ | {"GIT_AUTHOR_DATE": "2026-01-02T03:04:05Z", "GIT_COMMITTER_DATE": "2026-01-02T03:04:05Z"}
+            for cmd in (["init", "-q"], ["add", "K10-5.json"],
+                        ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "c"]):
+                subprocess.run(["git", *cmd], cwd=d, env=env, check=True, capture_output=True)
+            os.utime(f, (2_000_000_000, 2_000_000_000))   # a fresh checkout's time, which must not count
+            self.assertEqual(results.recorded_at(f), 1767323045.0)
+
+    def test_a_build_without_the_private_sources_keeps_their_parts(self):
+        spec = importlib.util.spec_from_file_location("build_static", ROOT / "tools" / "build_static.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        state = {"wargames": None, "intel": None, "frontier": ["new"]}
+        old = {"wargames": {"w": 1}, "intel": {"i": 1}, "frontier": ["old"]}
+        self.assertEqual(mod.keep_missing(state, old), ["wargames", "intel"])
+        self.assertEqual(state, {"wargames": {"w": 1}, "intel": {"i": 1}, "frontier": ["new"]})
+        fresh = {"wargames": {"w": 2}, "intel": None}
+        self.assertEqual(mod.keep_missing(fresh, {}), [])                  # nothing old to keep: left out
+        self.assertEqual(fresh["wargames"], {"w": 2})                      # what this build made always wins
 
 
 class RecordTest(unittest.TestCase):

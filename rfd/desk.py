@@ -252,18 +252,18 @@ class Desk:
                 self.db.execute(
                     "INSERT OR REPLACE INTO frontier(target,proved,total,bound,work,leaves,handle,submission,ts) VALUES(?,?,?,?,?,?,?,?,?)",
                     (t.id, str(out["proved_inputs"]), str(out["total_inputs"]), float(out["bound"]), str(out["work"]),
-                     out["leaves_checked"], by, f"committed:{path.name}", path.stat().st_mtime))
+                     out["leaves_checked"], by, f"committed:{path.name}", results.recorded_at(path)))
 
     def seed_committed_audits(self):
         """Audit verdicts merged into results/audits/ resolve their models on every desk. They passed
-        the judge on their pull request and a person merged them, so they are not checked again."""
+        the judge on their pull request before it merged, so they are not checked again."""
         for tid, rec in results.committed_audits().items():
             if tid not in self.audit_targets or self.audit_verdict(tid):
                 continue
             by = rec.get("by") if results.credit_problem(rec.get("by"), None) is None else "repository"
             self.db.execute("INSERT INTO audits(target,verdict,handle,submission,detail,ts) VALUES(?,?,?,?,?,?)",
                             (tid, rec["verdict"], by, f"committed:{rec['file'].name}",
-                             json.dumps({"verdict": rec["verdict"], "kind": rec.get("kind")}), rec["file"].stat().st_mtime))
+                             json.dumps({"verdict": rec["verdict"], "kind": rec.get("kind")}), results.recorded_at(rec["file"])))
 
     def record(self, target_id: str):
         return self.db.execute("SELECT * FROM frontier WHERE target=?", (target_id,)).fetchone()

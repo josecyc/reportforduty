@@ -1,0 +1,52 @@
+# Rebuild the public site from main and push it to gh-pages, which GitHub Pages serves at
+# https://reportforduty.si. Started by judge.yml after it merges a result on its own; a maintainer
+# can also start it by hand. (A maintainer's own changes are usually published from their machine
+# with tools/publish.sh, which has every source.)
+#
+# Two parts of the site come from repositories that are not public (AI Race for the treaty
+# wargames, Futuras for the intelligence desk and the map of views). This build cannot see them,
+# so it keeps those parts as they are on the live site (build_static.py --keep-missing).
+# Everything it runs comes from main; it only ever runs from main.
+name: Publish
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Check out main (with history, so records are dated by their commits)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out the published site
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r main/requirements.txt
+      - name: Build
+        env:
+          OMP_NUM_THREADS: "1"
+        run: python3 -I main/tools/build_static.py --out pages --domain reportforduty.si --keep-missing
+      - name: Push to gh-pages
+        run: |
+          cd pages
+          git add -A
+          if git diff --cached --quiet; then echo "the site already matches main"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Publish main $(git -C ../main rev-parse --short HEAD) (after an automatic merge)"
+          git push -q origin HEAD:gh-pages

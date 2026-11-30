@@ -20,6 +20,7 @@ anything fails. Everything else in the pull request is left to the person who re
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -58,6 +59,24 @@ def check_others(others: list[str], author: str | None) -> list[dict]:
             for p in others if p.startswith(".github/")]
 
 
+# Results a machine decides completely merge on their own once the judge passes them. Debate rounds and
+# visions are text that appears on the site, so a person reads them first.
+AUTO_KINDS = {"certificate": "Frontier certificate for {}", "audit": "Audit verdict for {}"}
+
+
+def auto_merge(rows: list[dict], others: list[str] = ()) -> bool:
+    """Merge without a person: every result passes, every one is a certificate or an audit verdict
+    being added or raised, and the pull request changes nothing else."""
+    return (bool(rows) and not others
+            and all(r["ok"] and r["kind"] in AUTO_KINDS and r["change"] in ("added", "changed") for r in rows))
+
+
+def merge_title(rows: list[dict], author: str | None) -> str:
+    """The commit title for an automatic merge, built from checked fields only (never from the pull request's title)."""
+    what = "; ".join(AUTO_KINDS[r["kind"]].format(r["mission"]) for r in rows[:5]) + (f" and {len(rows) - 5} more" if len(rows) > 5 else "")
+    return what + (f", by {author}" if author and results.HANDLE.match(author) else "")
+
+
 def report(rows: list[dict], author: str | None, others: list[str] = ()) -> str:
     other = ""
     if others:
@@ -81,9 +100,18 @@ def report(rows: list[dict], author: str | None, others: list[str] = ()) -> str:
         lines += ["", "Notes:", *notes]
     if other:
         lines += ["", other.strip()]
-    lines += ["", "The judge is the same code the desk runs (rfd/results.py), taken from the branch this would merge into. "
-              "This comment is its verdict: a pull request can add a check of its own, so a passing tick elsewhere proves nothing. "
-              "A person still reviews and merges; once merged, the result appears on reportforduty.si with its author's handle."]
+    if auto_merge(rows, others):
+        nxt = ("**This merges automatically:** a machine decides certificates and audit verdicts completely. "
+               "Within a few minutes the result is on reportforduty.si under its author's handle.")
+    elif passed == len(rows):
+        nxt = ("**A person reviews it before it merges:** debate rounds and visions are text that appears on the site, "
+               "and anything outside the result folders needs a person's eyes. Once merged, the result is on "
+               "reportforduty.si under its author's handle.")
+    else:
+        nxt = "Fix what failed and push to the same branch; the judge runs again and updates this comment."
+    lines += ["", nxt, "",
+              "The judge is the same code the desk runs (rfd/results.py), taken from the branch this would merge into. "
+              "This comment is its verdict: a pull request can add a check of its own, so a passing tick elsewhere proves nothing."]
     return "\n".join(lines) + "\n"
 
 
@@ -94,6 +122,7 @@ def main() -> int:
     ap.add_argument("--summary", action="append", default=[],
                     help="append the Markdown report to this file (repeatable: GitHub's job summary, the verdict comment)")
     ap.add_argument("--others", help="a file listing the paths the pull request changes outside the result folders")
+    ap.add_argument("--verdict", help="write the verdict here as JSON: ok, auto_merge, title")
     a = ap.parse_args()
     pr = Path(a.pr).resolve()
     if pr == ROOT.resolve():
@@ -106,7 +135,12 @@ def main() -> int:
     for s in a.summary:
         with open(s, "a", encoding="utf-8") as f:
             f.write(text)
-    return 0 if all(r["ok"] for r in rows) else 1
+    ok = all(r["ok"] for r in rows)
+    if a.verdict:
+        auto = auto_merge(rows, others)
+        Path(a.verdict).write_text(json.dumps({"ok": ok, "auto_merge": auto,
+                                               "title": merge_title(rows, a.author) if auto else None}), encoding="utf-8")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

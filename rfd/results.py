@@ -21,6 +21,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import subprocess
 import time
 from pathlib import Path
 
@@ -111,6 +112,28 @@ def write_audit(sub: dict, handle: str, res: dict, root: Path | None = None) -> 
     return path
 
 
+_RECORDED: dict[tuple, float] = {}
+
+
+def recorded_at(path: Path) -> float:
+    """When a result reached the repository: the time of the last commit that touched it, or the
+    file's own time if git does not know it (not committed yet, or no git). A fresh checkout gives
+    every file the checkout's time, so the site built on GitHub dates records from history."""
+    st = path.stat()
+    key = (str(path), st.st_mtime_ns)
+    if key not in _RECORDED:
+        when = st.st_mtime
+        try:
+            out = subprocess.run(["git", "log", "-1", "--format=%ct", "--", path.name], cwd=path.parent,
+                                 capture_output=True, text=True, timeout=20)
+            if out.returncode == 0 and out.stdout.strip().isdigit():
+                when = float(out.stdout.strip())
+        except (OSError, subprocess.SubprocessError):
+            pass
+        _RECORDED[key] = when
+    return _RECORDED[key]
+
+
 def committed_audits(root: Path | None = None) -> dict[str, dict]:
     out = {}
     base = (root or RESULTS_DIR) / "audits"
@@ -156,7 +179,8 @@ def credits(root: Path | None = None) -> list[dict]:
         if not isinstance(rec, dict):
             continue
         kind, parts = c
-        when = rec.get("checked") if isinstance(rec.get("checked"), str) else None
+        when = (rec.get("checked") if isinstance(rec.get("checked"), str)
+                else dt.datetime.fromtimestamp(recorded_at(f), dt.timezone.utc).date().isoformat())
         if kind == "certificate":
             add(rec.get("by"), kind, parts[0], when)
         elif kind == "audit":

@@ -11,6 +11,9 @@ It copies site/, adds:
   join.txt              with the desk address set to a local desk
   .nojekyll, CNAME      for GitHub Pages
 and a Content-Security-Policy meta tag in index.html, since static hosts may not send headers.
+With --keep-missing, the parts whose sources this machine lacks (the treaty wargames need AI Race,
+the intelligence desk and the map of views need Futuras) are kept from the site already in --out
+instead of dropped: GitHub's publish workflow builds that way.
 The snapshot uses a throwaway database, so nothing from a local desk (test agents, results,
 pledges, submissions, contacts) is published.
 """
@@ -27,14 +30,28 @@ sys.path.insert(0, str(ROOT))
 from rfd import views  # noqa: E402
 from rfd.desk import Desk  # noqa: E402
 
+KEEP = ("wargames", "intel")   # state parts whose sources (AI Race, Futuras) are not public
+
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; "
        "base-uri 'none'; form-action 'none'")
+
+
+def keep_missing(state: dict, old: dict) -> list[str]:
+    """Fill the parts this build could not make (their sources are not here) from the old snapshot."""
+    kept = []
+    for k in KEEP:
+        if state.get(k) is None and old.get(k) is not None:
+            state[k] = old[k]
+            kept.append(k)
+    return kept
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
     ap.add_argument("--domain", default="", help="custom domain for GitHub Pages (writes CNAME)")
+    ap.add_argument("--keep-missing", action="store_true",
+                    help="keep the wargames, intel and views already in --out when their sources are not here")
     a = ap.parse_args()
     out = Path(a.out).resolve()
     if ROOT.resolve() in [out, *out.parents] and out != ROOT / "public":
@@ -70,15 +87,23 @@ def main() -> int:
     (out / "index.html").write_text(html, encoding="utf-8")
     snap = out / "snapshot"
     snap.mkdir(exist_ok=True)
+    old = {}
+    if a.keep_missing and (snap / "state.json").exists():
+        old = json.loads((snap / "state.json").read_text(encoding="utf-8"))
+    kept = []
     with tempfile.TemporaryDirectory(prefix="rfd-static-") as tmp:
         desk = Desk(Path(tmp) / "desk.db", merge=False, worker=False)
         state = desk.state()
+        kept += keep_missing(state, old)
         (snap / "state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
         v = views.load(desk.iprog.futuras) if desk.iprog else None
         if v:
             (snap / "views.json").write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
         elif (snap / "views.json").exists():
-            (snap / "views.json").unlink()
+            if a.keep_missing:
+                kept.append("views")
+            else:
+                (snap / "views.json").unlink()
     built = dt.datetime.now(dt.timezone.utc).date().isoformat()
     (out / "mode.json").write_text(json.dumps({"static": True, "built": built, "repo": "https://github.com/josecyc/reportforduty"}))
     (out / ".nojekyll").write_text("")
@@ -87,7 +112,8 @@ def main() -> int:
     elif (out / "CNAME").exists():
         (out / "CNAME").unlink()
     theaters = [k for k in ("audits", "wargames", "intel", "arena", "visions") if state.get(k)] + (["frontier"] if state.get("frontier") else [])
-    print(f"built {out} ({built}); theaters in the snapshot: {', '.join(theaters)}; views: {'yes' if v else 'no'}")
+    print(f"built {out} ({built}); theaters in the snapshot: {', '.join(theaters)}; views: {'yes' if v or 'views' in kept else 'no'}"
+          + (f"; kept from the site already there: {', '.join(kept)}" if kept else ""))
     return 0
 
 
