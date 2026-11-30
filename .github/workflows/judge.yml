@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install numpy==2.2.2
+      - run: pip install -r judge/requirements.txt   # the base branch's list, not the pull request's
       - name: Judge the results this pull request adds or changes
         env:
           AUTHOR: ${{ github.event.pull_request.user.login }}

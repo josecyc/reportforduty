@@ -58,7 +58,7 @@ Then run `python3 -m unittest discover tests` (about a minute) and open a pull r
 
 ## Code
 
-Python 3 with numpy for the desk, the judges and the client; plain JavaScript and CSS for the
+Python 3 with numpy and mpmath (`pip install -r requirements.txt`) for the desk, the judges and the client; plain JavaScript and CSS for the
 site (no build step; the Content-Security-Policy forbids inline scripts and style attributes).
 
 - Keep the judges sound. A change to a checker (`rfd/nets/certificate.py`, `rfd/nets/audit.py`,
