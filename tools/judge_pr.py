@@ -4,10 +4,12 @@
     python3 tools/judge_pr.py --pr <checkout of the pull request> [--author <GitHub login>]
                               [--summary <file to append a Markdown report to>]
 
-GitHub runs this on every pull request that touches a result folder (.github/workflows/judge.yml):
-it checks out the base branch and runs this script from there, and reads the pull request's
-checkout only as data, so a pull request cannot change the judge that rules on it. Run it
-yourself the same way before opening one:
+GitHub runs this on every pull request that touches a result folder (.github/workflows/judge.yml,
+a pull_request_target workflow, so the workflow itself also comes from main): it checks out main,
+rebuilds the pull request's result files as data with tools/pr_files.py (the pull request is
+never checked out), and runs this script from main, so a pull request cannot change the judge
+that rules on it. It posts the report as a comment on the pull request. Run it yourself before
+opening one:
 
     python3 tools/judge_pr.py --pr ../my-fork-checkout --author <your GitHub handle>
 
@@ -44,10 +46,15 @@ def run(pr: Path, base: Path, author: str | None, fetcher=None, deadline_s: floa
     return rows
 
 
-def report(rows: list[dict], author: str | None) -> str:
+def report(rows: list[dict], author: str | None, others: list[str] = ()) -> str:
+    other = ""
+    if others:
+        shown = ", ".join(f"`{p}`" for p in others[:10]) + (f" and {len(others) - 10} more" if len(others) > 10 else "")
+        other = (f"\n⚠️ This pull request also changes {len(others)} file{'s' if len(others) != 1 else ''} outside the "
+                 f"result folders: {shown}. The judge does not read them; a person must review them before merging.\n")
     if not rows:
         return ("## Judge\n\nThis pull request adds or changes no results, so there is nothing for the judge to rule on. "
-                "A person reviews it.\n")
+                "A person reviews it.\n" + other)
     passed = sum(r["ok"] for r in rows)
     lines = ["## Judge", "",
              (f"All {len(rows)} results pass." if passed == len(rows) else f"{len(rows) - passed} of {len(rows)} results fail.")
@@ -60,6 +67,8 @@ def report(rows: list[dict], author: str | None) -> str:
     notes = [f"- `{r['file']}`: {n}" for r in rows for n in r.get("notes", [])]
     if notes:
         lines += ["", "Notes:", *notes]
+    if other:
+        lines += [other.strip()]
     lines += ["", "The judge is the same code the desk runs (rfd/results.py), taken from the branch this would merge into. "
               "A person still reviews and merges; once merged, the result appears on reportforduty.si with its author's handle."]
     return "\n".join(lines) + "\n"
@@ -69,17 +78,20 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pr", required=True, help="a checkout of the pull request")
     ap.add_argument("--author", help="the pull request's author (GitHub login)")
-    ap.add_argument("--summary", help="append the Markdown report to this file (GitHub's job summary)")
+    ap.add_argument("--summary", action="append", default=[],
+                    help="append the Markdown report to this file (repeatable: GitHub's job summary, the verdict comment)")
+    ap.add_argument("--others", help="a file listing the paths the pull request changes outside the result folders")
     a = ap.parse_args()
     pr = Path(a.pr).resolve()
     if pr == ROOT.resolve():
         print("--pr must be a different checkout from the one this script runs from (the base branch)")
         return 2
+    others = [p for p in Path(a.others).read_text(encoding="utf-8").splitlines() if p] if a.others else []
     rows = run(pr, ROOT, a.author or None)
-    text = report(rows, a.author)
+    text = report(rows, a.author, others)
     print(text)
-    if a.summary:
-        with open(a.summary, "a", encoding="utf-8") as f:
+    for s in a.summary:
+        with open(s, "a", encoding="utf-8") as f:
             f.write(text)
     return 0 if all(r["ok"] for r in rows) else 1
 

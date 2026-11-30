@@ -1,14 +1,24 @@
-# The test suite, on every pull request and every push to main.
+# The test suite, on pull requests that change code and on every push to main.
+#
+# This runs the pull request's own code, so GitHub holds a newcomer's run until a maintainer
+# approves it (Settings > Actions: approval for first-time contributors). That is what the hold
+# is for. A pull request that only adds results does not run this: the judge (judge.yml) rules
+# on it, from main, without anyone's approval.
 name: Tests
 on:
   pull_request:
+    paths-ignore:
+      - "certificates/**"
+      - "results/**"
+      - "arena/rounds/**"
+      - "visions/entries/**"
   push:
     branches: [main]
 permissions:
   contents: read
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

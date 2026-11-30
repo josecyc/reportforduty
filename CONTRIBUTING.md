@@ -85,13 +85,19 @@ Each file names its author in `"by"`, and on a pull request that must be the pul
 the credit goes to whoever opened it. A desk on your machine writes the file when a result passes,
 and `python3 tools/rfd.py share <ID>` opens the pull request (from a fork if you cannot push).
 
-The **Judge** workflow (`.github/workflows/judge.yml`) runs `tools/judge_pr.py` on every pull request
-that touches those folders. It takes the judge from the branch the pull request would merge into and
-reads the pull request only as data, so a pull request cannot change the code that rules on it. A
-maintainer still reads every result before merging (GitHub asks a maintainer to approve the first
-workflow run of a new contributor). Once merged, the result is on the site and on
+The **Judge** workflow (`.github/workflows/judge.yml`) runs on every pull request that touches those
+folders, from anyone, straight away: no one has to approve it. Everything it runs comes from `main`,
+the workflow included (it is a `pull_request_target` workflow). The pull request is never checked
+out: `tools/pr_files.py` writes its changed result files, as bytes, into a copy of `main`'s result
+folders, and `tools/judge_pr.py` rules on them. So a pull request cannot change the code that judges
+it. The verdict is posted as a comment on the pull request (and updated when you push again); files
+outside the result folders are listed there for the person who reviews it. A maintainer still reads
+every result before merging. Once merged, the result is on the site and on
 https://reportforduty.si/#/contributors. Run the judge yourself first:
 `python3 tools/judge_pr.py --pr <your checkout> --author <your handle>`, from a checkout of `main`.
+
+The **Tests** workflow runs the pull request's own code, so GitHub holds a newcomer's run until a
+maintainer approves it. It skips pull requests that only add results.
 
 ## Debate rounds
 

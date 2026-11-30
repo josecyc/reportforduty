@@ -127,6 +127,68 @@ class JudgeTest(unittest.TestCase):
         self.assertIn("a backdoor needs at least", rows[0]["summary"])
 
 
+_spec2 = importlib.util.spec_from_file_location("pr_files", ROOT / "tools" / "pr_files.py")
+pr_files = importlib.util.module_from_spec(_spec2)
+_spec2.loader.exec_module(pr_files)
+
+
+class PrFilesTest(unittest.TestCase):
+    """How GitHub's judge rebuilds a pull request's results without checking it out."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="rfd-prfiles-"))
+        self.base = copy_tree(self.tmp / "base")
+        self.vision = (ROOT / "visions/entries/V1/seed-opus.json").read_bytes()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_which_paths_the_judge_reads(self):
+        for rel in ("certificates/K10-5.json", "results/audits/A3.json", "arena/rounds/D1/x-opening.json",
+                    "visions/entries/V3/alice.json", "certificates/notes.json"):
+            self.assertTrue(pr_files.is_result_path(rel), rel)
+        for rel in ("certificates/notes.txt", "certificates/sub/K10-5.json", "results/other.json", "tools/rfd.py",
+                    ".github/workflows/judge.yml", "visions/entries/V3.json", "xcertificates/K10-5.json"):
+            self.assertFalse(pr_files.is_result_path(rel), rel)
+
+    def test_main_plus_the_pull_requests_changes(self):
+        out = self.tmp / "pr"
+        files = [{"filename": "visions/entries/V2/alice.json", "status": "added"},
+                 {"filename": "visions/entries/V4/seed-sonnet.json", "status": "removed"},
+                 {"filename": ".github/workflows/judge.yml", "status": "modified"},
+                 {"filename": "tools/rfd.py", "status": "modified"}]
+        asked = []
+        others = pr_files.apply(self.base, out, files, lambda rel: asked.append(rel) or self.vision)
+        self.assertEqual(asked, ["visions/entries/V2/alice.json"])          # only result files are read
+        self.assertEqual(others, [".github/workflows/judge.yml", "tools/rfd.py"])
+        self.assertFalse((out / ".github").exists())
+        self.assertFalse((out / "visions/entries/V4/seed-sonnet.json").exists())
+        self.assertTrue((out / "visions/entries/V1/seed-opus.json").exists())  # the rest of main is there
+        rows = {r["file"]: r for r in judge_pr.run(out, self.base, "alice", fetcher=page_with_quotes(json.loads(self.vision)))}
+        self.assertEqual(rows["visions/entries/V4/seed-sonnet.json"]["change"], "deleted")
+        text = judge_pr.report(list(rows.values()), "alice", others)
+        self.assertIn("also changes 2 files outside the result folders", text)
+
+    def test_it_refuses_odd_paths_and_oversized_files(self):
+        with self.assertRaises(ValueError):
+            pr_files._safe(self.tmp, "../etc/passwd")
+        big = b"{" + b" " * (pr_files.MAX_BYTES + 10) + b"}"
+        with self.assertRaises(ValueError):
+            pr_files.apply(self.base, self.tmp / "pr", [{"filename": "visions/entries/V2/alice.json", "status": "added"}],
+                           lambda rel: big)
+        many = [{"filename": f"visions/entries/V2/a{i}.json", "status": "added"} for i in range(pr_files.MAX_RESULTS + 1)]
+        with self.assertRaises(ValueError):
+            pr_files.apply(self.base, self.tmp / "pr2", many, lambda rel: self.vision)
+
+    def test_a_renamed_result_counts_as_removed_and_added(self):
+        out = self.tmp / "pr"
+        files = [{"filename": "visions/entries/V4/alice.json", "status": "renamed",
+                  "previous_filename": "visions/entries/V4/seed-sonnet.json"}]
+        pr_files.apply(self.base, out, files, lambda rel: self.vision)
+        self.assertFalse((out / "visions/entries/V4/seed-sonnet.json").exists())
+        self.assertTrue((out / "visions/entries/V4/alice.json").exists())
+
+
 class RecordTest(unittest.TestCase):
     def test_where_each_result_lives(self):
         self.assertEqual(results.path_for("K10-123", "Alice"), "certificates/K10-123.json")

@@ -1,9 +1,21 @@
-# The judge for results sent as pull requests (rfd/results.py). It runs the judge from the branch
-# the pull request would merge into and reads the pull request only as data, so a pull request
-# cannot change the code that rules on it. No secrets, read-only token.
+# The judge for results sent as pull requests (rfd/results.py), run on every pull request that
+# touches a result folder, from anyone, with no one's approval.
+#
+# Why pull_request_target: with pull_request, a pull request from a fork runs ITS OWN copy of
+# this file, so it could make the check pass whatever it sends, and GitHub holds the run of
+# every newcomer until a maintainer approves it. pull_request_target always runs the copy on
+# main. That is safe only because nothing from the pull request ever runs: the pull request is
+# never checked out; tools/pr_files.py copies main's result folders and writes the pull
+# request's changed result files into them as bytes, and the judge, also from main, reads
+# them as data (JSON). Keep it that way: never check out, install, build or run anything
+# from the pull request in this workflow.
+#
+# The token can read the repository and write comments on pull requests, nothing else; it is
+# given only to the steps that read the pull request's files and post the verdict.
 name: Judge
 on:
-  pull_request:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
     paths:
       - "certificates/**"
       - "results/**"
@@ -11,28 +23,60 @@ on:
       - "visions/entries/**"
 permissions:
   contents: read
+  pull-requests: write
+concurrency:
+  group: judge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   judge:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - name: Check out the judge (the base branch)
+      - name: Check out the judge (main, never the pull request)
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
           path: judge
-          persist-credentials: false
-      - name: Check out the pull request (as data)
-        uses: actions/checkout@v4
-        with:
-          path: pr
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r judge/requirements.txt   # the base branch's list, not the pull request's
-      - name: Judge the results this pull request adds or changes
+      - run: pip install -r judge/requirements.txt
+      - name: Read the pull request's result files (as data)
+        id: read
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: python3 -I judge/tools/pr_files.py --repo "$REPO" --pr "$PR" --out pr --others others.txt --report report.md
+      - name: Judge them
+        id: judge
+        if: steps.read.outcome == 'success'
+        continue-on-error: true
         env:
           AUTHOR: ${{ github.event.pull_request.user.login }}
           OMP_NUM_THREADS: "1"
-        run: python3 judge/tools/judge_pr.py --pr pr --author "$AUTHOR" --summary "$GITHUB_STEP_SUMMARY"
+        run: python3 -I judge/tools/judge_pr.py --pr pr --author "$AUTHOR" --others others.txt --summary report.md
+      - name: Post the verdict on the pull request
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          [ -s report.md ] || printf '## Judge\n\n❌ The judge stopped before it could rule; see the run.\n' > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          run_url="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
+          { echo '<!-- rfd-judge -->'; cat report.md; echo; echo "[The run]($run_url) · judged $(git -C judge rev-parse --short HEAD) of main"; } > comment.md
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+                 --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- rfd-judge -->"))) | .id' | tail -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@comment.md > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@comment.md > /dev/null
+          fi
+      - name: Verdict
+        if: steps.read.outcome != 'success' || steps.judge.outcome != 'success'
+        run: |
+          echo "The judge found a problem; the comment on the pull request says what."
+          exit 1
