@@ -1,0 +1,38 @@
+# The judge for results sent as pull requests (rfd/results.py). It runs the judge from the branch
+# the pull request would merge into and reads the pull request only as data, so a pull request
+# cannot change the code that rules on it. No secrets, read-only token.
+name: Judge
+on:
+  pull_request:
+    paths:
+      - "certificates/**"
+      - "results/**"
+      - "arena/rounds/**"
+      - "visions/entries/**"
+permissions:
+  contents: read
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the judge (the base branch)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: judge
+          persist-credentials: false
+      - name: Check out the pull request (as data)
+        uses: actions/checkout@v4
+        with:
+          path: pr
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy==2.2.2
+      - name: Judge the results this pull request adds or changes
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          OMP_NUM_THREADS: "1"
+        run: python3 judge/tools/judge_pr.py --pr pr --author "$AUTHOR" --summary "$GITHUB_STEP_SUMMARY"
