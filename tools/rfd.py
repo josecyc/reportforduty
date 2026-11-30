@@ -820,15 +820,21 @@ def cmd_share(a):
     branch = f"rfd/{a.step.lower()}-{me.lower()}"
     tmp = Path(tempfile.mkdtemp(prefix="rfd-share-"))
     try:
-        if _run(["git", "worktree", "add", "-q", "-B", branch, str(tmp), base]).returncode:
+        if _run(["git", "worktree", "add", "-q", "--detach", str(tmp), base]).returncode:
             print("could not make a scratch checkout for the pull request (git worktree)")
             return 3
-        (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(f, tmp / rel)
-        _run(["git", "add", rel], cwd=tmp)
         trailers = [x for t in (a.trailer or []) for x in ("--trailer", t)]   # e.g. Co-Authored-By: <the agent>
-        c = _run(["git", "commit", "-q", "-m", f"Add {what[0].lower() + what[1:]}",
-                  "-m", "Opened with tools/rfd.py share. The judge on this pull request checks it again.", *trailers], cwd=tmp)
+
+        def commit_on(start: str):
+            """The pull request's one commit: this result file, on top of `start`."""
+            _run(["git", "checkout", "-q", "-B", branch, start], cwd=tmp)
+            (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(f, tmp / rel)
+            _run(["git", "add", rel], cwd=tmp)
+            return _run(["git", "commit", "-q", "-m", f"Add {what[0].lower() + what[1:]}",
+                         "-m", "Opened with tools/rfd.py share. The judge on this pull request checks it again.", *trailers], cwd=tmp)
+
+        c = commit_on(base)
         if c.returncode:
             print("git could not commit (is git's user.name and user.email set?): " + (c.stderr or c.stdout).strip())
             return 3
@@ -837,14 +843,33 @@ def cmd_share(a):
             target, head = upstream, branch
         else:
             _run(["gh", "repo", "fork", REPO, "--clone=false"])   # does nothing if the fork exists
-            target, head = f"https://github.com/{login}/{REPO.split('/')[1]}.git", f"{login}:{branch}"
-        for attempt in range(5):   # a fork made a moment ago can take a few seconds to accept pushes
-            push = _run(["git", "push", "-q", "--force", target, f"HEAD:refs/heads/{branch}"], cwd=tmp)
-            if push.returncode == 0:
-                break
-            time.sleep(3 * (attempt + 1))
-        else:
+            target = os.environ.get("RFD_FORK") or f"https://github.com/{login}/{REPO.split('/')[1]}.git"   # RFD_FORK: tests
+            head = f"{login}:{branch}"
+
+        def push_branch():
+            for attempt in range(5):   # a fork made a moment ago can take a few seconds to accept pushes
+                p = _run(["git", "push", "-q", "--force", target, f"HEAD:refs/heads/{branch}"], cwd=tmp)
+                if p.returncode == 0 or "workflow" in p.stderr:
+                    return p
+                time.sleep(3 * (attempt + 1))
+            return p
+
+        push = push_branch()
+        if push.returncode and not can_push and "workflow" in push.stderr:
+            # The fork was made before the project last changed its GitHub workflow files, and GitHub only takes
+            # changes to those files from a sign-in with the "workflow" permission, which contributors need not
+            # grant. Put the same one-file commit on the fork's own main instead: the pull request still adds only
+            # this file, and the judge checks it merged with the project's current main.
+            if _run(["git", "fetch", "-q", target, "main"], cwd=tmp).returncode == 0:
+                fork_main = _run(["git", "rev-parse", "FETCH_HEAD"], cwd=tmp).stdout.strip()
+                if (_run(["git", "merge-base", "--is-ancestor", fork_main, base]).returncode == 0
+                        and commit_on(fork_main).returncode == 0):
+                    push = push_branch()
+        if push.returncode:
             print(f"git could not push to {target}: {push.stderr.strip()}")
+            if "workflow" in push.stderr:
+                print(f"Your fork is behind the project. Open https://github.com/{login}/{REPO.split('/')[1]}, "
+                      "click Sync fork, and run this again.")
             print("If git asks for a password, run gh auth setup-git once so git uses gh's sign-in. " + manual)
             return 3
         body = (f"{what}, credited to @{me}.\n\nThe judge workflow re-runs the same check the desk ran; "

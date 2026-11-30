@@ -44,19 +44,74 @@ class ShareTest(unittest.TestCase):
         self.log = self.tmp / "gh.log"
         bindir = self.tmp / "bin"
         bindir.mkdir()
-        gh = bindir / "gh"
+        self.write_gh(can_push=True)
+        self.env = os.environ | {"PATH": f"{bindir}{os.pathsep}{os.environ['PATH']}", "RFD_UPSTREAM": str(self.upstream)}
+        self.env.pop("RFD_HANDLE", None)
+
+    def write_gh(self, can_push):
+        gh = self.tmp / "bin" / "gh"
         gh.write_text(textwrap.dedent(f"""\
             #!/bin/sh
             echo "$@" >> "{self.log}"
             case "$*" in
               "api user --jq .login") echo alice ;;
-              *"--jq .permissions.push"*) echo true ;;
+              *"--jq .permissions.push"*) echo {"true" if can_push else "false"} ;;
               "pr create"*) echo https://github.com/josecyc/reportforduty/pull/1 ;;
             esac
             """))
         gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
-        self.env = os.environ | {"PATH": f"{bindir}{os.pathsep}{os.environ['PATH']}", "RFD_UPSTREAM": str(self.upstream)}
-        self.env.pop("RFD_HANDLE", None)
+
+    def make_fork(self, behind: bool) -> Path:
+        """alice cannot push to the project, so share pushes to her fork. The project has GitHub workflow
+        files; a fork made before they changed is `behind`. Like GitHub with a sign-in that lacks the
+        "workflow" permission, the fork refuses any new commit that touches .github/workflows/."""
+        def add_workflow():
+            wf = self.repo / ".github/workflows/judge.yml"
+            wf.parent.mkdir(parents=True, exist_ok=True)
+            wf.write_text("name: Judge\n")
+            git("add", ".github", cwd=self.repo)
+            git("commit", "-q", "-m", "workflow", cwd=self.repo)
+            git("push", "-q", str(self.upstream), "main", cwd=self.repo)
+        if not behind:
+            add_workflow()
+        fork = self.tmp / "fork.git"
+        git("clone", "-q", "--bare", str(self.upstream), str(fork), cwd=self.tmp)
+        if behind:
+            add_workflow()
+        hook = fork / "hooks" / "pre-receive"
+        hook.write_text(textwrap.dedent("""\
+            #!/bin/sh
+            while read old new ref; do
+              for c in $(git rev-list "$new" --not --all); do
+                if git diff-tree --no-commit-id --name-only -r "$c" | grep -q '^.github/workflows/'; then
+                  echo "refusing to allow an OAuth App to create or update workflow without workflow scope" >&2
+                  exit 1
+                fi
+              done
+            done
+            """))
+        hook.chmod(hook.stat().st_mode | stat.S_IEXEC)
+        self.write_gh(can_push=False)
+        self.env["RFD_FORK"] = str(fork)
+        return fork
+
+    def test_without_push_rights_it_goes_through_a_fork(self):
+        fork = self.make_fork(behind=False)
+        out = self.share("V2", "--yes")
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertEqual(git("diff", "--name-only", "main", "rfd/v2-alice", cwd=fork).splitlines(), ["visions/entries/V2/alice.json"])
+        calls = self.log.read_text()
+        self.assertIn("repo fork josecyc/reportforduty --clone=false", calls)
+        self.assertIn("--head alice:rfd/v2-alice", calls)
+
+    def test_a_fork_behind_on_workflow_files_still_works(self):
+        fork = self.make_fork(behind=True)
+        out = self.share("V2", "--yes")
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        # the one commit sits on the fork's own main, so nothing touching workflow files was sent
+        self.assertEqual(git("rev-parse", "rfd/v2-alice~1", cwd=fork), git("rev-parse", "main", cwd=fork))
+        self.assertEqual(git("diff", "--name-only", "main", "rfd/v2-alice", cwd=fork).splitlines(), ["visions/entries/V2/alice.json"])
+        self.assertIn("--head alice:rfd/v2-alice", self.log.read_text())
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
