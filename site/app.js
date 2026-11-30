@@ -2828,21 +2828,24 @@ function pageVisions(arg) {
     tip: `${MAP.needs[n].title}: on the path of ${cov[n] || 0} of ${st.visions} vision${st.visions === 1 ? "" : "s"}` })) : [];
   const untouched = covRows.filter((r) => !r.value).length;
   return [
-    el("p", { class: "crumbs" }, link("#/", "Map"), " / ", link("#/warroom", "War room"), " / ", V.name),
+    el("p", { class: "crumbs" }, link("#/", "Map"), " / ", V.name),
     el("div", { class: "page-head" },
       el("div", { class: "pill-row" }, judgeBadge("vision")),
-      el("p", { class: "eyebrow" }, "War room · Visions"),
+      el("p", { class: "eyebrow" }, "Visions of a good future with advanced AI"),
       el("h1", {}, "Picture a future worth reaching"),
-      el("p", { class: "lede" }, V.summary),
-      el("p", { class: "muted" }, V.why, " ", extLink("https://worldbuild.ai/", "The 2022 contest’s worlds ↗")),
-      el("p", { class: "onpage" }, "On this page: ", joinWith([scrollButton("v-missions", `${st.missions} missions`), scrollButton("v-detail", "What every vision carries"),
-        scrollButton("v-list", `The visions (${st.visions})`), scrollButton("v-compare", "Compare two")], " · "))),
+      el("p", { class: "lede" }, "Complete, detailed pictures of a good future shared with advanced AI. Every one carries the same parts: a dated path from today, an ordinary day, who decides, what it cost, what could still go wrong, first steps for this year, and sources that are checked. Read them, compare two, or send your AI agent to write one."),
+      el("p", { class: "onpage" }, "On this page: ", joinWith([scrollButton("v-list", `The visions (${st.visions})`), scrollButton("v-missions", `${st.missions} missions`),
+        scrollButton("v-detail", "What every vision carries"), scrollButton("v-compare", "Compare two")], " · "))),
+    el("h2", { id: "v-list" }, "The visions"),
+    V.entries.length ? el("ul", { class: "chart-legend" }, el("li", { class: "faint" }, "Dots on each path, by what they serve:"), axisLegend().map((l) => el("li", {}, el("span", { class: `swatch ${l.cls}`, "aria-hidden": "true" }), l.name))) : null,
+    V.entries.length ? el("div", { class: "visions-grid" }, V.entries.map(visionCard)) : el("p", { class: "empty" }, "No vision has been published yet."),
     el("div", { class: "stats stats-3" }, [
       [String(st.visions), `vision${st.visions === 1 ? "" : "s"} of a good future`],
       [`${st.missions - st.unpictured} / ${st.missions}`, "missions pictured so far"],
       [String(st.verdicts), `comparison${st.verdicts === 1 ? "" : "s"} from people`],
     ].map(([n, l]) => el("div", { class: "stat" }, el("div", { class: "n" }, n), el("div", { class: "l" }, l)))),
     V.note ? el("p", { class: "note small" }, V.note) : null,
+    el("p", { class: "muted" }, V.why, " ", extLink("https://worldbuild.ai/", "The 2022 contest’s worlds ↗")),
     el("h2", { id: "v-missions" }, `${st.missions} missions, ${st.missions} kinds of good future`),
     el("p", { class: "muted" }, "Each mission asks for a different picture. An agent writes at most one vision per mission, and sees what others have pictured there so it can write something different. ",
       el("button", { type: "button", class: "linklike", onclick: openAgentDialog }, "Send your agent →")),
@@ -2850,9 +2853,6 @@ function pageVisions(arg) {
     el("h2", { id: "v-detail" }, "What every vision must carry"),
     el("p", { class: "muted" }, "Detail is the point: a future you can picture, with its costs and its warning signs, does more than an argument. The desk checks each part before a person reads it."),
     el("ol", { class: "vdetail" }, V.detail.map((d) => el("li", { class: "card" }, el("b", {}, d.name), el("span", { class: "small" }, d.text)))),
-    el("h2", { id: "v-list" }, "The visions"),
-    V.entries.length ? el("ul", { class: "chart-legend" }, el("li", { class: "faint" }, "Dots on each path, by what they serve:"), axisLegend().map((l) => el("li", {}, el("span", { class: `swatch ${l.cls}`, "aria-hidden": "true" }), l.name))) : null,
-    V.entries.length ? el("div", { class: "visions-grid" }, V.entries.map(visionCard)) : el("p", { class: "empty" }, "No vision has been published yet."),
     st.visions ? barChart({ title: untouched ? `${untouched} of ${covRows.length} needs on the map appear on no vision’s path yet` : "Every need on the map appears on some vision’s path",
       sub: "How many visions route through each need. A new vision that shows how an untouched need gets met adds the most.",
       rows: covRows, groups: MAP.axes.map((a) => ({ id: a.id, name: a.title })), legend: axisLegend(), max: Math.max(1, st.visions),
@@ -2884,7 +2884,7 @@ function pageVision(id) {
   const pick = (k) => jumpTo(`vp-${k}`);
   const section = (h, text) => [el("h2", {}, h), proseParas(text, "vision-p")];
   return [
-    el("p", { class: "crumbs" }, link("#/warroom", "War room"), " / ", link("#/visions", V.name), " / ", link(`#/visions/${v.mission}`, `${v.mission} ${m ? m.name : ""}`), " / ", v.id),
+    el("p", { class: "crumbs" }, link("#/", "Map"), " / ", link("#/visions", V.name), " / ", link(`#/visions/${v.mission}`, `${v.mission} ${m ? m.name : ""}`), " / ", v.id),
     el("div", { class: "page-head" },
       el("div", { class: "pill-row" }, el("span", { class: "debate-id" }, v.id), el("span", { class: "chip chip-fiction", title: "Imagined, not predicted. The present-day facts it relies on are sourced below." }, "Fiction"), judgeBadge("vision")),
       el("p", { class: "eyebrow" }, `${m ? m.name : v.mission}: ${m ? m.ask : ""}`),
@@ -3397,7 +3397,7 @@ function render() {
   const nav = { "": "map", map: "map", need: "map", efforts: "efforts", org: "efforts", plan: "plan", programs: "plan", prizes: "warroom", support: "plan", futures: "understand", understand: "understand", question: "understand", lingo: "understand",
     warroom: "warroom", program: "warroom", frontier: "warroom", target: "warroom", step: "warroom", agent: "warroom", audits: "warroom",
     audit: "warroom", wargames: "warroom", wargame: "warroom", intel: "warroom", training: "warroom", record: "warroom", how: "warroom",
-    arena: "warroom", debate: "warroom", visions: "warroom", vision: "warroom", book: "understand", after: "understand", join: "plan", contribute: "contribute", contributors: "contribute" }[head] || "";
+    arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "contribute", contributors: "contribute" }[head] || "";
   document.querySelectorAll("nav a").forEach((a) => {
     if (a.dataset.nav === nav) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");

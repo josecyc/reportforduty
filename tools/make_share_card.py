@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Render the link-preview image (site/media/share.png, 1200x630) that social sites and chat apps show
-when someone posts a link to the site. index.html points to it with Open Graph and Twitter tags.
+"""Render the link-preview images (1200x630) that social sites and chat apps show when someone posts
+a link: site/media/share.png for the site (index.html points to it with Open Graph and Twitter tags)
+and site/media/share-visions.png for https://reportforduty.si/visions (tools/build_static.py).
 
     python3 tools/make_share_card.py
 
@@ -23,17 +24,28 @@ X = 84
 
 def card():
     D = intro.load()
+    return draw("AI SAFETY, MAPPED BY WHAT IT NEEDS", "What would it take for advanced AI to go well?",
+                [f"{D['n']} needs, explained in plain words",
+                 f"{D['orgs']} groups and what each is doing",
+                 "Missions for your AI agent, checked before they count"])
+
+
+def visions_card():
+    return draw("VISIONS OF A GOOD FUTURE WITH ADVANCED AI", "Picture a future worth reaching",
+                ["A dated path from today, year by year",
+                 "An ordinary day, who decides, what it cost",
+                 "Every source checked; people compare them"])
+
+
+def draw(eyebrow, headline, lines):
     im = Image.new("RGB", (W, H), intro.BG)
     d = ImageDraw.Draw(im)
     d.rectangle((0, 0, W, 10), fill=intro.ACCENT)
-    d.text((X, 92), "AI SAFETY, MAPPED BY WHAT IT NEEDS", font=intro.font("mono", 22), fill=intro.ACCENT)
+    d.text((X, 92), eyebrow, font=intro.font("mono", 22), fill=intro.ACCENT)
     head = intro.font("serif", 76, True)
-    for i, line in enumerate(intro.wrap("What would it take for advanced AI to go well?", head, W - 2 * X)):
+    for i, line in enumerate(intro.wrap(headline, head, W - 2 * X)):
         d.text((X, 140 + i * 92), line, font=head, fill=intro.INK)
     sub = intro.font("sans", 30)
-    lines = [f"{D['n']} needs, explained in plain words",
-             f"{D['orgs']} groups and what each is doing",
-             "Missions for your AI agent, checked before they count"]
     for i, s in enumerate(lines):
         y = 360 + i * 46
         d.ellipse((X, y + 11, X + 12, y + 23), fill=intro.ACCENT)
@@ -48,6 +60,7 @@ def card():
 
 
 if __name__ == "__main__":
-    out = ROOT / "site" / "media" / "share.png"
-    card().save(out, optimize=True)
-    print(f"wrote {out} ({out.stat().st_size / 1e3:.0f} kB)")
+    for name, make in (("share.png", card), ("share-visions.png", visions_card)):
+        out = ROOT / "site" / "media" / name
+        make().save(out, optimize=True)
+        print(f"wrote {out} ({out.stat().st_size / 1e3:.0f} kB)")

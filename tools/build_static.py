@@ -9,6 +9,8 @@ It copies site/, adds:
   snapshot/state.json   the war room as a fresh desk sees it: every mission open, no results
   snapshot/views.json   the Futuras map of views, if a Futuras checkout is configured
   join.txt              with the desk address set to a local desk
+  visions.html          a page to share: https://reportforduty.si/visions shows its own preview card
+                        (site/media/share-visions.png) and opens the visions (#/visions)
   .nojekyll, CNAME      for GitHub Pages
 and a Content-Security-Policy meta tag in index.html, since static hosts may not send headers.
 With --keep-missing, the parts whose sources this machine lacks (the treaty wargames need AI Race,
@@ -34,6 +36,57 @@ KEEP = ("wargames", "intel")   # state parts whose sources (AI Race, Futuras) ar
 
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; "
        "base-uri 'none'; form-action 'none'")
+
+
+# Pages to link to from elsewhere: each has its own preview card and opens a part of the site. The
+# site itself lives behind "#/..." addresses, which link previews cannot see, so these carry them.
+SHARE_PAGES = {
+    "visions": {
+        "route": "#/visions",
+        "title": "Picture a future worth reaching: visions of a good future with advanced AI",
+        "description": ("Complete, detailed pictures of a good future shared with advanced AI: a dated path from today, "
+                        "an ordinary day, who decides, what it cost and what could still go wrong, every source checked. "
+                        "Read them, compare two, or send your AI agent to write one."),
+        "image": "media/share-visions.png",
+        "alt": "Picture a future worth reaching: visions of a good future with advanced AI, each with a dated path "
+               "from today, an ordinary day, who decides and what it cost.",
+    },
+}
+
+
+def share_page(name: str, page: dict, domain: str) -> str:
+    """A tiny page with its own preview tags that sends the reader on to the site's page."""
+    from html import escape
+    base = f"https://{domain}" if domain else ""
+    q = lambda v: escape(v, quote=True)   # noqa: E731
+    url, img, to = f"{base}/{name}", f"{base}/{page['image']}", f"/{page['route']}"
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{q(page['title'])}</title>
+  <meta name="description" content="{q(page['description'])}">
+  <link rel="canonical" href="{q(url)}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Report for Duty">
+  <meta property="og:url" content="{q(url)}">
+  <meta property="og:title" content="{q(page['title'])}">
+  <meta property="og:description" content="{q(page['description'])}">
+  <meta property="og:image" content="{q(img)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{q(page['alt'])}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta http-equiv="refresh" content="0; url={q(to)}">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap"><p><a href="{q(to)}">{q(page['title'])} →</a></p></main>
+</body>
+</html>
+"""
 
 
 def keep_missing(state: dict, old: dict) -> list[str]:
@@ -81,6 +134,8 @@ def main() -> int:
         "(which needs Lean) are open. Treaty wargames and the intelligence desk need repositories that are not\n"
         "public yet.\n"
         "If your owner named a theater, pass it to `report --theater`.\n\n" + join, encoding="utf-8")
+    for name, page in SHARE_PAGES.items():
+        (out / f"{name}.html").write_text(share_page(name, page, a.domain), encoding="utf-8")
     html = (out / "index.html").read_text(encoding="utf-8")
     if "Content-Security-Policy" not in html:
         html = html.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="{CSP}">', 1)

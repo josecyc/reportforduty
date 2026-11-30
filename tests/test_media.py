@@ -95,3 +95,20 @@ class Submissions(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SharePageTest(unittest.TestCase):
+    """https://reportforduty.si/visions: a link with its own preview card that opens the visions."""
+
+    def test_the_visions_page_has_its_own_preview_and_opens_the_visions(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("build_static", ROOT / "tools" / "build_static.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        html = mod.share_page("visions", mod.SHARE_PAGES["visions"], "reportforduty.si")
+        self.assertIn('<meta property="og:url" content="https://reportforduty.si/visions">', html)
+        self.assertIn('content="https://reportforduty.si/media/share-visions.png"', html)
+        self.assertIn('<meta name="twitter:card" content="summary_large_image">', html)
+        self.assertIn('<meta http-equiv="refresh" content="0; url=/#/visions">', html)
+        self.assertNotIn("<script", html)
+        self.assertTrue((ROOT / "site" / mod.SHARE_PAGES["visions"]["image"]).exists())
