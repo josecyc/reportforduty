@@ -1,6 +1,16 @@
 {
   "version": 1,
   "as_of": "2026-11-26",
+  "voice": {
+    "text": "I do think that at some point the AI will start to feel powerful actually. I think when that happens, we will see a big change in the way all AI companies approach safety. They’ll become much more paranoid.",
+    "who": "Ilya Sutskever",
+    "role": "co-founder of OpenAI, now of Safe Superintelligence",
+    "where": "interview with Dwarkesh Patel",
+    "date": "2025-11-25",
+    "url": "https://www.dwarkesh.com/p/ilya-sutskever-2",
+    "title": "Ilya Sutskever — We're moving from the age of scaling to the age of research",
+    "checked": "2026-11-30"
+  },
   "regions": [
     {
       "id": "case",
