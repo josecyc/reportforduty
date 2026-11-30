@@ -58,7 +58,7 @@ class MapIntegrity(unittest.TestCase):
     def test_the_home_page_quote_names_its_source(self):
         v = MAP["voice"]
         self.assertTrue(v["url"].startswith("https://"), v)
-        for key in ("text", "who", "role", "where", "title"):
+        for key in ("text", "who", "role", "context", "where", "authors", "title"):
             self.assertTrue(v[key], key)
         self.assertRegex(v["date"], r"^\d{4}-\d{2}-\d{2}$")
         self.assertRegex(v["checked"], r"^\d{4}-\d{2}-\d{2}$")   # the day the words were found on the page

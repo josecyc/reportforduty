@@ -858,7 +858,8 @@ function voiceQuote(v) {
   if (!v) return null;
   return el("figure", { class: "voice" },
     el("blockquote", {}, `“${v.text}”`),
-    el("figcaption", {}, `${v.who}, ${v.role}, in an `, extLink(v.url, v.where), `, ${fmtDate(v.date.slice(0, 7))}`));
+    el("figcaption", {}, `${v.who}, ${v.role}, ${v.context} `, extLink(v.url, v.where),
+      ` (${v.authors}, ${fmtDate(v.date.slice(0, 7))})`));
 }
 function frameQuote(q) {
   const src = MAP.frame.sources[q.source];
