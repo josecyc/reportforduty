@@ -148,7 +148,11 @@ a.form-btn:hover { border-color: var(--accent); color: var(--accent); }
 .effort-list li:hover .flag, .flag:focus-visible { opacity: 1; }
 .flag:hover { color: var(--accent); opacity: 1; }
 @media (max-width: 860px) { .contrib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .contrib-grid, .judge-list { grid-template-columns: 1fr; } }
+.credit-list { list-style: none; margin: 0.8rem 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.credit-list h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+.credit-list ul { margin: 0; padding-left: 1.1rem; }
+.credit-list ul li { margin: 0.2rem 0; }
+@media (max-width: 560px) { .contrib-grid, .judge-list, .credit-list { grid-template-columns: 1fr; } }
 
 /* the "Send your agent" panel */
 .agent-dialog { border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--panel); color: var(--ink);
