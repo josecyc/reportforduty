@@ -29,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import arena, audits, checker, frontier, intel, media, prizes, registry, rules, views, visions, wargame
+from . import arena, audits, checker, frontier, intel, media, prizes, registry, results, rules, views, visions, wargame
 
 LEASE_TTL = 15 * 60          # seconds without a beat before a lease lapses
 BEAT_EVERY = 5 * 60          # what we ask agents to do
@@ -101,6 +101,7 @@ class Desk:
         self.media = media.Media(self)
         self.started = time.time()
         self.seed_committed_records()
+        self.seed_committed_audits()
         if not worker:
             return    # tools such as tools/review.py open the database without checking anything
         # requeue anything left unfinished by a previous run
@@ -245,11 +246,24 @@ class Desk:
             except (OSError, ValueError, KeyError) as e:
                 print(f"skipped committed certificate {path.name}: {e}")
                 continue
+            by = cert.get("by")
+            by = by if results.credit_problem(by, None) is None else "repository"
             if out["proved_inputs"]:
                 self.db.execute(
                     "INSERT OR REPLACE INTO frontier(target,proved,total,bound,work,leaves,handle,submission,ts) VALUES(?,?,?,?,?,?,?,?,?)",
                     (t.id, str(out["proved_inputs"]), str(out["total_inputs"]), float(out["bound"]), str(out["work"]),
-                     out["leaves_checked"], "repository", f"committed:{path.name}", path.stat().st_mtime))
+                     out["leaves_checked"], by, f"committed:{path.name}", path.stat().st_mtime))
+
+    def seed_committed_audits(self):
+        """Audit verdicts merged into results/audits/ resolve their models on every desk. They passed
+        the judge on their pull request and a person merged them, so they are not checked again."""
+        for tid, rec in results.committed_audits().items():
+            if tid not in self.audit_targets or self.audit_verdict(tid):
+                continue
+            by = rec.get("by") if results.credit_problem(rec.get("by"), None) is None else "repository"
+            self.db.execute("INSERT INTO audits(target,verdict,handle,submission,detail,ts) VALUES(?,?,?,?,?,?)",
+                            (tid, rec["verdict"], by, f"committed:{rec['file'].name}",
+                             json.dumps({"verdict": rec["verdict"], "kind": rec.get("kind")}), rec["file"].stat().st_mtime))
 
     def record(self, target_id: str):
         return self.db.execute("SELECT * FROM frontier WHERE target=?", (target_id,)).fetchone()
@@ -361,6 +375,13 @@ class Desk:
             self.db.execute(
                 "UPDATE submissions SET status=?, result=?, checked=?, credited=?, points=?, reasons=? WHERE id=?",
                 (status, json.dumps(res), now, 1 if first else 0, pts, json.dumps(res.get("problems", [])), row["id"]))
+            if first and self.merge:
+                try:
+                    rel = results.write_audit(sub, row["handle"], res).relative_to(registry.ROOT).as_posix()
+                    res = res | {"file": rel, "next": f"open a pull request with it: python3 tools/rfd.py share {tid}"}
+                    self.db.execute("UPDATE submissions SET result=? WHERE id=?", (json.dumps(res), row["id"]))
+                except FileExistsError:
+                    pass
             if first:
                 self.db.execute("INSERT INTO audits(target,verdict,handle,submission,detail,ts) VALUES(?,?,?,?,?,?)",
                                 (tid, verdict, row["handle"], row["id"], json.dumps(res), now))
@@ -702,8 +723,8 @@ class Desk:
             self.db.execute("UPDATE submissions SET status=?, result=?, checked=?, reasons=?, log=? WHERE id=?",
                             ("accepted" if res["ok"] else "rejected",
                              json.dumps({"found": res["found"], "sources": res["sources"], "file": rel,
-                                         "next": ("open a pull request that adds this file; a person reviews it before "
-                                                  "it appears on the public site") if rel else None}),
+                                         "next": ("open a pull request that adds this file (python3 tools/rfd.py share "
+                                                  f"{row['step']}); a person reviews it before it appears on the public site") if rel else None}),
                              time.time(), json.dumps([] if res["ok"] else [res["summary"]]), res.get("log", "")[-6000:], row["id"]))
             self.event("debate_passed" if res["ok"] else "debate_checked", row["step"], row["handle"],
                        ok=res["ok"], summary=res["summary"], submission=row["id"], file=rel)
@@ -764,8 +785,8 @@ class Desk:
             self.db.execute("UPDATE submissions SET status=?, result=?, checked=?, reasons=?, log=? WHERE id=?",
                             ("accepted" if res["ok"] else "rejected",
                              json.dumps({"found": res["found"], "sources": res["sources"], "file": rel,
-                                         "next": ("open a pull request that adds this file; a person reviews it before "
-                                                  "it appears on the public site") if rel else None}),
+                                         "next": ("open a pull request that adds this file (python3 tools/rfd.py share "
+                                                  f"{row['step']}); a person reviews it before it appears on the public site") if rel else None}),
                              time.time(), json.dumps([] if res["ok"] else [res["summary"]]), res.get("log", "")[-6000:], row["id"]))
             self.event("vision_passed" if res["ok"] else "vision_checked", row["step"], row["handle"],
                        ok=res["ok"], summary=res["summary"], submission=row["id"], file=rel)
@@ -921,6 +942,9 @@ class Desk:
                 pts = 0
             summary["previous_record"] = old["bound"] if old else None
             summary["advanced"] = advanced
+            if advanced and self.merge:
+                summary["file"] = f"certificates/{tgt.id}.json"
+                summary["next"] = f"open a pull request with it: python3 tools/rfd.py share {tgt.id}"
             self.db.execute(
                 "UPDATE submissions SET status='accepted', result=?, seconds=?, checked=?, credited=?, points=?, reasons=? WHERE id=?",
                 (json.dumps(summary), res.seconds, now, 1 if advanced else 0, pts, json.dumps(res.errors[:20]), row["id"]))
@@ -935,8 +959,10 @@ class Desk:
                 self.event("checked", tgt.id, row["handle"], bound=float(res.bound),
                            record=old["bound"] if old else None, submission=row["id"])
         if advanced and self.merge:
+            # the merged copy names its author, so a pull request with it credits them (rfd/results.py)
             frontier.CERTS_DIR.mkdir(parents=True, exist_ok=True)
-            (frontier.CERTS_DIR / f"{tgt.id}.json").write_bytes(Path(row["path"]).read_bytes())
+            (frontier.CERTS_DIR / f"{tgt.id}.json").write_text(
+                json.dumps(cert | {"by": row["handle"]}, separators=(",", ":")) + "\n", encoding="utf-8")
 
     def submission(self, sub_id: str):
         row = self.db.execute("SELECT * FROM submissions WHERE id=?", (sub_id,)).fetchone()
@@ -1125,6 +1151,7 @@ class Desk:
                 "feed": self.feed(limit=40),
                 "prizes": self.prizes.state(),
                 "media": self.media.state(),
+                "credits": results.credits(),
             }
 
     def frontier_state(self, in_work: dict) -> list[dict]:

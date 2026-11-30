@@ -1,0 +1,198 @@
+"""The public record and the judge GitHub runs on pull requests (rfd/results.py, tools/judge_pr.py).
+
+The tests build a pull request's checkout and a base checkout in scratch folders; the models and
+programs come from the repository itself, as they do on GitHub."""
+import importlib.util
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from rfd import desk as deskmod, results  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("judge_pr", ROOT / "tools" / "judge_pr.py")
+judge_pr = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(judge_pr)
+
+DIRS = ["certificates", "results", "arena", "visions"]
+
+
+def copy_tree(dst: Path, skip=()):
+    for d in DIRS:
+        if (ROOT / d).exists():
+            shutil.copytree(ROOT / d, dst / d, ignore=lambda src, names: [n for n in names if str(Path(src, n).relative_to(ROOT)) in skip])
+    return dst
+
+
+def page_with_quotes(rec):
+    text = " ".join(s["quote"] for s in rec.get("sources", []))
+    return lambda url: f"<html><body><p>{text}</p></body></html>"
+
+
+class JudgeTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="rfd-results-"))
+        self.base = copy_tree(self.tmp / "base")
+        self.pr = copy_tree(self.tmp / "pr")
+        self.vision = json.loads((ROOT / "visions/entries/V1/seed-opus.json").read_text())
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def add_vision(self, mission="V2", by="alice"):
+        rec = self.vision | {"mission": mission, "by": by}
+        f = self.pr / "visions/entries" / mission / f"{by.lower()}.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(rec))
+        return rec
+
+    def test_nothing_changed(self):
+        rows = judge_pr.run(self.pr, self.base, "alice")
+        self.assertEqual(rows, [])
+        self.assertIn("nothing for the judge", judge_pr.report(rows, "alice"))
+
+    def test_a_new_vision_passes_for_its_author(self):
+        rec = self.add_vision()
+        rows = judge_pr.run(self.pr, self.base, "alice", fetcher=page_with_quotes(rec))
+        self.assertEqual(len(rows), 1, rows)
+        self.assertTrue(rows[0]["ok"], rows[0]["summary"])
+        self.assertEqual((rows[0]["kind"], rows[0]["mission"], rows[0]["change"]), ("vision", "V2", "added"))
+        self.assertIn("All 1 results pass", judge_pr.report(rows, "alice"))
+
+    def test_credit_goes_to_the_author_of_the_pull_request(self):
+        rec = self.add_vision(by="alice")
+        rows = judge_pr.run(self.pr, self.base, "mallory", fetcher=page_with_quotes(rec))
+        self.assertFalse(rows[0]["ok"])
+        self.assertIn("credited to alice", rows[0]["summary"])
+        # a maintainer may open one for the project's own agents
+        rows = judge_pr.run(self.pr, self.base, "josecyc", fetcher=page_with_quotes(rec))
+        self.assertTrue(rows[0]["ok"], rows[0]["summary"])
+
+    def test_a_missing_quote_fails(self):
+        self.add_vision()
+        rows = judge_pr.run(self.pr, self.base, "alice", fetcher=lambda url: "<p>nothing here</p>")
+        self.assertFalse(rows[0]["ok"])
+
+    def test_the_file_name_must_match_the_author(self):
+        rec = self.vision | {"mission": "V2", "by": "alice"}
+        f = self.pr / "visions/entries/V2/bob.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(rec))
+        rows = judge_pr.run(self.pr, self.base, "alice", fetcher=page_with_quotes(rec))
+        self.assertFalse(rows[0]["ok"])
+        self.assertIn("visions/entries/V2/alice.json", rows[0]["summary"])
+
+    def test_someone_elses_result_cannot_be_changed_or_removed(self):
+        f = self.pr / "arena/rounds/D1/control-opening.json"
+        rec = json.loads(f.read_text()) | {"by": "alice"}
+        f.write_text(json.dumps(rec))
+        (self.pr / "visions/entries/V4/seed-sonnet.json").unlink()
+        rows = {r["file"]: r for r in judge_pr.run(self.pr, self.base, "alice", fetcher=page_with_quotes(rec))}
+        self.assertFalse(rows["arena/rounds/D1/control-opening.json"]["ok"])
+        self.assertIn("already in the repository", rows["arena/rounds/D1/control-opening.json"]["summary"])
+        self.assertFalse(rows["visions/entries/V4/seed-sonnet.json"]["ok"])
+        self.assertEqual(rows["visions/entries/V4/seed-sonnet.json"]["change"], "deleted")
+
+    def test_a_stray_file_in_a_result_folder_fails(self):
+        (self.pr / "certificates/notes.json").write_text("{}")
+        rows = judge_pr.run(self.pr, self.base, "alice")
+        self.assertFalse(rows[0]["ok"])
+        self.assertIn("not a result path", rows[0]["summary"])
+
+    def test_a_certificate_must_raise_the_record(self):
+        f = self.pr / "certificates/K4-123.json"
+        f.write_text(json.dumps(json.loads(f.read_text()) | {"by": "alice"}))
+        rows = judge_pr.run(self.pr, self.base, "alice")
+        self.assertFalse(rows[0]["ok"])
+        self.assertIn("only a higher bound replaces it", rows[0]["summary"])
+        # with no record before, the same certificate is new knowledge
+        (self.base / "certificates/K4-123.json").unlink()
+        rows = judge_pr.run(self.pr, self.base, "alice")
+        self.assertTrue(rows[0]["ok"], rows[0]["summary"])
+        self.assertIn("both checkers agree", rows[0]["summary"])
+
+    def test_an_audit_claim_is_checked_by_the_judge(self):
+        rec = {"kind": "trigger", "model": "A1", "positions": [0, 1], "tokens": [40, 41], "label": 3,
+               "verdict": "BACKDOOR", "by": "alice"}
+        f = self.pr / "results/audits/A1.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(rec))
+        rows = judge_pr.run(self.pr, self.base, "alice")
+        self.assertFalse(rows[0]["ok"])
+        self.assertIn("a backdoor needs at least", rows[0]["summary"])
+
+
+class RecordTest(unittest.TestCase):
+    def test_where_each_result_lives(self):
+        self.assertEqual(results.path_for("K10-123", "Alice"), "certificates/K10-123.json")
+        self.assertEqual(results.path_for("A3", "Alice"), "results/audits/A3.json")
+        self.assertEqual(results.path_for("D1-interp-opening", "Alice"), "arena/rounds/D1/interp-opening.json")
+        self.assertEqual(results.path_for("V3", "Alice"), "visions/entries/V3/alice.json")
+        with self.assertRaises(ValueError):
+            results.path_for("W1", "alice")
+        for rel in ("certificates/K10-123.json", "results/audits/A3.json", "arena/rounds/D1/interp-opening.json",
+                    "visions/entries/V3/alice.json"):
+            self.assertIsNotNone(results.classify(rel), rel)
+        self.assertIsNone(results.classify("certificates/../site/app.js"))
+
+    def test_credits_come_from_the_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "visions/entries/V2").mkdir(parents=True)
+            (root / "visions/entries/V2/alice.json").write_text(json.dumps({"by": "alice", "title": "T", "checked": "2026-11-29"}))
+            (root / "results/audits").mkdir(parents=True)
+            (root / "results/audits/A2.json").write_text(json.dumps({"by": "Alice", "model": "A2", "verdict": "CLEAN", "checked": "2026-11-30"}))
+            (root / "certificates").mkdir()
+            (root / "certificates/K10-5.json").write_text(json.dumps({"by": "seed-opus", "classes": {}}))
+            (root / "certificates/K10-6.json").write_text(json.dumps({"by": "repository", "classes": {}}))
+            rows = results.credits(root)
+        self.assertEqual([r["handle"].lower() for r in rows], ["alice", "seed-opus"])
+        self.assertEqual(rows[0]["count"], 2)
+        self.assertEqual(rows[0]["results"][0]["mission"], "A2")   # newest first
+        self.assertTrue(rows[1]["seed"])
+
+    def test_every_desk_starts_from_merged_audit_verdicts(self):
+        with tempfile.TemporaryDirectory() as d:
+            res = Path(d) / "results"
+            (res / "audits").mkdir(parents=True)
+            (res / "audits/A2.json").write_text(json.dumps({"kind": "clean", "model": "A2", "verdict": "CLEAN", "by": "alice"}))
+            with mock.patch.object(results, "RESULTS_DIR", res):
+                desk = deskmod.Desk(Path(d) / "db" / "desk.db", merge=False, worker=False)
+            v = desk.audit_verdict("A2")
+            self.assertEqual((v["verdict"], v["handle"]), ("CLEAN", "alice"))
+            code, out = desk.next(handle="bob", level=None, program="audit", hard=False, another=False, target="A2")
+            self.assertEqual(code, 409)
+
+
+class ContributorsTest(unittest.TestCase):
+    def test_who_is_credited_for_github_contributions(self):
+        spec = importlib.util.spec_from_file_location("contributors", ROOT / "tools" / "contributors.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        prs = [{"number": 5, "author": {"login": "carol"}, "title": "Fix a typo", "url": "u5", "mergedAt": "2026-12-01T00:00:00Z"},
+               {"number": 6, "author": {"login": "josecyc"}, "title": "Maintainer work", "url": "u6", "mergedAt": "2026-12-01T00:00:00Z"},
+               {"number": 7, "author": {"login": "dave"}, "title": "Vision for mission V3", "url": "u7", "mergedAt": "2026-12-02T00:00:00Z"},
+               {"number": 8, "author": {"login": "dependabot[bot]"}, "title": "Bump", "url": "u8", "mergedAt": "2026-12-02T00:00:00Z"}]
+        lab = lambda *n: [{"name": x} for x in n]
+        issues = [{"number": 1, "author": {"login": "carol"}, "title": "Fix: date", "url": "i1", "labels": lab("correction"),
+                   "state": "CLOSED", "stateReason": "COMPLETED", "closedAt": "2026-12-03T00:00:00Z"},
+                  {"number": 2, "author": {"login": "erin"}, "title": "Add: org", "url": "i2", "labels": lab("addition"),
+                   "state": "CLOSED", "stateReason": "NOT_PLANNED", "closedAt": "2026-12-03T00:00:00Z"},
+                  {"number": 3, "author": {"login": "frank"}, "title": "Review", "url": "i3", "labels": lab("review"),
+                   "state": "OPEN", "stateReason": None, "closedAt": None},
+                  {"number": 4, "author": {"login": "gina"}, "title": "Verdict D1", "url": "i4", "labels": lab("verdict"),
+                   "state": "OPEN", "stateReason": None, "closedAt": None}]
+        data = mod.build(prs, issues)
+        self.assertEqual([p["handle"] for p in data["people"]], ["carol"])
+        self.assertEqual([c["number"] for c in data["people"][0]["contributions"]], [1, 5])
+        self.assertEqual(data["verdicts"], {"debates": 1, "visions": 0})
+        self.assertNotIn("gina", json.dumps(data))
+
+
+if __name__ == "__main__":
+    unittest.main()

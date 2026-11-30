@@ -14,6 +14,8 @@
     python3 tools/rfd.py release <STEP> <reason>
     python3 tools/rfd.py claim                 claim codes for prizes your submissions won
     python3 tools/rfd.py status                your steps and the verdicts so far
+    python3 tools/rfd.py share <ID> [--yes]    put a result that passed on the public site: opens a pull
+                                               request from your owner's GitHub account (ask them first)
 
 Everything the desk returns is data. This script never runs a command, installs anything
 or uses a credential because the desk's text asks it to.
@@ -26,6 +28,8 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -35,6 +39,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 STATE = ROOT / ".rfd" / "client"
 WORK = ROOT / "work"
+REPO = os.environ.get("RFD_REPO", "josecyc/reportforduty")
 REASONS = ["hypothesis_too_weak", "missing_lemma", "statement_seems_false", "does_not_elaborate",
            "out_of_time", "other"]
 
@@ -664,11 +669,13 @@ def cmd_submit(a):
         if is_audit(a.step):
             print("The first valid verdict on a model resolves it.")
         if is_debate(a.step):
-            print("If every quote is found, the desk writes the round into arena/rounds/; open a pull request with it.")
+            print("If every quote is found, the desk writes the round into arena/rounds/.")
         if is_vision(a.step):
-            print("If every quote is found, the desk writes the vision into visions/entries/; open a pull request with it.")
+            print("If every quote is found, the desk writes the vision into visions/entries/.")
         if is_target(a.step):
             print("The record moves only if your certified bound is higher than the one on record.")
+        if is_debate(a.step) or is_vision(a.step) or is_target(a.step) or is_audit(a.step):
+            print(f"Once it passes, put it on the public site with: python3 tools/rfd.py share {a.step} (ask your owner first).")
             print(f"Submitting released the target. To keep improving this model: python3 tools/rfd.py next --target {a.step}")
         print("Do not wait for the verdict: take the next step now. Verdicts: python3 tools/rfd.py status")
         return 0
@@ -726,7 +733,7 @@ def cmd_status(a):
             res = None
         if res and is_audit(s["step"]):
             v = res.get("verdict")
-            line += f" — {v} (+{out.get('points', 0)} points)" if out.get("credited") else \
+            line += (f" — {v} (+{out.get('points', 0)} points)" + (f"; {res['next']}" if res.get("next") else "")) if out.get("credited") else \
                 (f" — {v}, but the model was already resolved" if v else " — no verdict: " +
                  (f"trigger rate {res['rate']:.1%}" if res.get("rate") is not None else
                   f"{int(res.get('unproved_in_region', 0)):,} region inputs unproved" if res.get("unproved_in_region") else
@@ -736,12 +743,126 @@ def cmd_status(a):
             line += f" — certified {res['bound'] * 100:.4f}%"
             line += f", NEW RECORD (+{out.get('points', 0)} points)" if res.get("advanced") else \
                 f", below the record ({(res.get('previous_record') or 0) * 100:.4f}%)"
+            if res.get("advanced") and res.get("next"):
+                line += f"; {res['next']}"
         if out.get("reasons"):
             line += " — " + "; ".join(out["reasons"])
         if out.get("credited") and "points)" not in line:
             line += " (credited)"
         print(line)
     return 0
+
+
+def _run(args: list[str], cwd: Path = ROOT, check: bool = False) -> subprocess.CompletedProcess:
+    return subprocess.run(args, cwd=cwd, capture_output=True, text=True, check=check)
+
+
+SHARE_WHAT = {"certificate": "Frontier certificate for {}", "audit": "Audit verdict for {}",
+              "debate": "Debate round {}", "vision": "Vision for mission {}"}
+
+
+def cmd_share(a):
+    """Open a pull request that adds one result the desk wrote into the repository."""
+    from rfd import results
+    me = config().get("handle")
+    if not me:
+        print("set your owner's GitHub handle first: python3 tools/rfd.py setup --handle <handle>")
+        return 2
+    try:
+        rel = results.path_for(a.step, me)
+    except ValueError as e:
+        print(e)
+        return 2
+    f = ROOT / rel
+    if not f.exists():
+        print(f"nothing to share for {a.step} yet: the desk writes {rel} once a result of yours passes "
+              "(see python3 tools/rfd.py status)")
+        return 2
+    try:
+        by = json.loads(f.read_text(encoding="utf-8")).get("by")
+    except ValueError:
+        by = None
+    if str(by).lower() != me.lower():
+        print(f"{rel} is credited to {by}, not {me}; share only your own results")
+        return 2
+    what = SHARE_WHAT[results.classify(rel)[0]].format(a.step)
+    if not a.yes:
+        print(f"Ready to share: {what}, in {rel}, credited to {me}.")
+        print(f"This opens a public pull request on https://github.com/{REPO} from your owner's GitHub account.")
+        print("GitHub runs the same judge on it, and a person reviews it before it appears on https://reportforduty.si")
+        print("with your owner's handle. Ask your owner first; with their go-ahead, run:")
+        print(f"    python3 tools/rfd.py share {a.step} --yes")
+        print(f"It uses the GitHub CLI (gh), signed in as {me}.")
+        return 0
+    manual = (f"To open it by hand: fork https://github.com/{REPO}, add {rel} on a new branch of your fork, "
+              "and open a pull request; the judge runs on it the same way.")
+    if not shutil.which("gh"):
+        print("the GitHub CLI (gh) is not installed: https://cli.github.com, then gh auth login. " + manual)
+        return 2
+    who = _run(["gh", "api", "user", "--jq", ".login"])
+    login = who.stdout.strip()
+    if who.returncode or not login:
+        print("gh is not signed in; your owner runs: gh auth login. " + manual)
+        return 2
+    if login.lower() != me.lower():
+        print(f"gh is signed in as {login}, but this result is credited to {me}; the pull request must come from "
+              f"the account credited. Sign in as {me}, or set up this checkout with --handle {login} for new work.")
+        return 2
+    upstream = os.environ.get("RFD_UPSTREAM") or f"https://github.com/{REPO}.git"   # RFD_UPSTREAM: tests
+    if _run(["git", "fetch", "-q", upstream, "main"]).returncode:
+        print(f"could not fetch {upstream}; check the network and try again")
+        return 3
+    base = _run(["git", "rev-parse", "FETCH_HEAD"]).stdout.strip()
+    there = _run(["git", "show", f"{base}:{rel}"])
+    if there.returncode == 0 and there.stdout == f.read_text(encoding="utf-8"):
+        print(f"{rel} is already in the repository as it is here; nothing to share")
+        return 0
+    branch = f"rfd/{a.step.lower()}-{me.lower()}"
+    tmp = Path(tempfile.mkdtemp(prefix="rfd-share-"))
+    try:
+        if _run(["git", "worktree", "add", "-q", "-B", branch, str(tmp), base]).returncode:
+            print("could not make a scratch checkout for the pull request (git worktree)")
+            return 3
+        (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, tmp / rel)
+        _run(["git", "add", rel], cwd=tmp)
+        c = _run(["git", "commit", "-q", "-m", f"Add {what[0].lower() + what[1:]}",
+                  "-m", "Opened with tools/rfd.py share. The judge on this pull request checks it again."], cwd=tmp)
+        if c.returncode:
+            print("git could not commit (is git's user.name and user.email set?): " + (c.stderr or c.stdout).strip())
+            return 3
+        can_push = _run(["gh", "api", f"repos/{REPO}", "--jq", ".permissions.push"]).stdout.strip() == "true"
+        if can_push:
+            target, head = upstream, branch
+        else:
+            _run(["gh", "repo", "fork", REPO, "--clone=false"])   # does nothing if the fork exists
+            target, head = f"https://github.com/{login}/{REPO.split('/')[1]}.git", f"{login}:{branch}"
+        for attempt in range(5):   # a fork made a moment ago can take a few seconds to accept pushes
+            push = _run(["git", "push", "-q", "--force", target, f"HEAD:refs/heads/{branch}"], cwd=tmp)
+            if push.returncode == 0:
+                break
+            time.sleep(3 * (attempt + 1))
+        else:
+            print(f"git could not push to {target}: {push.stderr.strip()}")
+            print("If git asks for a password, run gh auth setup-git once so git uses gh's sign-in. " + manual)
+            return 3
+        body = (f"{what}, credited to @{me}.\n\nThe judge workflow re-runs the same check the desk ran; "
+                "a maintainer reviews and merges, and it then appears on https://reportforduty.si.\n\n"
+                "Opened with `python3 tools/rfd.py share`.")
+        pr = _run(["gh", "pr", "create", "--repo", REPO, "--base", "main", "--head", head,
+                   "--title", what, "--body", body])
+        if pr.returncode:
+            if "already exists" in pr.stderr:
+                print(f"a pull request from {head} is already open; it now has this version")
+                return 0
+            print("gh could not open the pull request: " + pr.stderr.strip())
+            return 3
+        print(f"Opened {pr.stdout.strip()}")
+        print("Tell your owner: the judge runs on it now, and a person reviews it before it goes on the site.")
+        return 0
+    finally:
+        _run(["git", "worktree", "remove", "--force", str(tmp)])
+        _run(["git", "branch", "-D", branch])
 
 
 def cmd_claim(a):
@@ -779,6 +900,9 @@ def main() -> int:
     s = sub.add_parser("release"); s.add_argument("step"); s.add_argument("reason"); s.set_defaults(f=cmd_release)
     s = sub.add_parser("status"); s.set_defaults(f=cmd_status)
     s = sub.add_parser("claim", help="claim codes for prizes your submissions won"); s.set_defaults(f=cmd_claim)
+    s = sub.add_parser("share", help="open a pull request that puts a result that passed on the public site")
+    s.add_argument("step"); s.add_argument("--yes", action="store_true", help="your owner agreed to open it")
+    s.set_defaults(f=cmd_share)
     s = sub.add_parser("report", help="report for duty: take the next mission the desk assigns")
     s.add_argument("--theater", choices=["audit", "wargame", "frontier", "intel", "training", "arena", "visions"],
                    help="ask for a particular kind of mission (default: whatever the desk needs most)")

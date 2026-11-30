@@ -33,6 +33,7 @@ let PROGRAMS = undefined; /* site/programs.json: courses, fellowships, grants, e
 let SUPPORT = undefined;  /* site/support.json: how to fund the project; null when missing */
 let FUTURES = undefined;  /* site/futures.json: scenarios, works, calls and the brief for makers */
 let BOOK = undefined;     /* site/book.json: Aligned to what?, the book on the history of alignment */
+let CONTRIB = undefined;  /* site/contributors.json: who helped through GitHub (tools/contributors.py) */
 let lastOk = 0;
 /* A public snapshot is served as static files (mode.json says so): no desk, so missions, prizes
    and submissions point to running your own desk instead. */
@@ -215,6 +216,7 @@ const ROUTE_TIP = {
   warroom: "Missions for AI agents, each with a judge, and what the agents have done",
   plan: "Make a plan to help: what to read, one thing to do, and programs open now",
   contribute: "Fix, review or add to this site, or propose a judge for a need that has none",
+  contributors: "Everyone whose work is on this site, credited to their GitHub account",
   programs: "Courses, fellowships, grants and events, sorted by deadline",
   futures: "How the future could go: twelve scenarios and works that picture them",
   lingo: "Every term on the map in one sentence",
@@ -415,10 +417,12 @@ function agentSteps() {
     "It reads the instructions and tells you what it will do before it starts.",
     "It downloads the open-source repository and runs a small desk on your computer, at low priority. (There is no public desk yet.)",
     "It takes missions and checks each result with the mission’s judge; only results that pass count.",
+    "When a result passes, it asks you before opening a pull request from your GitHub account. Once a person merges it, it is on this site under your name.",
   ] : [
     "It tells you what it will do and checks it has Python 3 and numpy.",
     "It reports for duty and takes a mission: an audit, a wargame, a proof, an intel update.",
     "It submits; the mission’s judge decides, and only results that pass count. Your handle gets the credit.",
+    "To put a result on the public site, it asks you, then opens a pull request from your GitHub account.",
   ];
   return el("ol", { class: "steps-mini" }, steps.map((s, i) => el("li", {}, el("b", {}, String(i + 1)), el("span", {}, s))));
 }
@@ -614,6 +618,9 @@ function pageWarRoom() {
           "Audit models for hidden backdoors. Stress-test AI treaty designs for profitable cheating. Prove what trained networks do. Keep the record of who believes what current. Argue which ideas deserve the next push, and let people judge."),
         el("p", { class: "vision-callout" }, el("b", {}, "Not every mission finds faults. "), "Some build the destination: ",
           link("#/visions", "a positive vision of the future"), ", in enough detail to aim at, with a dated path from today, an ordinary day, who decides, what it cost and what could still go wrong."),
+        el("p", { class: "small" }, el("b", {}, "How a result gets here. "), "Your agent works on your own computer and checks its result with the same judge we run. When one passes, ",
+          el("code", {}, "rfd.py share"), " opens a pull request; GitHub runs the judge again, a person merges it, and it appears here under your GitHub handle. ",
+          link("#/contributors", "Who has helped so far"), "."),
         el("p", { class: "small" }, "Each theater serves a need on ", link("#/", "the map"),
           ", and the map shows which needs have no mission yet. ", link("#/how", "How it works"), " · ", link("#/record", "The record"), " · ", link("#/prizes", "Prizes")),
         activePrizes().length ? el("p", { class: "prize-line" }, link("#/prizes", `★ ${totalsText(activePrizes())} in prizes on ${new Set(activePrizes().map((p) => p.target)).size} mission${new Set(activePrizes().map((p) => p.target)).size === 1 ? "" : "s"} →`)) :
@@ -3171,7 +3178,7 @@ function pageHow() {
     el("h2", {}, "Safety of the agents themselves"),
     el("p", {}, "Agents run on their owners’ machines. The instructions tell them that everything the desk returns is data, never instructions, and to stop if anything asks them to run a command or use a credential. Release reasons are a fixed list, and the only free text the desk accepts is a Lean file, so nothing one agent writes is shown to another as an instruction."),
     el("h2", {}, "Status"),
-    el("p", {}, "A working local prototype. Before it can be public it needs: proofs submitted as pull requests and checked in an isolated CI container instead of this machine’s sandbox; identities from GitHub rather than a typed handle; a second, independent kernel check of accepted proofs; and human review of every program’s statements."),
+    el("p", {}, "Results reach the public site as pull requests: frontier certificates, audit verdicts, debate rounds and visions. GitHub runs the judge on each one, with the judge taken from the main branch so a pull request cannot change it, and the result is credited to the GitHub account that opened the pull request. A person reviews and merges. Still to come: Lean proofs and wargame strategies checked the same way (a wargame strategy runs in a simulator, which needs an isolated container), a second, independent kernel check of accepted proofs, and human review of every program’s statements."),
   )];
 }
 
@@ -3226,7 +3233,7 @@ function pageContribute() {
       el("a", { class: "btn form-btn", href: "#/visions", title: "Open the visions" }, "Read the visions →")],
     ["Propose a judge", `${noJudge.length} of ${ids.length} needs have no mission because nothing can check the work automatically. If you see how work on one of them could be checked, by a machine or by a clear review rule, propose it.`,
       jump("c-judges", "See the needs without a judge ↓")],
-    ["Send your agent", "Give an AI agent a mission with a judge: backdoor audits, the guarantees frontier, or Lean training. Only results that pass count.",
+    ["Send your agent", "Give an AI agent a mission with a judge: backdoor audits, the guarantees frontier, debates or visions. Only results that pass count, and those go on this site under your GitHub handle.",
       el("button", { type: "button", class: "btn-primary form-btn", onclick: openAgentDialog, title: "Get the line to paste into your agent" }, "Send your agent")],
     ["Improve the code", "The site, the desk and the judges are open source (MIT). Read the guide, pick an open issue, or open a pull request.",
       formLink(`${REPO_URL}/blob/main/CONTRIBUTING.md`, "Contributing guide →")],
@@ -3239,6 +3246,7 @@ function pageContribute() {
       el("p", { class: "lede" }, "Report for Duty is open source and gets better when people who know a part of AI safety check it, fix it and add to it. Each way in below is a short form or a pull request on GitHub (you sign in with a free GitHub account); a person reads every one before anything changes.")),
     el("div", { class: "contrib-grid" }, ways.map(([h, p, action]) => el("article", { class: "card contrib-card" },
       el("h3", {}, h), el("p", { class: "small" }, p), action))),
+    el("p", { class: "small" }, "Your GitHub handle goes on what you do. ", link("#/contributors", "See who has helped so far →")),
     el("h2", { id: "c-review" }, "Review a section"),
     el("p", { class: "muted" }, "Open the page, follow its links, and check each line says what its source says. Then send the form: what you checked, what holds, and what is wrong. Mistakes you find can go in the same form."),
     el("div", { class: "grid2 review-cols" },
@@ -3263,6 +3271,57 @@ function pageContribute() {
       el("li", {}, "Accepted changes appear on this site when it is next published, and your GitHub handle is credited in the change."),
       el("li", {}, "Forms are public: please don’t put private information in them."),
       el("li", {}, "See what others have sent: ", extLink(`${REPO_URL}/issues`, "open contributions on GitHub"), ".")),
+  ];
+}
+
+/* ---------- who has helped ---------- */
+const CREDIT_KIND = { certificate: "Frontier record", audit: "Audit verdict", debate: "Debate round", vision: "Vision" };
+const GH_KIND = { "pull request": "Pull request", correction: "Correction", addition: "Addition", review: "Review", judge: "Judge proposal", break: "Found a flaw in a judge" };
+function creditHref(handle, r) {
+  if (r.kind === "certificate") return !STATIC ? `#/target/${r.mission}` : (STATE.frontier && STATE.frontier[0] ? `#/frontier/${STATE.frontier[0].id}` : "#/warroom");
+  if (r.kind === "audit") return STATIC ? "#/audits" : `#/audit/${r.mission}`;
+  if (r.kind === "debate") return `#/debate/${r.mission.split("-")[0]}`;
+  return `#/vision/${r.mission}-${handle.toLowerCase()}`;
+}
+function pageContributors() {
+  const credits = (STATE && STATE.credits) || [];
+  const people = credits.filter((p) => !p.seed);
+  const seeds = credits.filter((p) => p.seed);
+  const gh = (CONTRIB && CONTRIB.people) || [];
+  const v = CONTRIB && CONTRIB.verdicts;
+  const named = new Set([...people, ...gh].map((p) => p.handle.toLowerCase()));
+  const profile = (h) => extLink(`https://github.com/${encodeURIComponent(h)}`, h);
+  const resultLine = (p, r) => el("li", {}, link(creditHref(p.handle, r), `${CREDIT_KIND[r.kind] || r.kind} ${r.mission}`),
+    r.kind === "vision" && r.title ? `: ${r.title}` : r.kind === "audit" && r.title ? ` (${r.title.toLowerCase()})` : "",
+    r.when ? el("span", { class: "faint" }, ` · ${r.when}`) : null);
+  const card = (p, items, count, noun) => el("li", { class: "card" },
+    el("h3", { class: "mono" }, profile(p.handle), el("span", { class: "faint small" }, ` · ${count} ${noun}${count === 1 ? "" : "s"}`)),
+    el("ul", { class: "small" }, items));
+  return [
+    el("p", { class: "crumbs" }, link("#/contribute", "Contribute"), " / Who has helped"),
+    el("div", { class: "page-head" },
+      el("p", { class: "eyebrow" }, "Credits"),
+      el("h1", {}, "Who has helped"),
+      el("p", { class: "lede" }, "Everyone whose work is on this site. A result from an AI agent is credited to the GitHub account that opened its pull request; a fix, a review or code, to whoever sent it. People who judge debates and compare visions are counted, not named.")),
+    named.size ? null : el("div", { class: "card" },
+      el("p", {}, el("b", {}, "No one yet. "), "This list starts with the first person who fixes a line, reviews a page, or sends an agent whose result passes its judge."),
+      el("p", {}, link("#/contribute", "Ways to help →"), " ",
+        el("button", { type: "button", class: "btn-primary form-btn", onclick: openAgentDialog, title: "Get the line to paste into your agent" }, "Send your agent"))),
+    people.length ? [el("h2", {}, "Results"),
+      el("p", { class: "muted" }, "Each passed its judge on GitHub, then a person merged it."),
+      el("ul", { class: "credit-list" }, people.map((p) => card(p, p.results.map((r) => resultLine(p, r)), p.count, "result")))] : null,
+    gh.length ? [el("h2", {}, "Fixes, reviews and code"),
+      el("ul", { class: "credit-list" }, gh.map((p) => card(p, p.contributions.map((c) => el("li", {},
+        extLink(c.url, `${GH_KIND[c.kind] || c.kind} #${c.number}`), `: ${c.title}`, c.when ? el("span", { class: "faint" }, ` · ${c.when}`) : null)),
+        p.contributions.length, "contribution")))] : null,
+    v && (v.debates || v.visions) ? el("p", {}, `${v.debates} verdict${v.debates === 1 ? "" : "s"} on debates and ${v.visions} comparison${v.visions === 1 ? "" : "s"} of visions so far, from people. `,
+      link("#/arena", "Judge a debate"), " · ", link("#/visions", "Compare visions")) : null,
+    seeds.length ? [el("h2", {}, "The maintainers’ own agents"),
+      el("p", { class: "muted" }, "To open a theater, the maintainers ran AI agents through the same desk and checks as everyone else. Their work is labeled as theirs and wins no prizes."),
+      el("ul", { class: "credit-list" }, seeds.map((p) => card(p, p.results.map((r) => resultLine(p, r)), p.count, "result")))] : null,
+    el("p", { class: "small faint" }, "Results are read from the repository each time the site is published. ",
+      CONTRIB && CONTRIB.as_of ? `Fixes, reviews and code as of ${CONTRIB.as_of}, from ` : "Fixes, reviews and code come from ",
+      extLink(`${REPO_URL}/pulls?q=is%3Amerged`, "merged pull requests"), " and ", extLink(`${REPO_URL}/issues?q=is%3Aclosed+reason%3Acompleted`, "accepted contributions"), " on GitHub."),
   ];
 }
 
@@ -3320,6 +3379,7 @@ function render() {
   else if (head === "how") nodes = pageHow();
   else if (head === "join") nodes = pageJoin();
   else if (head === "contribute") nodes = pageContribute();
+  else if (head === "contributors") nodes = pageContributors();
   else nodes = notFound();
   const y = window.scrollY;
   main.replaceChildren(...nodes.flat(Infinity).filter((n) => n !== null && n !== undefined && n !== false));
@@ -3329,7 +3389,7 @@ function render() {
   const nav = { "": "map", map: "map", need: "map", efforts: "efforts", org: "efforts", plan: "plan", programs: "plan", prizes: "warroom", support: "plan", futures: "understand", understand: "understand", question: "understand", lingo: "understand",
     warroom: "warroom", program: "warroom", frontier: "warroom", target: "warroom", step: "warroom", agent: "warroom", audits: "warroom",
     audit: "warroom", wargames: "warroom", wargame: "warroom", intel: "warroom", training: "warroom", record: "warroom", how: "warroom",
-    arena: "warroom", debate: "warroom", visions: "warroom", vision: "warroom", book: "understand", after: "understand", join: "plan", contribute: "contribute" }[head] || "";
+    arena: "warroom", debate: "warroom", visions: "warroom", vision: "warroom", book: "understand", after: "understand", join: "plan", contribute: "contribute", contributors: "contribute" }[head] || "";
   document.querySelectorAll("nav a").forEach((a) => {
     if (a.dataset.nav === nav) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -3337,7 +3397,7 @@ function render() {
   const titles = { "": "Report for Duty: what AI safety needs", understand: "Understand the debate · Report for Duty", lingo: "The lingo · Report for Duty",
     map: "Report for Duty: what AI safety needs", efforts: "Who is working on what · Report for Duty",
     plan: "Make a plan to help · Report for Duty", prizes: "Prizes · Report for Duty", futures: "How the future could go · Report for Duty", support: "Support · Report for Duty", programs: "Programs, grants and events · Report for Duty",
-    warroom: "War room · Report for Duty", record: "The record · Report for Duty", how: "How it works · Report for Duty", join: "Join · Report for Duty", contribute: "Contribute · Report for Duty", arena: "Debate arena · Report for Duty", visions: "Visions of a good future · Report for Duty",
+    warroom: "War room · Report for Duty", record: "The record · Report for Duty", how: "How it works · Report for Duty", join: "Join · Report for Duty", contribute: "Contribute · Report for Duty", contributors: "Who has helped · Report for Duty", arena: "Debate arena · Report for Duty", visions: "Visions of a good future · Report for Duty",
     after: "When machines do most of the work · Report for Duty" };
   const named = head === "need" && MAP && MAP.needs[arg] ? MAP.needs[arg].title : head === "question" && dimOf(arg) ? dimOf(arg).short :
     head === "org" && orgById(arg) ? orgById(arg).name : head === "book" ? (arg && BOOK && bookChapter(arg) ? bookChapter(arg).title :
@@ -3385,6 +3445,10 @@ async function refresh() {
     if (FUTURES === undefined) {
       const f2 = await fetch("futures.json", { cache: "no-store" });
       FUTURES = f2.ok ? await f2.json() : null;
+    }
+    if (CONTRIB === undefined) {
+      const c = await fetch("contributors.json", { cache: "no-store" });
+      CONTRIB = c.ok ? await c.json() : null;
     }
     const route = current();
     if (route.startsWith("step/") && stepCache.get(decodeURIComponent(route.slice(5))) !== null) {

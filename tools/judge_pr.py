@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Judge the results a pull request adds, with the judge from the branch it would merge into.
+
+    python3 tools/judge_pr.py --pr <checkout of the pull request> [--author <GitHub login>]
+                              [--summary <file to append a Markdown report to>]
+
+GitHub runs this on every pull request that touches a result folder (.github/workflows/judge.yml):
+it checks out the base branch and runs this script from there, and reads the pull request's
+checkout only as data, so a pull request cannot change the judge that rules on it. Run it
+yourself the same way before opening one:
+
+    python3 tools/judge_pr.py --pr ../my-fork-checkout --author <your GitHub handle>
+
+A result file that is new or changed must pass (see rfd/results.py for what each kind needs).
+A result file the pull request deletes fails, unless a maintainer opened it. Exits 1 if
+anything fails. Everything else in the pull request is left to the person who reviews it.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from rfd import results  # noqa: E402
+
+
+def run(pr: Path, base: Path, author: str | None, fetcher=None, deadline_s: float = results.CERT_TIME_LIMIT) -> list[dict]:
+    new, old = results.result_files(pr), results.result_files(base)
+    rows = []
+    for rel in sorted(new):
+        data = new[rel].read_bytes()
+        before = old[rel].read_bytes() if rel in old else None
+        if before == data:
+            continue
+        r = results.judge(rel, data, base, author, before, fetcher=fetcher, deadline_s=deadline_s)
+        rows.append(r | {"file": rel, "change": "changed" if before is not None else "added"})
+    maintainer = (author or "").lower() in results.MAINTAINERS
+    for rel in sorted(set(old) - set(new)):
+        rows.append({"file": rel, "change": "deleted", "ok": maintainer, "kind": (results.classify(rel) or ("?",))[0],
+                     "mission": None, "by": None, "notes": [],
+                     "summary": "removed by a maintainer" if maintainer else "a pull request may not remove a result"})
+    return rows
+
+
+def report(rows: list[dict], author: str | None) -> str:
+    if not rows:
+        return ("## Judge\n\nThis pull request adds or changes no results, so there is nothing for the judge to rule on. "
+                "A person reviews it.\n")
+    passed = sum(r["ok"] for r in rows)
+    lines = ["## Judge", "",
+             (f"All {len(rows)} results pass." if passed == len(rows) else f"{len(rows) - passed} of {len(rows)} results fail.")
+             + (f" Credit goes to the pull request's author, {author}." if author else ""), "",
+             "| Result | File | Verdict |", "|---|---|---|"]
+    for r in rows:
+        what = f"{r['kind']} {r['mission'] or ''}".strip()
+        verdict = ("✅ " if r["ok"] else "❌ ") + r["summary"].replace("|", "\\|")
+        lines.append(f"| {what} ({r['change']}) | `{r['file']}` | {verdict} |")
+    notes = [f"- `{r['file']}`: {n}" for r in rows for n in r.get("notes", [])]
+    if notes:
+        lines += ["", "Notes:", *notes]
+    lines += ["", "The judge is the same code the desk runs (rfd/results.py), taken from the branch this would merge into. "
+              "A person still reviews and merges; once merged, the result appears on reportforduty.si with its author's handle."]
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--pr", required=True, help="a checkout of the pull request")
+    ap.add_argument("--author", help="the pull request's author (GitHub login)")
+    ap.add_argument("--summary", help="append the Markdown report to this file (GitHub's job summary)")
+    a = ap.parse_args()
+    pr = Path(a.pr).resolve()
+    if pr == ROOT.resolve():
+        print("--pr must be a different checkout from the one this script runs from (the base branch)")
+        return 2
+    rows = run(pr, ROOT, a.author or None)
+    text = report(rows, a.author)
+    print(text)
+    if a.summary:
+        with open(a.summary, "a", encoding="utf-8") as f:
+            f.write(text)
+    return 0 if all(r["ok"] for r in rows) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

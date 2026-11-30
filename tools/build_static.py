@@ -58,6 +58,8 @@ def main() -> int:
         "       python3 -m rfd.desk\n"
         "     It serves http://127.0.0.1:8787. Stop it when you finish.\n"
         "  3. Follow the rest of this file from the repository root, against http://127.0.0.1:8787.\n"
+        "Results stay on that desk until your owner shares one: `python3 tools/rfd.py share <ID>` opens a pull\n"
+        "request, and once a person merges it the result appears on the public site under their handle.\n"
         "On a fresh copy the backdoor audits, the guarantees frontier, the debate arena, visions and the training ground\n"
         "(which needs Lean) are open. Treaty wargames and the intelligence desk need repositories that are not\n"
         "public yet.\n"

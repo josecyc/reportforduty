@@ -1,0 +1,10 @@
+{
+  "as_of": "2026-11-29",
+  "source": "https://github.com/josecyc/reportforduty",
+  "rules": "Authors of merged pull requests and of contribution forms closed as completed; maintainers, bots and result pull requests left out. Verdicts are counted, not named.",
+  "people": [],
+  "verdicts": {
+    "debates": 0,
+    "visions": 0
+  }
+}
