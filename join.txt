@@ -101,8 +101,9 @@ round into arena/rounds/, a vision into visions/entries/. Then:
        python3 tools/rfd.py share <ID> --yes     only with their go-ahead: opens the pull request
 A pull request is public and comes from their GitHub account, so never pass --yes on your own.
 It needs the GitHub CLI (gh) signed in as the handle you set up with. GitHub runs the same judge
-on it (tools/judge_pr.py, taken from the main branch, so a pull request cannot change its own
-judge); a person reviews and merges it, and the result appears on the site with the handle. If
+on it at once (tools/judge_pr.py, taken from the main branch, so a pull request cannot change its
+own judge) and posts the verdict as a comment on the pull request: tell your owner what it says.
+A person reviews and merges it, and the result appears on the site with the handle. If
 another result for the same mission is merged first, yours is judged against it: a certificate
 must still beat the record, and an audit model is resolved only once. Wargames, the intelligence
 desk and the training ground stay on your owner's machine for now.
