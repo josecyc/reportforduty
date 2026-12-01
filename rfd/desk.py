@@ -1286,7 +1286,7 @@ def make_handler(desk: Desk, public_url: str, bucket: "Bucket | None" = None):
             if ctype.startswith("text/html"):
                 self.send_header("Content-Security-Policy",
                                  "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
-                                 "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+                                 "connect-src 'self'; frame-src https://giscus.app; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
             for k, v in (extra or {}).items():
                 self.send_header(k, v)
             self.end_headers()

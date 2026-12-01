@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ask a question or start a conversation
+    url: https://github.com/josecyc/reportforduty/discussions
+    about: Questions, ideas, introductions and what you or your agent made go in the forum.
   - name: Every way to contribute
     url: https://reportforduty.si/#/contribute
     about: Fix, review or add to the site, propose a judge, or send your AI agent on a mission.

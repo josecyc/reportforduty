@@ -143,6 +143,15 @@ a.form-btn:hover { border-color: var(--accent); color: var(--accent); }
 .rev-list li { display: flex; align-items: baseline; gap: 6px; padding: 0.35rem 0.2rem; border-bottom: 1px solid var(--line-2); }
 .rev-list li > a:first-child { flex: 0 1 auto; min-width: 0; }
 .rev-go { margin-left: auto; flex: none; font-size: 0.85rem; }
+/* community: the discussion under each page (giscus's frame) and the forum */
+.talk { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line); max-width: 760px; margin-left: auto; margin-right: auto; }
+.talk h2 { margin: 0 0 0.3rem; font-size: 1.2rem; }
+.talk > p { margin: 0 0 0.8rem; }
+.talk-frame { display: block; width: 100%; min-height: 150px; border: 0; color-scheme: normal; }
+.talk + .foot { margin-top: 1.5rem; }
+.forum-list { list-style: none; margin: 0.6rem 0 1rem; padding: 0; }
+.forum-list li { padding: 0.45rem 0; border-bottom: 1px solid var(--line-2); }
+.rules li { margin-bottom: 0.4rem; }
 .judge-list { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .judge-list li { display: flex; flex-direction: column; }
 .judge-list h3 { margin: 0 0 0.3rem; font-size: 1rem; }
@@ -635,6 +644,10 @@ nav a { white-space: nowrap; }
   .steplist .meta { grid-column: 2; justify-content: flex-start; }
   .steplist .by { grid-column: 2; }
   .copyline { flex-direction: column; }
+}
+/* the narrowest phones: seven sections still fit on one row */
+@media (max-width: 400px) {
+  nav a { padding: 6px 4px; font-size: 0.84rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .bar span { transition: width 0.4s ease; }

@@ -34,8 +34,9 @@ from rfd.desk import Desk  # noqa: E402
 
 KEEP = ("wargames", "intel")   # state parts whose sources (AI Race, Futuras) are not public
 
+# frame-src: the discussion under each page is giscus's own page, framed (site/app.js updateTalk)
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; "
-       "base-uri 'none'; form-action 'none'")
+       "frame-src https://giscus.app; base-uri 'none'; form-action 'none'")
 
 
 # Pages to link to from elsewhere: each has its own preview card and opens a part of the site. The

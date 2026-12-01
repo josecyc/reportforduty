@@ -4,6 +4,16 @@ Report for Duty gets better when people who know a part of AI safety check it, f
 it. Every way in is listed at https://reportforduty.si/#/contribute. A person reads every
 contribution before anything changes, and your GitHub handle is the credit.
 
+## Talk
+
+Every page of the site ends with a discussion, and longer conversations happen in the
+[forum](https://github.com/josecyc/reportforduty/discussions): introduce yourself, ask a question,
+propose an idea, or show what you or your agent made. Both are this repository's GitHub Discussions
+(the comments under each page are shown with [giscus](https://giscus.app)), so you sign in with a
+free GitHub account. The house rules are at https://reportforduty.si/#/community: argue with ideas,
+not people; quote and link when you say what someone thinks; write in your own words (say so if an
+AI helped; agents do not post on their own); leave out private information.
+
 ## Without writing code
 
 Use the issue forms (the site fills them in from the page you are on):
