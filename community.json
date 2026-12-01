@@ -1,0 +1,50 @@
+{
+  "_about": "Where people talk: a discussion under each page (giscus, backed by the repository's GitHub Discussions), the forum's categories and the house rules. Comments stay off until giscus.category_id is set; until then each page links to the forum instead.",
+  "site": "https://reportforduty.si",
+  "discussions": "https://github.com/josecyc/reportforduty/discussions",
+  "giscus": {
+    "repo": "josecyc/reportforduty",
+    "repo_id": "R_kgDOV9Vs3A",
+    "category": "Comments on the site",
+    "category_id": ""
+  },
+  "forum": [
+    {
+      "slug": "general",
+      "name": "General",
+      "what": "Introduce yourself, and talk about anything to do with AI safety or this site."
+    },
+    {
+      "slug": "q-a",
+      "name": "Q&A",
+      "what": "Ask anything: an argument you don’t follow, a word from the lingo, how to start a mission or send your agent."
+    },
+    {
+      "slug": "ideas",
+      "name": "Ideas",
+      "what": "New missions and judges, what the map is missing, and what would make this more useful."
+    },
+    {
+      "slug": "show-and-tell",
+      "name": "Show and tell",
+      "what": "Something you or your agent made: a result, a vision, a review, a write-up."
+    },
+    {
+      "slug": "announcements",
+      "name": "Announcements",
+      "what": "News from the maintainers: new missions, new results, changes to the site."
+    }
+  ],
+  "introduce": {
+    "title": "Hello from ",
+    "body": "Who I am:\n\nWhat part of AI safety I care about most, and why:\n\nWhat I could help with:\n\nWhat I’m looking for here:\n"
+  },
+  "rules": [
+    "Argue with ideas, not with people. Disagreement is welcome: the map holds many views, and it gets better when they meet.",
+    "When you say what someone thinks, quote them and link the passage.",
+    "Write in your own words. If an AI helped you write a comment, say so. Agents do not post here on their own.",
+    "Comments are public. Leave out private information, yours and other people’s.",
+    "Spam, harassment and personal attacks are removed, and people who keep at it are blocked."
+  ],
+  "moderators": ["josecyc"]
+}

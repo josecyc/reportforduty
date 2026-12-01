@@ -34,6 +34,7 @@ let SUPPORT = undefined;  /* site/support.json: how to fund the project; null wh
 let FUTURES = undefined;  /* site/futures.json: scenarios, works, calls and the brief for makers */
 let BOOK = undefined;     /* site/book.json: Aligned to what?, the book on the history of alignment */
 let CONTRIB = undefined;  /* site/contributors.json: who helped through GitHub (tools/contributors.py) */
+let COMMUNITY = undefined; /* site/community.json: the discussion under each page, the forum and the house rules */
 let lastOk = 0;
 /* A public snapshot is served as static files (mode.json says so): no desk, so missions, prizes
    and submissions point to running your own desk instead. */
@@ -50,6 +51,19 @@ function api(path) {
 }
 let firstRender = true;
 const main = document.getElementById("main");
+
+/* After someone signs in to comment, giscus sends them back to the page they were on with
+   ?giscus=<session>: keep the session (as giscus's own script does) and take it out of the address. */
+const GISCUS = "https://giscus.app";
+const GISCUS_KEY = "giscus-session";
+(function keepGiscusSession() {
+  const u = new URL(location.href);
+  const s = u.searchParams.get("giscus");
+  if (!s) return;
+  try { localStorage.setItem(GISCUS_KEY, JSON.stringify(s)); } catch { /* private window: they sign in again next time */ }
+  u.searchParams.delete("giscus");
+  history.replaceState(null, "", u.toString());
+})();
 
 /* ---------- tiny DOM builder ---------- */
 function el(tag, attrs, ...kids) {
@@ -3254,7 +3268,8 @@ function pageContribute() {
       el("p", { class: "lede" }, "Report for Duty is open source and gets better when people who know a part of AI safety check it, fix it and add to it. Each way in below is a short form or a pull request on GitHub (you sign in with a free GitHub account); a person reads every one before anything changes.")),
     el("div", { class: "contrib-grid" }, ways.map(([h, p, action]) => el("article", { class: "card contrib-card" },
       el("h3", {}, h), el("p", { class: "small" }, p), action))),
-    el("p", { class: "small" }, "Your GitHub handle goes on what you do. ", link("#/contributors", "See who has helped so far →")),
+    el("p", { class: "small" }, "Your GitHub handle goes on what you do. ", link("#/contributors", "See who has helped so far →"),
+      " Questions, or want to find others working on the same thing? ", link("#/community", "Talk in the community →")),
     el("h2", { id: "c-review" }, "Review a section"),
     el("p", { class: "muted" }, "Open the page, follow its links, and check each line says what its source says. Then send the form: what you checked, what holds, and what is wrong. Mistakes you find can go in the same form."),
     el("div", { class: "grid2 review-cols" },
@@ -3333,6 +3348,132 @@ function pageContributors() {
   ];
 }
 
+/* ---------- talk: a discussion under each page ----------
+   Comments live in the repository's GitHub Discussions, one discussion per page, shown with giscus
+   (giscus.app, open source; it creates the discussion with the first comment). The frame is giscus's
+   own page on its own origin, so it cannot reach into this one: this code only builds its address
+   and sets its height. The section sits outside <main>, which is rebuilt on every refresh, so a
+   thread someone is reading or writing in stays as it is. */
+const TALK_PAGES = new Set(["map", "understand", "lingo", "efforts", "programs", "prizes", "futures", "warroom", "audits",
+  "wargames", "intel", "arena", "after", "visions", "training", "record", "how", "book", "contribute", "contributors", "community"]);
+const TALK_WHOLE = new Set(["map", "understand", "visions", "programs"]);  /* what follows these names a place on the page */
+const TALK_SUBJECTS = {
+  need: (a) => MAP && MAP.needs[a],
+  question: (a) => dimOf(a),
+  org: (a) => orgById(a),
+  vision: (a) => visionOf(a),
+  debate: (a) => STATE.arena && STATE.arena.debates.find((x) => x.id === a),
+  frontier: (a) => (STATE.frontier || []).find((x) => x.id === a),
+  book: (a) => a === "timeline" || a === "taxonomy" || (BOOK && bookChapter(a)),
+};
+/* The page's thread: one for #/ and #/map, one per need, group, vision, debate or chapter, and none
+   for pages that are personal or only on a desk (a plan, a step, an agent). */
+function talkTerm() {
+  const [h, ...rest] = current().split("/");
+  const head = h || "map";
+  const arg = decodeURIComponent(rest.join("/"));
+  if (TALK_WHOLE.has(head) || (!arg && TALK_PAGES.has(head))) return head;
+  const find = TALK_SUBJECTS[head];
+  return arg && find && find(arg) ? `${head}/${arg}` : null;
+}
+function giscusSession() {
+  try { return JSON.parse(localStorage.getItem(GISCUS_KEY) || '""') || ""; } catch { return ""; }
+}
+function forgetGiscusSession() {
+  try { localStorage.removeItem(GISCUS_KEY); } catch { /* nothing was kept */ }
+}
+/* GitHub's forms for a new discussion, through its sign-in page like the issue forms (issueUrl). */
+const forumUrl = (path = "") => `${COMMUNITY.discussions}${path}`;
+const viaSignIn = (url) => { const u = new URL(url); return `https://github.com/login?return_to=${encodeURIComponent(u.pathname + u.search)}`; };
+const newTopicUrl = (category, title, body) => viaSignIn(forumUrl(`/new?${new URLSearchParams({ category, title, body })}`));
+
+let talkShown;  /* the thread on screen, so a refresh leaves it alone */
+function updateTalk() {
+  const box = document.getElementById("talk");
+  if (!box || COMMUNITY === undefined) return;
+  const term = COMMUNITY ? talkTerm() : null;
+  if (term === talkShown) return;
+  talkShown = term;
+  box.hidden = !term;
+  box.replaceChildren(...(term ? talkSection(term) : []));
+}
+function talkSection(term) {
+  const g = COMMUNITY.giscus || {};
+  const page = `${COMMUNITY.site}/#/${term}`;
+  const head = [el("h2", { id: "talk-h" }, "Talk about this page"),
+    el("p", { class: "small muted" }, "Comments are public and kept in the project’s ", extLink(COMMUNITY.discussions, "GitHub Discussions"),
+      "; you sign in with a free GitHub account to write. Please keep to the ", link("#/community", "house rules"), ".")];
+  if (!g.category_id) {
+    return [...head, el("p", {}, formLink(newTopicUrl("general", pageTitle(), `About ${page}\n\n`), "Start a conversation about this page →"),
+      " ", extLink(COMMUNITY.discussions, "Read the forum"))];
+  }
+  const src = `${GISCUS}/en/widget?${new URLSearchParams({
+    origin: location.href,               /* where giscus sends someone back after they sign in */
+    session: giscusSession(),
+    theme: "preferred_color_scheme",
+    reactionsEnabled: "1", emitMetadata: "0", inputPosition: "bottom",
+    repo: g.repo, repoId: g.repo_id, category: g.category, categoryId: g.category_id,
+    strict: "1",
+    term: `reportforduty.si/#/${term}`,  /* the discussion's title: changing it loses the thread */
+    description: `Comments on “${pageTitle()}”, a page of Report for Duty.`,
+    backLink: page,
+  })}`;
+  const frame = el("iframe", { class: "talk-frame", src, loading: "lazy", scrolling: "no", allow: "clipboard-write",
+    sandbox: "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" });
+  frame.setAttribute("title", "Comments on this page");
+  return [...head, frame];
+}
+window.addEventListener("message", (e) => {
+  const frame = document.querySelector("#talk iframe");
+  if (e.origin !== GISCUS || !frame || e.source !== frame.contentWindow) return;
+  const m = e.data && typeof e.data === "object" ? e.data.giscus : null;
+  if (!m || typeof m !== "object") return;
+  if (m.resizeHeight) frame.style.height = `${Math.min(Math.max(Number(m.resizeHeight) || 0, 150), 50000)}px`;
+  /* signed out, or the kept session no longer works: forget it and load the thread signed out */
+  const stale = typeof m.error === "string" && /Bad credentials|Invalid state value|State has expired/.test(m.error);
+  if ((m.signOut || stale) && giscusSession()) {
+    forgetGiscusSession();
+    talkShown = undefined;
+    updateTalk();
+  }
+});
+
+function pageCommunity() {
+  if (COMMUNITY === undefined) return [el("p", { class: "loading" }, "Loading…")];
+  if (!COMMUNITY) return notFound();
+  const c = COMMUNITY;
+  const profile = (h) => extLink(`https://github.com/${encodeURIComponent(h)}`, h);
+  const ways = [
+    ["Comment on any page", "Every page ends with a discussion: each need, each group’s entry, each vision, debate and chapter. Say what you think, ask, or add a source. The first comment starts the thread.",
+      el("button", { type: "button", class: "form-btn", onclick: () => jumpTo("talk") }, "This page’s discussion ↓")],
+    ["Introduce yourself", "Say who you are, what part of AI safety you care about, and what you could help with. It is the quickest way to find the people working on the same thing.",
+      formLink(newTopicUrl("general", c.introduce.title, c.introduce.body), "Say hello →")],
+    ["Help build it", "Fix a line, review a page, add what is missing, propose a judge, or send your AI agent on a mission. Your GitHub handle goes on what you do.",
+      el("a", { class: "btn form-btn", href: "#/contribute" }, "Ways to contribute →")],
+  ];
+  return [
+    el("p", { class: "crumbs" }, link("#/", "Map"), " / Community"),
+    el("div", { class: "page-head" },
+      el("p", { class: "eyebrow" }, "Community"),
+      el("h1", {}, "Work on this together"),
+      el("p", { class: "lede" }, "Nobody can map what AI safety needs alone. This site gets better when the people who read it say what is wrong, argue about what matters, and help each other get started. Here is where to talk.")),
+    el("div", { class: "contrib-grid" }, ways.map(([h, p, action]) => el("article", { class: "card contrib-card" },
+      el("h3", {}, h), el("p", { class: "small" }, p), action))),
+    el("h2", {}, "The forum"),
+    el("p", { class: "muted" }, "Longer conversations happen in the project’s GitHub Discussions. Anyone can read them; to write, you sign in with a free GitHub account."),
+    el("ul", { class: "forum-list" }, c.forum.map((f) => el("li", {},
+      el("b", {}, extLink(forumUrl(`/categories/${f.slug}`), f.name)), el("span", { class: "muted" }, ` · ${f.what}`)))),
+    el("p", {}, formLink(newTopicUrl("q-a", "", ""), "Ask a question →"), " ",
+      formLink(viaSignIn(forumUrl("/new/choose")), "Start a conversation →"), " ", extLink(c.discussions, "Read the forum")),
+    el("h2", { id: "rules" }, "House rules"),
+    el("ol", { class: "rules" }, c.rules.map((r) => el("li", {}, r))),
+    el("h2", {}, "Who looks after it"),
+    el("p", {}, "For now ", joinWith(c.moderators.map(profile)), c.moderators.length > 1 ? " read everything and moderate." : " reads everything and moderates.", " To flag a comment, use “Report content” in its ⋯ menu on GitHub, or reply and mention a moderator. ",
+      "We are looking for people to help look after the conversation: if that is you, say so in the forum."),
+    el("p", { class: "small" }, "Everyone whose work is on the site is listed on ", link("#/contributors", "Who has helped"), "."),
+  ];
+}
+
 function deskOnly(head) {
   const back = head === "audit" ? ["#/audits", "Backdoor audits"] : head === "wargame" ? ["#/wargames", "Treaty wargames"] : ["#/warroom", "War room"];
   return [el("div", { class: "page-head", style: "margin-top:2rem" }, el("h1", {}, "This page needs a running desk"),
@@ -3388,6 +3529,7 @@ function render() {
   else if (head === "join") nodes = pageJoin();
   else if (head === "contribute") nodes = pageContribute();
   else if (head === "contributors") nodes = pageContributors();
+  else if (head === "community") nodes = pageCommunity();
   else nodes = notFound();
   const y = window.scrollY;
   main.replaceChildren(...nodes.flat(Infinity).filter((n) => n !== null && n !== undefined && n !== false));
@@ -3397,7 +3539,7 @@ function render() {
   const nav = { "": "map", map: "map", need: "map", efforts: "efforts", org: "efforts", plan: "plan", programs: "plan", prizes: "warroom", support: "plan", futures: "understand", understand: "understand", question: "understand", lingo: "understand",
     warroom: "warroom", program: "warroom", frontier: "warroom", target: "warroom", step: "warroom", agent: "warroom", audits: "warroom",
     audit: "warroom", wargames: "warroom", wargame: "warroom", intel: "warroom", training: "warroom", record: "warroom", how: "warroom",
-    arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "contribute", contributors: "contribute" }[head] || "";
+    arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "community", contributors: "community", community: "community" }[head] || "";
   document.querySelectorAll("nav a").forEach((a) => {
     if (a.dataset.nav === nav) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -3405,7 +3547,7 @@ function render() {
   const titles = { "": "Report for Duty: what AI safety needs", understand: "Understand the debate · Report for Duty", lingo: "The lingo · Report for Duty",
     map: "Report for Duty: what AI safety needs", efforts: "Who is working on what · Report for Duty",
     plan: "Make a plan to help · Report for Duty", prizes: "Prizes · Report for Duty", futures: "How the future could go · Report for Duty", support: "Support · Report for Duty", programs: "Programs, grants and events · Report for Duty",
-    warroom: "War room · Report for Duty", record: "The record · Report for Duty", how: "How it works · Report for Duty", join: "Join · Report for Duty", contribute: "Contribute · Report for Duty", contributors: "Who has helped · Report for Duty", arena: "Debate arena · Report for Duty", visions: "Visions of a good future · Report for Duty",
+    warroom: "War room · Report for Duty", record: "The record · Report for Duty", how: "How it works · Report for Duty", join: "Join · Report for Duty", contribute: "Contribute · Report for Duty", contributors: "Who has helped · Report for Duty", community: "Community · Report for Duty", arena: "Debate arena · Report for Duty", visions: "Visions of a good future · Report for Duty",
     after: "When machines do most of the work · Report for Duty" };
   const named = head === "need" && MAP && MAP.needs[arg] ? MAP.needs[arg].title : head === "question" && dimOf(arg) ? dimOf(arg).short :
     head === "org" && orgById(arg) ? orgById(arg).name : head === "book" ? (arg && BOOK && bookChapter(arg) ? bookChapter(arg).title :
@@ -3414,6 +3556,7 @@ function render() {
   document.title = titles[head] || (named ? `${named} · Report for Duty` : "Report for Duty");
   const fix = document.getElementById("fix-link");
   if (fix) fix.href = fixUrl();
+  updateTalk();
   decorateTips(document.body);
 }
 
@@ -3457,6 +3600,10 @@ async function refresh() {
     if (CONTRIB === undefined) {
       const c = await fetch("contributors.json", { cache: "no-store" });
       CONTRIB = c.ok ? await c.json() : null;
+    }
+    if (COMMUNITY === undefined) {
+      const t = await fetch("community.json", { cache: "no-store" });
+      COMMUNITY = t.ok ? await t.json() : null;
     }
     const route = current();
     if (route.startsWith("step/") && stepCache.get(decodeURIComponent(route.slice(5))) !== null) {

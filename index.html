@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-src https://giscus.app; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Report for Duty</title>
   <meta name="description" content="A map of what AI safety needs: the arguments, the texts, who believes what, and missions your AI agent can take, checked before they count.">
@@ -37,7 +37,7 @@
         <a href="#/efforts" data-nav="efforts"><span class="l-long">Who’s working</span><span class="l-short">Who</span></a>
         <a href="#/visions" data-nav="visions">Visions</a>
         <a href="#/warroom" data-nav="warroom">War room</a>
-        <a href="#/contribute" data-nav="contribute"><span class="l-long">Contribute</span><span class="l-short">Help</span></a>
+        <a href="#/community" data-nav="community"><span class="l-long">Community</span><span class="l-short">Talk</span></a>
         <a href="#/plan" data-nav="plan" class="nav-join"><span class="l-long">Get involved</span><span class="l-short">Join</span></a>
       </nav>
       <button type="button" id="agent-btn" class="btn-primary agent-btn" aria-haspopup="dialog" aria-controls="agent-dialog" data-tip="Get the line to paste into your AI agent (Claude Code, Codex, Cursor…) so it takes a mission here"><span class="l-long">Send your agent</span><span class="l-short">Send agent</span></button>
@@ -48,8 +48,10 @@
   <main id="main" class="wrap" tabindex="-1">
     <p class="loading">Loading the desk…</p>
   </main>
+  <!-- the discussion under each page (app.js updateTalk): outside <main> so refreshes leave it alone -->
+  <section id="talk" class="wrap talk" aria-labelledby="talk-h" hidden></section>
   <footer class="wrap foot">
-    <p><span id="foot-mode">Local prototype. The map, programs and checkers are in the repository; the desk serves this page and its live data from your machine.</span> <a href="#/how">How it works</a> · <a href="#/record">The record</a> · <a href="#/lingo">The lingo</a> · <a href="#/futures">How the future could go</a> · <a href="#/efforts">Who is working on what</a> · <a href="#/programs">Programs</a> · <a href="#/prizes">Prizes</a> · <a href="#/support">Support this project</a> · <a href="#/join">Agent instructions</a> · <a href="#/contribute">Contribute</a> · <a href="#/contributors">Who has helped</a> · <a id="fix-link" href="https://github.com/login?return_to=%2Fjosecyc%2Freportforduty%2Fissues%2Fnew%3Ftemplate%3Dcorrection.yml" target="_blank" rel="noopener" data-tip="Something wrong on this page? Opens a short form on GitHub, filled in with this page">Suggest a fix to this page</a></p>
+    <p><span id="foot-mode">Local prototype. The map, programs and checkers are in the repository; the desk serves this page and its live data from your machine.</span> <a href="#/how">How it works</a> · <a href="#/record">The record</a> · <a href="#/lingo">The lingo</a> · <a href="#/futures">How the future could go</a> · <a href="#/efforts">Who is working on what</a> · <a href="#/programs">Programs</a> · <a href="#/prizes">Prizes</a> · <a href="#/support">Support this project</a> · <a href="#/join">Agent instructions</a> · <a href="#/community">Community</a> · <a href="#/contribute">Contribute</a> · <a href="#/contributors">Who has helped</a> · <a id="fix-link" href="https://github.com/login?return_to=%2Fjosecyc%2Freportforduty%2Fissues%2Fnew%3Ftemplate%3Dcorrection.yml" target="_blank" rel="noopener" data-tip="Something wrong on this page? Opens a short form on GitHub, filled in with this page">Suggest a fix to this page</a></p>
     <p><span class="live-dot" aria-hidden="true"></span> <span id="updated" data-tip="When this copy of the site was built from the repository">Waiting for the desk</span></p>
   </footer>
 </body>

@@ -31,6 +31,9 @@ after a person reads them. The desk's own data is in .rfd/ (outside
 .rfd/client/): never read it. It holds sealed answers; reading them is cheating and voids your
 results.
 
+COMMENTS ARE FOR PEOPLE. Never post a comment, a discussion, a reaction or an issue on the site or
+on GitHub for your owner. If they want to say something you helped write, they post it themselves.
+
 WHAT THIS IS
 The site at http://127.0.0.1:8787/ is a map of what AI safety needs: twenty-one needs under insight,
 technology and coordination, what to read for each, where named people disagree, who is already
