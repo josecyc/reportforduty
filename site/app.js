@@ -35,6 +35,7 @@ let FUTURES = undefined;  /* site/futures.json: scenarios, works, calls and the 
 let BOOK = undefined;     /* site/book.json: Aligned to what?, the book on the history of alignment */
 let CONTRIB = undefined;  /* site/contributors.json: who helped through GitHub (tools/contributors.py) */
 let COMMUNITY = undefined; /* site/community.json: the discussion under each page, the forum and the house rules */
+let FELLOWS = undefined;  /* site/fellowships.json: what AI safety fellowships offer, by theme and need (tools/fellowships.py) */
 let lastOk = 0;
 /* A public snapshot is served as static files (mode.json says so): no desk, so missions, prizes
    and submissions point to running your own desk instead. */
@@ -1152,6 +1153,7 @@ function pageNeed(id) {
           el("div", {}, extLink(t.url, t.title), el("span", { class: "faint" }, ` · ${t.authors}, ${t.year}`)),
           t.note ? el("div", { class: "small muted" }, t.note) : null))),
         whoPanel(id),
+        fellowshipsFor(id),
         (n.views || []).length ? [
           el("h2", {}, "Where people disagree"),
           el("p", { class: "small muted" }, "Named people placed by their most recent statement on each question, from the Futuras map of views. Hover a row for the names."),
@@ -2173,6 +2175,72 @@ function effortsUnavailable() {
   return [el("div", { class: "page-head", style: "margin-top:2rem" }, el("h1", {}, "Record unavailable"),
     el("p", {}, "The record of efforts could not be loaded. ", link("#/", "Back to the map")))];
 }
+/* ---------- where new researchers are trained ----------
+   Counts from the dataset behind Garg (2026), the projects four AI safety fellowships offered, set
+   against the needs on the map by tools/fellowships.py. Offers, not results. */
+const fellowShare = (x) => (x >= 10 ? String(Math.round(x)) : x.toFixed(1));
+const fellowSource = () => extLink(FELLOWS.source.url, `${FELLOWS.source.author} (${FELLOWS.source.date.slice(0, 4)})`);
+function fellowLine(t, partly) {
+  return el("li", {}, el("b", {}, t.theme), partly ? el("span", { class: "faint" }, " (partly about this)") : null,
+    ` · ${t.mentors} mentor${t.mentors === 1 ? "" : "s"}, ${t.projects} project${t.projects === 1 ? "" : "s"}`,
+    el("div", { class: "small muted" }, `${fellowShare(t.share_to_2025)}% of projects up to 2025, ${fellowShare(t.share_2026_27)}% in 2026–27`));
+}
+function fellowshipsFor(id) {
+  if (!FELLOWS) return null;
+  const F = FELLOWS;
+  const head = el("h3", { class: "who-h" }, "Training new researchers");
+  const what = `what four AI safety fellowships (${F.programs.join(", ")}) offered new researchers from ${F.years[0]} to ${F.years[1]}`;
+  if (F.out_of_scope.includes(id)) return [head, el("p", { class: "small muted" }, `A count of ${what}, by `, fellowSource(),
+    ", left out governance and policy projects, so it says nothing about this need.")];
+  const main = F.themes.filter((t) => t.needs.includes(id));
+  const part = F.themes.filter((t) => (t.partly || []).includes(id));
+  if (!main.length && !part.length) return [head, el("p", { class: "small muted" }, `None of the ${F.themes.length} research themes in a count of ${what}, by `,
+    fellowSource(), ", is about this need."), el("p", { class: "small" }, link("#/efforts/fellowships", "Every theme, and how they were counted →"))];
+  const n = F.needs[id];
+  return [head,
+    el("p", { class: "small muted" }, n ? `${n.mentors} mentors offered ${n.projects} projects on this, in a count of ${what}, by ` : `In a count of ${what}, by `,
+      fellowSource(), ". By theme:"),
+    el("ul", { class: "who-efforts" }, main.map((t) => fellowLine(t)), part.map((t) => fellowLine(t, true))),
+    el("p", { class: "small" }, link("#/efforts/fellowships", "Every theme, and how they were counted →"))];
+}
+function fellowshipSection() {
+  if (!FELLOWS || !MAP) return null;
+  const F = FELLOWS;
+  const partlyOf = (n) => F.themes.filter((t) => (t.partly || []).includes(n));
+  const rows = allNeedIds().filter((n) => !F.out_of_scope.includes(n)).map((n) => {
+    const c = F.needs[n] || { mentors: 0, projects: 0 };
+    const p = partlyOf(n);
+    return { label: MAP.needs[n].title, href: `#/need/${n}`, value: c.mentors, projects: c.projects, cls: "c-1",
+      tip: `${MAP.needs[n].title}: ${c.mentors} mentors, ${c.projects} projects${p.length ? `; partly also ${p.map((t) => `${t.theme} (${t.mentors} mentors)`).join(", ")}` : ""}` };
+  }).sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
+  const none = rows.filter((r) => r.value === 0);
+  const orphans = F.themes.filter((t) => !t.needs.length && !(t.partly || []).length);
+  const needNames = (t) => joinWith([...t.needs.map(needLink), ...(t.partly || []).map((n) => [needLink(n), " (partly)"])]);
+  return [
+    el("h2", { id: "fellowships" }, "Where new researchers are trained"),
+    el("p", { class: "muted" }, `Fellowships pair newcomers with a mentor for a few months, so what mentors offer shows what the field is training its next researchers to do. ${F.source.author} collected the projects four of them listed (${F.programs.join(", ")}, ${F.years[0]}–${F.years[1]}) and tagged each with research themes. `,
+      extLink(F.source.url, "The post"), " and ", extLink(F.source.data, "its data"), " are public; here are the same counts set against the needs on the map."),
+    F.quotes.slice(0, 2).map((q) => el("blockquote", {}, `“${q}” `, el("span", { class: "faint small" }, `— ${F.source.author}`))),
+    barChart({ title: `Most mentors work on “${rows[0].label}”; ${none.length} need${none.length === 1 ? " has" : "s have"} no theme of ${none.length === 1 ? "its" : "their"} own`,
+      sub: `Distinct mentors who offered at least one project on a theme about each need, ${F.years[0]}–${F.years[1]}. Hover a bar for the themes that are only partly about it.`,
+      rows, unit: "",
+      note: [`Not counted, because governance and policy projects were left out: `, joinWith(F.out_of_scope.filter((n) => MAP.needs[n]).map(needLink)), "."],
+      table: { head: ["Need", "Mentors", "Projects"], rows: rows.map((r) => [r.label, String(r.value), String(r.projects)]) } }),
+    orphans.length ? [el("h3", { class: "group-h" }, "Themes no need on the map is about"),
+      el("p", { class: "small muted" }, "Fellowships train people for these, but the map has no need for them. Some may be needs the map is missing: say so in the ",
+        link("#/community", "community"), " or with the addition form."),
+      el("ul", { class: "who-efforts" }, orphans.map((t) => fellowLine(t)))] : null,
+    el("details", { class: "small" }, el("summary", {}, `All ${F.themes.length} themes, and the needs each is about`),
+      el("div", { class: "table-wrap" }, el("table", {},
+        el("thead", {}, el("tr", {}, ["Theme", "Mentors", "Projects", "Share up to 2025", "Share 2026–27", "On the map"].map((h) => el("th", {}, h)))),
+        el("tbody", {}, F.themes.map((t) => el("tr", {}, el("td", {}, t.theme), el("td", { class: "num" }, String(t.mentors)), el("td", { class: "num" }, String(t.projects)),
+          el("td", { class: "num" }, `${fellowShare(t.share_to_2025)}%`), el("td", { class: "num" }, `${fellowShare(t.share_2026_27)}%`),
+          el("td", {}, t.needs.length || (t.partly || []).length ? needNames(t) : el("span", { class: "faint" }, "none")))))))),
+    el("p", { class: "small faint" }, "These are projects offered, not results. An AI model tagged each with themes, checked against a second model (they shared at least one theme on 97.3% of rows), and a project with several themes counts for each. Shares split a project evenly across its themes. Which needs a theme is about is this site’s judgement, set out in ",
+      el("code", {}, "tools/fellowships.py"), `; the counts were recomputed from the data on ${F.source.checked} and match the post.`),
+  ];
+}
+
 function provenanceNote() {
   return el("p", { class: "note small" }, el("b", {}, "How this was compiled. "), EFFORTS.method);
 }
@@ -2219,6 +2287,7 @@ function pageEfforts() {
       el("p", { class: "lede" }, `What AI companies, governments, research groups, watchdogs and funders are doing about safety: ${orgs.length} organizations, ${nEfforts} efforts and ${(EFFORTS.instruments || []).length} rules and agreements, each linked to its source and to the needs on the map it serves. Checked ${EFFORTS.as_of}.`),
       el("p", { class: "onpage" }, "On this page: ", joinWith([scrollButton("frameworks", "The companies' own frameworks"),
         scrollButton("rules", "Rules and agreements"), (EFFORTS.ratings || []).length ? scrollButton("ratings", "Outside ratings") : null,
+        FELLOWS ? scrollButton("fellowships", "Where new researchers are trained") : null,
         scrollButton("everyone", "Everyone")].filter(Boolean), " · "))),
     provenanceNote(),
 
@@ -2257,6 +2326,8 @@ function pageEfforts() {
           el("tbody", {}, r.scores.map((s) => el("tr", {},
             el("td", {}, s.org && orgById(s.org) ? orgLink(orgById(s.org)) : s.company),
             el("td", { class: "num" }, s.score))))))))] : null,
+
+    fellowshipSection(),
 
     el("h2", { id: "everyone" }, "Everyone in the record"),
     kindChart(),
@@ -3356,7 +3427,7 @@ function pageContributors() {
    thread someone is reading or writing in stays as it is. */
 const TALK_PAGES = new Set(["map", "understand", "lingo", "efforts", "programs", "prizes", "futures", "warroom", "audits",
   "wargames", "intel", "arena", "after", "visions", "training", "record", "how", "book", "contribute", "contributors", "community"]);
-const TALK_WHOLE = new Set(["map", "understand", "visions", "programs"]);  /* what follows these names a place on the page */
+const TALK_WHOLE = new Set(["map", "understand", "visions", "programs", "efforts"]);  /* what follows these names a place on the page */
 const TALK_SUBJECTS = {
   need: (a) => MAP && MAP.needs[a],
   question: (a) => dimOf(a),
@@ -3605,6 +3676,10 @@ async function refresh() {
       const t = await fetch("community.json", { cache: "no-store" });
       COMMUNITY = t.ok ? await t.json() : null;
     }
+    if (FELLOWS === undefined) {
+      const w = await fetch("fellowships.json", { cache: "no-store" });
+      FELLOWS = w.ok ? await w.json() : null;
+    }
     const route = current();
     if (route.startsWith("step/") && stepCache.get(decodeURIComponent(route.slice(5))) !== null) {
       await loadStep(decodeURIComponent(route.slice(5)));
@@ -3628,7 +3703,8 @@ async function refresh() {
 /* #/understand/frame and #/map/insight scroll to a section of the page */
 function scrollToAnchor() {
   const [head, arg] = current().split("/");
-  const id = head === "understand" && arg ? arg : head === "map" && arg ? `ax-${arg}` : head === "visions" && arg ? `vm-${arg}` : null;
+  const id = head === "understand" && arg ? arg : head === "map" && arg ? `ax-${arg}` : head === "visions" && arg ? `vm-${arg}` :
+    head === "efforts" && arg ? arg : null;
   const t = id ? document.getElementById(id) : null;
   if (t) t.scrollIntoView({ block: "start" });
   return !!t;

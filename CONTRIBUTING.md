@@ -55,6 +55,7 @@ The content is plain JSON, checked by tests:
 | `site/programs.json` | courses, fellowships, grants and events | `tests/test_programs.py` |
 | `site/futures.json` | scenarios, the gallery and the brief for makers, and the plans for after work | `tests/test_media.py` |
 | `site/book.json` | the book *Aligned to what?*: chapters, timeline, taxonomy | `tests/test_book.py` |
+| `site/fellowships.json` | what AI safety fellowships offer, by theme and need (written by `tools/fellowships.py` from Garg's public dataset; the links from themes to needs are in that script) | `tests/test_fellowships.py` |
 
 Rules for content:
 
