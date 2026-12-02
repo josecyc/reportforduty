@@ -1,0 +1,438 @@
+{
+ "source": {
+  "title": "AI safety research landscape through the lens of fellowships",
+  "author": "Pranjal Garg",
+  "where": "LessWrong",
+  "date": "2026-12-02",
+  "url": "https://www.lesswrong.com/posts/yyW9rifbXMe6BgkPi/ai-safety-research-landscape-through-the-lens-of-fellowships",
+  "data": "https://github.com/neurogarg/res_fellowship_analysis",
+  "data_commit": "1c4a05b1af07aa64e38f5e922ede9edc9a00f0fe",
+  "checked": "2026-12-02"
+ },
+ "quotes": [
+  "I found that mechanistic interpretability is the largest theme, but its share fell from 21% to 12% between the pre-2026 and 2026–27 cohorts.",
+  "Overall, fellowships seem to follow where the field's attention already is, more than leading it.",
+  "For example, automating alignment research is central to many threat models but has only 25 mentors.",
+  "These are project offers, not outcomes, and their impact cannot be determined from the current analysis."
+ ],
+ "out_of_scope": [
+  "race",
+  "rules",
+  "accountability",
+  "views"
+ ],
+ "projects": 955,
+ "programs": [
+  "AI Safety Camp",
+  "MATS",
+  "Pivotal",
+  "SPAR"
+ ],
+ "years": [
+  2021,
+  2027
+ ],
+ "mentors": 671,
+ "themes": [
+  {
+   "theme": "Mechanistic interpretability",
+   "needs": [
+    "inside"
+   ],
+   "partly": [],
+   "mentors": 172,
+   "projects": 223,
+   "weighted": 150.7,
+   "share_to_2025": 21.4,
+   "share_2026_27": 12.4
+  },
+  {
+   "theme": "AI control",
+   "needs": [
+    "contain"
+   ],
+   "partly": [],
+   "mentors": 116,
+   "projects": 105,
+   "weighted": 50.3,
+   "share_to_2025": 6.5,
+   "share_2026_27": 4.8
+  },
+  {
+   "theme": "Alignment/propensity evals & auditing",
+   "needs": [
+    "audit"
+   ],
+   "partly": [
+    "learn"
+   ],
+   "mentors": 114,
+   "projects": 115,
+   "weighted": 64.5,
+   "share_to_2025": 7.6,
+   "share_2026_27": 6.1
+  },
+  {
+   "theme": "Alignment training & post-training science",
+   "needs": [
+    "learn"
+   ],
+   "partly": [],
+   "mentors": 102,
+   "projects": 111,
+   "weighted": 56.1,
+   "share_to_2025": 6.3,
+   "share_2026_27": 5.3
+  },
+  {
+   "theme": "Adversarial robustness, jailbreaks & misuse safeguards",
+   "needs": [
+    "misuse"
+   ],
+   "partly": [],
+   "mentors": 89,
+   "projects": 69,
+   "weighted": 36.8,
+   "share_to_2025": 3.5,
+   "share_2026_27": 4.4
+  },
+  {
+   "theme": "Model organisms & emergent misalignment",
+   "needs": [
+    "risk",
+    "learn"
+   ],
+   "partly": [],
+   "mentors": 85,
+   "projects": 62,
+   "weighted": 25.7,
+   "share_to_2025": 1.1,
+   "share_2026_27": 3.4
+  },
+  {
+   "theme": "AI security & hardware security",
+   "needs": [
+    "security"
+   ],
+   "partly": [],
+   "mentors": 77,
+   "projects": 60,
+   "weighted": 33.4,
+   "share_to_2025": 2.7,
+   "share_2026_27": 4.3
+  },
+  {
+   "theme": "Agent foundations & formal/theoretical alignment",
+   "needs": [
+    "specify"
+   ],
+   "partly": [
+    "offswitch",
+    "prove"
+   ],
+   "mentors": 77,
+   "projects": 106,
+   "weighted": 74.8,
+   "share_to_2025": 10.1,
+   "share_2026_27": 4.3
+  },
+  {
+   "theme": "Multi-agent safety",
+   "needs": [],
+   "partly": [],
+   "mentors": 75,
+   "projects": 78,
+   "weighted": 44.8,
+   "share_to_2025": 4.3,
+   "share_2026_27": 4.4
+  },
+  {
+   "theme": "Scheming, deception & sandbagging",
+   "needs": [
+    "learn"
+   ],
+   "partly": [
+    "evals"
+   ],
+   "mentors": 68,
+   "projects": 72,
+   "weighted": 31.1,
+   "share_to_2025": 2.3,
+   "share_2026_27": 3.8
+  },
+  {
+   "theme": "Dangerous-capability evaluations",
+   "needs": [
+    "evals"
+   ],
+   "partly": [],
+   "mentors": 66,
+   "projects": 72,
+   "weighted": 39.2,
+   "share_to_2025": 3.3,
+   "share_2026_27": 4.8
+  },
+  {
+   "theme": "Scalable oversight, debate & AI judges",
+   "needs": [
+    "oversee"
+   ],
+   "partly": [],
+   "mentors": 66,
+   "projects": 63,
+   "weighted": 32.4,
+   "share_to_2025": 5.5,
+   "share_2026_27": 2.2
+  },
+  {
+   "theme": "Forecasting, strategy & economics of AI",
+   "needs": [
+    "forecast",
+    "timelines"
+   ],
+   "partly": [
+    "priorities"
+   ],
+   "mentors": 62,
+   "projects": 57,
+   "weighted": 37.0,
+   "share_to_2025": 3.1,
+   "share_2026_27": 4.7
+  },
+  {
+   "theme": "Model character, personas & model psychology",
+   "needs": [
+    "specify"
+   ],
+   "partly": [],
+   "mentors": 56,
+   "projects": 50,
+   "weighted": 22.9,
+   "share_to_2025": 1.2,
+   "share_2026_27": 3.4
+  },
+  {
+   "theme": "AI welfare & moral status",
+   "needs": [],
+   "partly": [],
+   "mentors": 54,
+   "projects": 37,
+   "weighted": 20.6,
+   "share_to_2025": 0.7,
+   "share_2026_27": 3.3
+  },
+  {
+   "theme": "Chain-of-thought faithfulness & monitorability",
+   "needs": [
+    "contain"
+   ],
+   "partly": [
+    "oversee"
+   ],
+   "mentors": 54,
+   "projects": 53,
+   "weighted": 24.7,
+   "share_to_2025": 2.7,
+   "share_2026_27": 2.7
+  },
+  {
+   "theme": "Epistemics, persuasion & societal impacts",
+   "needs": [],
+   "partly": [],
+   "mentors": 51,
+   "projects": 56,
+   "weighted": 35.5,
+   "share_to_2025": 4.9,
+   "share_2026_27": 3.2
+  },
+  {
+   "theme": "Introspection, self-knowledge, situational & evaluation awareness",
+   "needs": [
+    "evals"
+   ],
+   "partly": [
+    "learn"
+   ],
+   "mentors": 50,
+   "projects": 43,
+   "weighted": 21.4,
+   "share_to_2025": 1.1,
+   "share_2026_27": 3.2
+  },
+  {
+   "theme": "Learning dynamics, generalisation & DL theory",
+   "needs": [
+    "learn"
+   ],
+   "partly": [],
+   "mentors": 48,
+   "projects": 46,
+   "weighted": 24.2,
+   "share_to_2025": 2.9,
+   "share_2026_27": 2.5
+  },
+  {
+   "theme": "Probes & white-box monitoring",
+   "needs": [
+    "inside",
+    "contain"
+   ],
+   "partly": [],
+   "mentors": 44,
+   "projects": 41,
+   "weighted": 18.9,
+   "share_to_2025": 1.5,
+   "share_2026_27": 2.5
+  },
+  {
+   "theme": "Science of evals",
+   "needs": [
+    "evals"
+   ],
+   "partly": [],
+   "mentors": 38,
+   "projects": 35,
+   "weighted": 20.8,
+   "share_to_2025": 1.5,
+   "share_2026_27": 2.8
+  },
+  {
+   "theme": "Reward hacking & specification gaming",
+   "needs": [
+    "specify"
+   ],
+   "partly": [],
+   "mentors": 35,
+   "projects": 27,
+   "weighted": 11.8,
+   "share_to_2025": 1.0,
+   "share_2026_27": 1.3
+  },
+  {
+   "theme": "Field-building, education & communications",
+   "needs": [
+    "newcomers"
+   ],
+   "partly": [],
+   "mentors": 34,
+   "projects": 33,
+   "weighted": 22.7,
+   "share_to_2025": 0.9,
+   "share_2026_27": 3.5
+  },
+  {
+   "theme": "Founding, startups & research infrastructure",
+   "needs": [],
+   "partly": [],
+   "mentors": 34,
+   "projects": 27,
+   "weighted": 15.2,
+   "share_to_2025": 0.9,
+   "share_2026_27": 2.2
+  },
+  {
+   "theme": "Automating alignment research & AI R&D automation",
+   "needs": [],
+   "partly": [],
+   "mentors": 25,
+   "projects": 23,
+   "weighted": 14.3,
+   "share_to_2025": 0.8,
+   "share_2026_27": 1.7
+  },
+  {
+   "theme": "Compute & AI verification",
+   "needs": [
+    "verify"
+   ],
+   "partly": [],
+   "mentors": 22,
+   "projects": 20,
+   "weighted": 14.2,
+   "share_to_2025": 1.3,
+   "share_2026_27": 1.7
+  },
+  {
+   "theme": "Unlearning, data filtering & capability removal",
+   "needs": [
+    "misuse"
+   ],
+   "partly": [],
+   "mentors": 12,
+   "projects": 15,
+   "weighted": 6.5,
+   "share_to_2025": 0.6,
+   "share_2026_27": 0.8
+  },
+  {
+   "theme": "Training-data attribution & influence functions",
+   "needs": [
+    "inside"
+   ],
+   "partly": [],
+   "mentors": 6,
+   "projects": 9,
+   "weighted": 4.5,
+   "share_to_2025": 0.3,
+   "share_2026_27": 0.6
+  }
+ ],
+ "needs": {
+  "audit": {
+   "mentors": 114,
+   "projects": 115
+  },
+  "contain": {
+   "mentors": 179,
+   "projects": 178
+  },
+  "evals": {
+   "mentors": 134,
+   "projects": 139
+  },
+  "forecast": {
+   "mentors": 62,
+   "projects": 57
+  },
+  "inside": {
+   "mentors": 200,
+   "projects": 257
+  },
+  "learn": {
+   "mentors": 221,
+   "projects": 246
+  },
+  "misuse": {
+   "mentors": 98,
+   "projects": 82
+  },
+  "newcomers": {
+   "mentors": 34,
+   "projects": 33
+  },
+  "oversee": {
+   "mentors": 66,
+   "projects": 63
+  },
+  "risk": {
+   "mentors": 85,
+   "projects": 62
+  },
+  "security": {
+   "mentors": 77,
+   "projects": 60
+  },
+  "specify": {
+   "mentors": 156,
+   "projects": 175
+  },
+  "timelines": {
+   "mentors": 62,
+   "projects": 57
+  },
+  "verify": {
+   "mentors": 22,
+   "projects": 20
+  }
+ }
+}
