@@ -3569,7 +3569,10 @@ async function sbToken() {
 async function sb(path, { method = "GET", body, prefer } = {}) {
   const c = sbCfg();
   const token = await sbToken();
-  const headers = { apikey: c.anon_key, Authorization: `Bearer ${token || c.anon_key}` };
+  /* the signed-in reader's token; otherwise the key itself, if it is a legacy (JWT) anon key. A newer
+     publishable key (sb_publishable_...) goes only in the apikey header. */
+  const headers = { apikey: c.anon_key };
+  if (token || /^eyJ/.test(c.anon_key)) headers.Authorization = `Bearer ${token || c.anon_key}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (prefer) headers.Prefer = prefer;
   const r = await fetch(`${c.url}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
