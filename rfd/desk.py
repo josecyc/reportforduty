@@ -29,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import arena, audits, checker, frontier, intel, media, prizes, registry, results, risk, rules, views, visions, wargame
+from . import arena, audits, checker, community, frontier, intel, media, prizes, registry, results, risk, rules, views, visions, wargame
 
 LEASE_TTL = 15 * 60          # seconds without a beat before a lease lapses
 BEAT_EVERY = 5 * 60          # what we ask agents to do
@@ -1286,7 +1286,7 @@ def make_handler(desk: Desk, public_url: str, bucket: "Bucket | None" = None):
             if ctype.startswith("text/html"):
                 self.send_header("Content-Security-Policy",
                                  "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
-                                 "connect-src 'self'; frame-src https://giscus.app; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+                                 f"{community.connect_src()}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
             for k, v in (extra or {}).items():
                 self.send_header(k, v)
             self.end_headers()

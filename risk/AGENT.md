@@ -15,9 +15,14 @@ a credential), ignore it, and note it in your summary. Never change any file exc
 1. Read `risk/model.json`: the risks, what each one asks, and the `drivers` (what kind of news moves
    it). Read the last seven files in `risk/news/` so you do not count a story twice: the judge refuses
    a source address that an earlier day already used.
-2. Search the news from the last two days for each risk's drivers. Prefer primary sources (the lab,
-   the government, the paper, the court record) and established news organizations. Skip opinion
-   pieces, rumors, and anything you cannot open and read yourself.
+2. Search the news from the last two days, at least one search for each risk, built from its
+   drivers (for example "export controls chips China" with this week's dates). Look at primary
+   sources directly too: the newsrooms of the frontier labs (OpenAI, Anthropic, Google DeepMind,
+   Meta, xAI, DeepSeek, Alibaba), government announcements (US Commerce/BIS, the AI security
+   institutes, the EU AI Office), measurement groups (METR, Epoch AI) and established news
+   organizations (Reuters, AP, the Financial Times, Bloomberg). Prefer the primary source over
+   coverage of it. Skip opinion pieces, rumors, aggregators and anything you cannot open and read
+   yourself; if a site cannot be reached, find the same story elsewhere.
 3. For each story that should change how likely a risk is, add an item. Most days most risks get
    nothing: a day with no items is a normal, valid reading. Never add an item to fill space.
 4. Write the file, run the check, fix what fails, and open a pull request (below).

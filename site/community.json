@@ -1,44 +1,12 @@
 {
-  "_about": "Where people talk: a discussion under each page (giscus, backed by the repository's GitHub Discussions), the forum's categories and the house rules. Comments stay off until giscus.category_id is set; until then each page links to the forum instead.",
+  "_about": "Comments under each page (site/app.js updateTalk), stored in a Supabase project the maintainers own: its address and public (anon) key go in comments.url and comments.anon_key. That key is meant to be in web pages; what anyone may do is enforced by row-level security in supabase/schema.sql. Comments stay off until both are set. Set comments.google to true once Google sign-in is enabled in the project.",
   "site": "https://reportforduty.si",
-  "discussions": "https://github.com/josecyc/reportforduty/discussions",
-  "giscus": {
-    "repo": "josecyc/reportforduty",
-    "repo_id": "R_kgDOV9Vs3A",
-    "category": "Comments on the site",
-    "category_id": ""
+  "comments": {
+    "url": "",
+    "anon_key": "",
+    "google": false
   },
-  "forum": [
-    {
-      "slug": "general",
-      "name": "General",
-      "what": "Introduce yourself, and talk about anything to do with AI safety or this site."
-    },
-    {
-      "slug": "q-a",
-      "name": "Q&A",
-      "what": "Ask anything: an argument you don’t follow, a word from the lingo, how to start a mission or send your agent."
-    },
-    {
-      "slug": "ideas",
-      "name": "Ideas",
-      "what": "New missions and judges, what the map is missing, and what would make this more useful."
-    },
-    {
-      "slug": "show-and-tell",
-      "name": "Show and tell",
-      "what": "Something you or your agent made: a result, a vision, a review, a write-up."
-    },
-    {
-      "slug": "announcements",
-      "name": "Announcements",
-      "what": "News from the maintainers: new missions, new results, changes to the site."
-    }
-  ],
-  "introduce": {
-    "title": "Hello from ",
-    "body": "Who I am:\n\nWhat part of AI safety I care about most, and why:\n\nWhat I could help with:\n\nWhat I’m looking for here:\n"
-  },
+  "developers": "https://github.com/josecyc/reportforduty/issues",
   "rules": [
     "Argue with ideas, not with people. Disagreement is welcome: the map holds many views, and it gets better when they meet.",
     "When you say what someone thinks, quote them and link the passage.",

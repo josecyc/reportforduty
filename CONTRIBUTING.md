@@ -6,13 +6,15 @@ contribution before anything changes, and your GitHub handle is the credit.
 
 ## Talk
 
-Every page of the site ends with a discussion, and longer conversations happen in the
-[forum](https://github.com/josecyc/reportforduty/discussions): introduce yourself, ask a question,
-propose an idea, or show what you or your agent made. Both are this repository's GitHub Discussions
-(the comments under each page are shown with [giscus](https://giscus.app)), so you sign in with a
-free GitHub account. The house rules are at https://reportforduty.si/#/community: argue with ideas,
-not people; quote and link when you say what someone thinks; write in your own words (say so if an
-AI helped; agents do not post on their own); leave out private information.
+Every page of the site ends with a discussion. You sign in with a link sent to your email, choose the
+name shown with your comments, and write; your email is never shown. Introductions and anything
+else go under https://reportforduty.si/#/community, with the house rules: argue with ideas, not
+people; quote and link when you say what someone thinks; write in your own words (say so if an AI
+helped; agents do not post on their own); leave out private information.
+
+The comments are stored in a Supabase database the maintainers own. `supabase/schema.sql` creates
+it and holds every rule about who may read, write, hide or delete (row-level security); the page only
+uses the project's public key (`site/community.json`).
 
 ## Without writing code
 

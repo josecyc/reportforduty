@@ -29,14 +29,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from rfd import risk, views  # noqa: E402
+from rfd import community, risk, views  # noqa: E402
 from rfd.desk import Desk  # noqa: E402
 
 KEEP = ("wargames", "intel")   # state parts whose sources (AI Race, Futuras) are not public
 
-# frame-src: the discussion under each page is giscus's own page, framed (site/app.js updateTalk)
-CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; "
-       "frame-src https://giscus.app; base-uri 'none'; form-action 'none'")
+# connect-src also allows the Supabase project that stores comments, when one is set (rfd/community.py)
+def csp() -> str:
+    return ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+            f"{community.connect_src()}; base-uri 'none'; form-action 'none'")
+
+
+CSP = csp()
 
 
 # Pages to link to from elsewhere: each has its own preview card and opens a part of the site. The
