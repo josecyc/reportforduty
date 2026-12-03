@@ -35,6 +35,7 @@ let FUTURES = undefined;  /* site/futures.json: scenarios, works, calls and the 
 let BOOK = undefined;     /* site/book.json: Aligned to what?, the book on the history of alignment */
 let CONTRIB = undefined;  /* site/contributors.json: who helped through GitHub (tools/contributors.py) */
 let COMMUNITY = undefined; /* site/community.json: the discussion under each page, the forum and the house rules */
+let RISK = undefined;     /* risk.json: the daily risk model, computed for today (rfd/risk.py) */
 let FELLOWS = undefined;  /* site/fellowships.json: what AI safety fellowships offer, by theme and need (tools/fellowships.py) */
 let lastOk = 0;
 /* A public snapshot is served as static files (mode.json says so): no desk, so missions, prizes
@@ -845,7 +846,7 @@ const axisNeeds = (a) => a.regions.flatMap((rid) => MAP.regions.find((r) => r.id
 function svg(tag, attrs, ...kids) {
   const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
-  for (const kid of kids.flat()) if (kid !== null && kid !== undefined) n.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  for (const kid of kids.flat(Infinity)) if (kid !== null && kid !== undefined && kid !== false) n.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
   return n;
 }
 function pathFigure() {
@@ -2175,6 +2176,87 @@ function effortsUnavailable() {
   return [el("div", { class: "page-head", style: "margin-top:2rem" }, el("h1", {}, "Record unavailable"),
     el("p", {}, "The record of efforts could not be loaded. ", link("#/", "Back to the map")))];
 }
+/* ---------- risk, updated daily ----------
+   risk.json (rfd/risk.py): each risk starts from a published forecast, and each day's reading of the
+   news moves it by small, capped, quoted steps that fade. Forecasting platforms are shown beside it. */
+const riskPct = (p) => `${(p * 100).toFixed(p >= 0.1 || p === 0 ? 0 : p >= 0.01 ? 1 : 2).replace(/\.0+$/, "")}%`;
+function riskPts(d) {
+  const v = d * 100, a = Math.abs(v);
+  if (a < 0.005) return "no change";
+  return `${v > 0 ? "▲" : "▼"} ${a < 0.1 ? a.toFixed(2) : a.toFixed(1)} pts`;
+}
+const SIZE_WORD = { small: "a small step", medium: "a medium step", large: "a large step" };
+function riskItem(it) {
+  return el("li", { class: "rk-item" },
+    el("div", { class: "rk-item-head" },
+      el("span", { class: `rk-dir ${it.direction}`, title: `${SIZE_WORD[it.size]} ${it.direction}: ${it.delta > 0 ? "+" : ""}${it.delta} in log-odds on ${it.date}; it fades by half every ${RISK.rules.half_life_days} days (worth ${it.now > 0 ? "+" : ""}${it.now} today)` },
+        it.direction === "up" ? "▲" : "▼", ` ${it.size}`),
+      el("span", { class: "faint small" }, ` ${it.date} · `), el("b", {}, it.headline)),
+    el("p", { class: "small muted" }, it.why),
+    (it.sources || []).map((src) => el("blockquote", { class: "rk-quote" }, `“${src.quote}” `,
+      el("span", { class: "small" }, extLink(src.url, new URL(src.url).host.replace(/^www\./, "")), ` · ${src.published}`))));
+}
+function riskSection(r) {
+  const fc = r.forecasts || [];
+  const same = fc.filter((f) => f.match === "same");
+  const series = [{ name: "This model", cls: "c-1", points: r.series },
+    ...same.slice(0, 2).map((f, i) => ({ name: f.name.split(":")[0], cls: i ? "c-3" : "c-2", points: f.series }))];
+  const a = r.anchor;
+  return el("section", { class: "rk-section", id: `risk-${r.id}` },
+    el("h2", {}, r.name),
+    el("p", { class: "rk-q" }, el("b", {}, "The question: "), r.question),
+    lineChart({ title: `${riskPct(r.today)} today, ${riskPts(r.today - r.yesterday)} since yesterday`,
+      sub: `Since ${RISK.start}. The dashed line is the starting point. ${same.length ? "The other line is a forecasting platform asking the same question." : "No forecasting platform asks exactly this question; related ones are listed below."}`,
+      series, refs: [{ name: "Start", value: a.p }], fmt: riskPct, width: Math.min(720, (main.clientWidth || 720) - 40),
+      note: "Hover or tap a day for its values." }),
+    el("div", { class: "grid2 rk-cols" },
+      el("div", {},
+        el("h3", {}, "Where it starts"),
+        el("p", { class: "small" }, el("b", {}, riskPct(a.p)), `: ${a.what} (${a.who}, ${a.date}). `),
+        el("blockquote", { class: "rk-quote" }, `“${a.quote}” `, el("span", { class: "small" }, extLink(a.url, new URL(a.url).host.replace(/^www\./, "")))),
+        r.note ? el("p", { class: "small muted" }, r.note) : null,
+        fc.length ? [el("h3", {}, "What forecasters say now"),
+          el("ul", { class: "small" }, fc.map((f) => el("li", {}, extLink(f.url, f.name), `: ${riskPct(f.latest)}`,
+            el("span", { class: "faint" }, ` (${f.latest_day}${f.match === "same" ? ", the same question" : ", a related question"})`))))] : null,
+        (r.needs || []).length ? el("p", { class: "small" }, "On the map: ", joinWith(r.needs.filter((n) => MAP && MAP.needs[n]).map(needLink))) : null),
+      el("div", {},
+        el("h3", {}, "What moves it"),
+        el("ul", { class: "small" }, (r.drivers || []).map((d) => el("li", {}, d))))),
+    el("h3", {}, r.items.length ? `What moved it (${r.items.length})` : "What moved it"),
+    r.items.length ? el("ul", { class: "rk-items" }, r.items.slice(0, 6).map(riskItem)) : el("p", { class: "small faint" }, "No news has moved it yet."),
+    r.items.length > 6 ? el("details", {}, el("summary", { class: "small" }, `Older news (${r.items.length - 6})`), el("ul", { class: "rk-items" }, r.items.slice(6).map(riskItem))) : null);
+}
+function pageRisk() {
+  if (RISK === undefined) return [el("p", { class: "loading" }, "Loading…")];
+  if (!RISK) return [el("div", { class: "page-head" }, el("h1", {}, "Risk, updated daily"), el("p", {}, "The risk model is not available right now."))];
+  const R = RISK, rules = R.rules;
+  const odds = (x) => Math.exp(x).toFixed(x < 0.3 ? 2 : 1);
+  return [
+    el("p", { class: "crumbs" }, link("#/", "Map"), " / Risk"),
+    el("div", { class: "page-head" },
+      el("p", { class: "eyebrow" }, "Risk, updated daily"),
+      el("h1", {}, "How likely is each way this could go wrong?"),
+      el("p", { class: "lede" }, "Each risk starts from a published forecast or survey. Every day an AI agent reads the news and records what should move each risk, quoting its source; each item moves the odds by a small, fixed step that fades over time. What forecasting platforms say is shown beside each one, as a check."),
+      el("p", { class: "small" }, el("span", { class: "rk-badge" }, "Read by an AI agent"), ` No person reviews each day’s reading. As of ${R.as_of}; `,
+        R.last_reading ? `last reading ${R.last_reading} (${R.readings} so far, ${R.items} news items in all).` : "no reading of the news yet.",
+        " ", extLink(`${REPO_URL}/tree/main/risk`, "Every reading and the model are on GitHub"), ".")),
+    el("div", { class: "rk-tiles" }, R.risks.map((r) => el("a", { class: "card rk-tile", href: `#/risk/${r.id}`, onclick: (e) => { e.preventDefault(); jumpTo(`risk-${r.id}`); } },
+      el("span", { class: "rk-name" }, r.short || r.name),
+      el("span", { class: "rk-num" }, riskPct(r.today)),
+      el("span", { class: "small muted" }, `${riskPts(r.today - r.yesterday)} today · ${riskPts(r.today - r.anchor.p)} since the start`),
+      el("span", { class: "small faint" }, `by ${r.horizon}`)))),
+    el("details", { class: "card rk-method" }, el("summary", {}, "How the numbers move"),
+      el("ul", { class: "small" },
+        el("li", {}, "A risk starts at its anchor: a published forecast or expert survey, quoted and linked under each risk."),
+        el("li", {}, `Each news item is a small, medium or large step: ${Object.entries(rules.sizes).map(([k, v]) => `${k} multiplies the odds by ${odds(v)}`).join(", ")}, up or down.`),
+        el("li", {}, `At most ${rules.max_items_per_risk_per_day} items a day for one risk, and a day may move a risk by at most ×${odds(rules.max_move_per_risk_per_day)} in odds. A story counts once.`),
+        el("li", {}, `Each step fades by half every ${rules.half_life_days} days, and all the news together can move a risk at most ×${odds(rules.max_drift)} in odds from its anchor. Moving a risk further takes a new anchor, which a person sets.`),
+        el("li", {}, "Every quote is checked on its page before a reading is merged (on GitHub, by the same judge as every other result). The agent’s instructions are in ", extLink(`${REPO_URL}/blob/main/risk/AGENT.md`, "risk/AGENT.md"), "."),
+        el("li", {}, "These are not predictions by this site’s authors. Read them as the published starting points, nudged by the news, next to what forecasters say."))),
+    R.risks.map(riskSection),
+  ];
+}
+
 /* ---------- where new researchers are trained ----------
    Counts from the dataset behind Garg (2026), the projects four AI safety fellowships offered, set
    against the needs on the map by tools/fellowships.py. Offers, not results. */
@@ -3426,8 +3508,8 @@ function pageContributors() {
    and sets its height. The section sits outside <main>, which is rebuilt on every refresh, so a
    thread someone is reading or writing in stays as it is. */
 const TALK_PAGES = new Set(["map", "understand", "lingo", "efforts", "programs", "prizes", "futures", "warroom", "audits",
-  "wargames", "intel", "arena", "after", "visions", "training", "record", "how", "book", "contribute", "contributors", "community"]);
-const TALK_WHOLE = new Set(["map", "understand", "visions", "programs", "efforts"]);  /* what follows these names a place on the page */
+  "wargames", "intel", "arena", "after", "visions", "training", "record", "how", "book", "contribute", "contributors", "community", "risk"]);
+const TALK_WHOLE = new Set(["map", "understand", "visions", "programs", "efforts", "risk"]);  /* what follows these names a place on the page */
 const TALK_SUBJECTS = {
   need: (a) => MAP && MAP.needs[a],
   question: (a) => dimOf(a),
@@ -3601,6 +3683,7 @@ function render() {
   else if (head === "contribute") nodes = pageContribute();
   else if (head === "contributors") nodes = pageContributors();
   else if (head === "community") nodes = pageCommunity();
+  else if (head === "risk") nodes = pageRisk();
   else nodes = notFound();
   const y = window.scrollY;
   main.replaceChildren(...nodes.flat(Infinity).filter((n) => n !== null && n !== undefined && n !== false));
@@ -3610,7 +3693,7 @@ function render() {
   const nav = { "": "map", map: "map", need: "map", efforts: "efforts", org: "efforts", plan: "plan", programs: "plan", prizes: "warroom", support: "plan", futures: "understand", understand: "understand", question: "understand", lingo: "understand",
     warroom: "warroom", program: "warroom", frontier: "warroom", target: "warroom", step: "warroom", agent: "warroom", audits: "warroom",
     audit: "warroom", wargames: "warroom", wargame: "warroom", intel: "warroom", training: "warroom", record: "warroom", how: "warroom",
-    arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "community", contributors: "community", community: "community" }[head] || "";
+    arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "community", contributors: "community", community: "community", risk: "risk" }[head] || "";
   document.querySelectorAll("nav a").forEach((a) => {
     if (a.dataset.nav === nav) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -3618,7 +3701,7 @@ function render() {
   const titles = { "": "Report for Duty: what AI safety needs", understand: "Understand the debate · Report for Duty", lingo: "The lingo · Report for Duty",
     map: "Report for Duty: what AI safety needs", efforts: "Who is working on what · Report for Duty",
     plan: "Make a plan to help · Report for Duty", prizes: "Prizes · Report for Duty", futures: "How the future could go · Report for Duty", support: "Support · Report for Duty", programs: "Programs, grants and events · Report for Duty",
-    warroom: "War room · Report for Duty", record: "The record · Report for Duty", how: "How it works · Report for Duty", join: "Join · Report for Duty", contribute: "Contribute · Report for Duty", contributors: "Who has helped · Report for Duty", community: "Community · Report for Duty", arena: "Debate arena · Report for Duty", visions: "Visions of a good future · Report for Duty",
+    warroom: "War room · Report for Duty", record: "The record · Report for Duty", how: "How it works · Report for Duty", join: "Join · Report for Duty", contribute: "Contribute · Report for Duty", contributors: "Who has helped · Report for Duty", community: "Community · Report for Duty", risk: "Risk, updated daily · Report for Duty", arena: "Debate arena · Report for Duty", visions: "Visions of a good future · Report for Duty",
     after: "When machines do most of the work · Report for Duty" };
   const named = head === "need" && MAP && MAP.needs[arg] ? MAP.needs[arg].title : head === "question" && dimOf(arg) ? dimOf(arg).short :
     head === "org" && orgById(arg) ? orgById(arg).name : head === "book" ? (arg && BOOK && bookChapter(arg) ? bookChapter(arg).title :
@@ -3676,6 +3759,10 @@ async function refresh() {
       const t = await fetch("community.json", { cache: "no-store" });
       COMMUNITY = t.ok ? await t.json() : null;
     }
+    if (RISK === undefined) {
+      const k = await fetch("risk.json", { cache: "no-store" });
+      RISK = k.ok ? await k.json() : null;
+    }
     if (FELLOWS === undefined) {
       const w = await fetch("fellowships.json", { cache: "no-store" });
       FELLOWS = w.ok ? await w.json() : null;
@@ -3704,7 +3791,7 @@ async function refresh() {
 function scrollToAnchor() {
   const [head, arg] = current().split("/");
   const id = head === "understand" && arg ? arg : head === "map" && arg ? `ax-${arg}` : head === "visions" && arg ? `vm-${arg}` :
-    head === "efforts" && arg ? arg : null;
+    head === "efforts" && arg ? arg : head === "risk" && arg ? `risk-${arg}` : null;
   const t = id ? document.getElementById(id) : null;
   if (t) t.scrollIntoView({ block: "start" });
   return !!t;

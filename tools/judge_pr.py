@@ -61,14 +61,17 @@ def check_others(others: list[str], author: str | None) -> list[dict]:
 
 # Results a machine decides completely merge on their own once the judge passes them. Debate rounds and
 # visions are text that appears on the site, so a person reads them first.
-AUTO_KINDS = {"certificate": "Frontier certificate for {}", "audit": "Audit verdict for {}"}
+# A day's reading of the news for the risk model merges on its own too, but only from a trusted reader
+# (the judge marks it "trusted"): its moves are small and capped, and every quote is checked.
+AUTO_KINDS = {"certificate": "Frontier certificate for {}", "audit": "Audit verdict for {}", "news": "Risk news for {}"}
 
 
 def auto_merge(rows: list[dict], others: list[str] = ()) -> bool:
-    """Merge without a person: every result passes, every one is a certificate or an audit verdict
-    being added or raised, and the pull request changes nothing else."""
+    """Merge without a person: every result passes, every one is a certificate, an audit verdict or a
+    trusted reader's news, being added (or a certificate raised), and the pull request changes nothing else."""
     return (bool(rows) and not others
-            and all(r["ok"] and r["kind"] in AUTO_KINDS and r["change"] in ("added", "changed") for r in rows))
+            and all(r["ok"] and r["kind"] in AUTO_KINDS and r["change"] in ("added", "changed")
+                    and (r["kind"] != "news" or r.get("trusted")) for r in rows))
 
 
 def merge_title(rows: list[dict], author: str | None) -> str:
@@ -101,8 +104,9 @@ def report(rows: list[dict], author: str | None, others: list[str] = ()) -> str:
     if other:
         lines += ["", other.strip()]
     if auto_merge(rows, others):
-        nxt = ("**This merges automatically:** a machine decides certificates and audit verdicts completely. "
-               "Within a few minutes the result is on reportforduty.si under its author's handle.")
+        nxt = ("**This merges automatically:** a machine decides certificates and audit verdicts completely, and a "
+               "trusted reader's news moves the risk model only by small, capped, quoted steps. "
+               "Within a few minutes it is on reportforduty.si.")
     elif passed == len(rows):
         nxt = ("**A person reviews it before it merges:** debate rounds and visions are text that appears on the site, "
                "and anything outside the result folders needs a person's eyes. Once merged, the result is on "

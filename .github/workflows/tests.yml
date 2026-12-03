@@ -12,6 +12,8 @@ on:
       - "results/**"
       - "arena/rounds/**"
       - "visions/entries/**"
+      - "risk/news/**"
+      - "risk/forecasts/**"
   push:
     branches: [main]
 permissions:

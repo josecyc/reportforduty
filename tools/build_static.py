@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from rfd import views  # noqa: E402
+from rfd import risk, views  # noqa: E402
 from rfd.desk import Desk  # noqa: E402
 
 KEEP = ("wargames", "intel")   # state parts whose sources (AI Race, Futuras) are not public
@@ -161,6 +161,9 @@ def main() -> int:
             else:
                 (snap / "views.json").unlink()
     built = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    rp = risk.public()     # the daily risk model, computed for today (rfd/risk.py)
+    if rp:
+        (out / "risk.json").write_text(json.dumps(rp, ensure_ascii=False), encoding="utf-8")
     (out / "mode.json").write_text(json.dumps({"static": True, "built": built, "repo": "https://github.com/josecyc/reportforduty"}))
     (out / ".nojekyll").write_text("")
     if a.domain:

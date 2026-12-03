@@ -29,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import arena, audits, checker, frontier, intel, media, prizes, registry, results, rules, views, visions, wargame
+from . import arena, audits, checker, frontier, intel, media, prizes, registry, results, risk, rules, views, visions, wargame
 
 LEASE_TTL = 15 * 60          # seconds without a beat before a lease lapses
 BEAT_EVERY = 5 * 60          # what we ask agents to do
@@ -1368,6 +1368,9 @@ def make_handler(desk: Desk, public_url: str, bucket: "Bucket | None" = None):
                 if not f or not f.exists() or not desk.settled(step.id):
                     return self.send(404, {"error": "no accepted proof for that step"})
                 return self.send(200, f.read_bytes(), CONTENT_TYPES[".lean"])
+            if path == "/risk.json":   # the daily risk model, computed for today (rfd/risk.py)
+                rp = risk.public()
+                return self.send(200, rp) if rp else self.send(404, {"error": "no risk model"})
             if path == "/join.txt":
                 text = (SITE_DIR / "join.txt").read_text(encoding="utf-8").replace("{{DESK}}", public_url)
                 return self.send(200, text, CONTENT_TYPES[".txt"])

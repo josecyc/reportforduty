@@ -10,6 +10,7 @@ thing collide on GitHub:
                                           certificate that no short trigger exists
   arena/rounds/<D1>/<idea>-<round>.json   a debate round
   visions/entries/<V3>/<handle>.json      a vision
+  risk/news/<YYYY-MM-DD>.json             one day's reading of the news for the risk model (rfd/risk.py)
 
 Every file names who did it in "by" (a GitHub handle). On a pull request that handle must be the
 pull request's author, so the credit goes to whoever opened it. A local desk writes these files
@@ -25,7 +26,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from . import arena, audits, frontier, visions
+from . import arena, audits, frontier, risk, visions
 from .registry import ROOT
 
 RESULTS_DIR = ROOT / "results"
@@ -38,10 +39,11 @@ PATTERNS = [
     ("audit", re.compile(r"^results/audits/(A\d{1,3})\.json$")),
     ("debate", re.compile(r"^arena/rounds/(D\d{1,3})/([a-z0-9-]{1,40})-(opening|rebuttal)\.json$")),
     ("vision", re.compile(r"^visions/entries/(V\d{1,3})/([a-z0-9-]{1,39})\.json$")),
+    ("news", re.compile(r"^risk/news/(\d{4}-\d{2}-\d{2})\.json$")),
 ]
 # the folders results live in, and the files there that are not results
 RESULT_DIRS = {"certificates": "*.json", "results/audits": "*.json", "arena/rounds": "*/*.json",
-               "visions/entries": "*/*.json"}
+               "visions/entries": "*/*.json", "risk/news": "*.json"}
 
 
 def classify(rel: str):
@@ -226,6 +228,8 @@ def judge(rel: str, data: bytes, base: Path, author: str | None, old: bytes | No
     if kind != "certificate" and old is not None and (author or "").lower() not in MAINTAINERS:
         out["summary"] = "this result is already in the repository; a pull request may add results, not change someone else's"
         return out
+    if kind == "news":
+        return _judge_news(out, parts, rec, base, old, fetcher, author)
     fn = {"certificate": _judge_certificate, "audit": _judge_audit, "debate": _judge_debate, "vision": _judge_vision}[kind]
     return fn(out, parts, rec, base, old, fetcher, deadline_s)
 
@@ -332,6 +336,40 @@ def _judge_debate(out, parts, rec, base, old, fetcher, deadline_s):
         out["summary"] = "; ".join(problems)
         return out
     return _quotes(out, rec, fetcher, f"the {rnd} for {idea} in {did} has the right shape")
+
+
+def _judge_news(out, parts, rec, base, old, fetcher, author):
+    """One day's reading of the news: every item well formed and within the caps, no story counted
+    twice, every quote on its page. It merges on its own only when a trusted reader sent it (the
+    maintainers and the model's daily agent, listed in risk/model.json on main); anyone else's
+    reading waits for a person."""
+    day = parts[0]
+    out["mission"] = day
+    root = base / "risk"
+    if not (root / "model.json").exists():
+        out["summary"] = "the repository has no risk model yet"
+        return out
+    model = risk.load_model(root)
+    earlier = {d: r for d, r in risk.news(root).items() if d != day}
+    problems = risk.validate_news(rec, day, model, earlier)
+    if problems:
+        out["summary"] = "; ".join(problems[:6]) + (f" (and {len(problems) - 6} more)" if len(problems) > 6 else "")
+        return out
+    n = len(rec.get("items", []))
+    trusted = (author or "").lower() in MAINTAINERS | {h.lower() for h in model["rules"].get("trusted_readers", [])}
+    out["trusted"] = trusted
+    if n == 0:
+        out["ok"] = True
+        out["summary"] = f"no news moved any risk on {day}"
+        return out
+    q = arena.check_quotes(risk.quote_record(rec), fetcher)
+    if not q["ok"]:
+        out["summary"] = q["summary"]
+        return out
+    out["ok"] = True
+    out["summary"] = (f"{n} news item{'s' if n != 1 else ''} for {day}, within the caps: {q['summary']}"
+                      + ("" if trusted else "; a person reads it before merging, since it does not come from the model's daily reader"))
+    return out
 
 
 def _judge_vision(out, parts, rec, base, old, fetcher, deadline_s):

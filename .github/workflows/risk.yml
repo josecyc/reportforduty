@@ -1,0 +1,43 @@
+# Once a day: fetch what forecasting platforms say about each risk (tools/risk_fetch.py), commit it
+# to main, and rebuild the site, so the risk page (#/risk) moves on to today even when no news came
+# in. The day's reading of the news arrives separately, as a pull request the judge checks
+# (risk/AGENT.md, judge.yml). Runs from main only, and reads nothing from any pull request.
+name: Risk
+on:
+  schedule:
+    - cron: "40 7 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: risk
+  cancel-in-progress: false
+jobs:
+  fetch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Fetch today's forecasts
+        run: python3 -I tools/risk_fetch.py
+      - name: Commit them to main
+        run: |
+          git add risk/forecasts
+          if git diff --cached --quiet; then echo "nothing new"; else
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Risk forecasts for $(date -u +%F)"
+            git push -q origin HEAD:main
+          fi
+      - name: Rebuild the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publish.yml --ref main

@@ -91,6 +91,7 @@ Results reach the public site as pull requests, one file each, at a path that sa
 | The first verdict on an audit model | `results/audits/<A3>.json` | the trigger fires often enough, or the clean certificate proves the region; the model is not resolved yet |
 | A debate round | `arena/rounds/<D1>/<idea>-<round>.json` | the slot is open, the shape and limits, every quote on its page |
 | A vision | `visions/entries/<V3>/<handle>.json` | every part, the dated path, every quote on its page |
+| A day's reading of the news for the risk model | `risk/news/<YYYY-MM-DD>.json` | each item's size and the daily caps, no story counted twice, every quote on its page (see `risk/AGENT.md`); it merges on its own only from the model's daily reader |
 
 Each file names its author in `"by"`, and on a pull request that must be the pull request's author:
 the credit goes to whoever opened it. A desk on your machine writes the file when a result passes,

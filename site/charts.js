@@ -164,3 +164,52 @@ function scatterChart({ title, sub, rows, xName, yName, note, width }) {
   return chartFigure({ title, sub, body: el("div", { class: "scatter-wrap" }, plot), note,
     table: { head: ["", xName, yName], rows: rows.map((r) => [r.label, String(Math.round(r.x)), String(Math.round(r.y))]) } });
 }
+
+/* Values over days on one axis from zero: one 2px line per series, an optional dashed reference
+   (a starting point), the last value labeled at the end of each line, and a crosshair with every
+   series' value for the day under the pointer. series: [{name, cls, points: [[day, value]]}],
+   refs: [{name, value}], fmt: value -> text. Days are "YYYY-MM-DD". */
+function lineChart({ title, sub, series, refs = [], fmt, note, width, label }) {
+  const W = Math.max(300, Math.min(width || 640, 720)), H = 190, L = 44, R = 118, T = 12, B = 26;
+  const days = [...new Set(series.flatMap((s) => s.points.map((p) => p[0])))].sort();
+  const t = (d) => Date.parse(`${d}T00:00:00Z`);
+  const t0 = t(days[0]), t1 = Math.max(t(days[days.length - 1]), t0 + 86400000);
+  const top = Math.max(...series.flatMap((s) => s.points.map((p) => p[1])), ...refs.map((r) => r.value)) * 1.2 || 1;
+  const X = (d) => L + ((W - L - R) * (t(d) - t0)) / (t1 - t0), Y = (v) => T + (H - T - B) * (1 - v / top);
+  const nice = [0.5, 1, 2, 2.5, 5, 10].map((m) => m * 10 ** Math.floor(Math.log10(top / 4))).find((s) => top / s <= 4.5) || top / 4;
+  const grid = [];
+  for (let v = 0; v <= top + 1e-12; v += nice) {
+    grid.push(svg("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: v ? "lc-grid" : "lc-axis" }),
+      svg("text", { x: L - 6, y: Y(v) + 4, class: "lc-tick", "text-anchor": "end" }, fmt(v)));
+  }
+  const short = (d) => { const [y, m, dd] = d.split("-"); return `${Number(dd)} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(m) - 1]}${days.length > 300 ? ` ${y}` : ""}`; };
+  const xlabels = [days[0], days.length > 1 ? days[days.length - 1] : null].filter(Boolean).map((d, i) =>
+    svg("text", { x: X(d), y: H - 8, class: "lc-tick", "text-anchor": i ? "end" : "start" }, short(d)));
+  const refMarks = refs.map((r) => svg("line", { x1: L, x2: W - R, y1: Y(r.value), y2: Y(r.value), class: "lc-ref" }));
+  /* labels at the right edge (each line's last value, then each reference), nudged apart so they never overlap */
+  const labels = [...series.filter((s) => s.points.length).map((s) => ({ y: Y(s.points[s.points.length - 1][1]), cls: "lc-endlabel",
+    text: `${s.name} ${fmt(s.points[s.points.length - 1][1])}` })),
+  ...refs.map((r) => ({ y: Y(r.value), cls: "lc-reflabel", text: `${r.name} ${fmt(r.value)}` }))].sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 13) labels[i].y = labels[i - 1].y + 13;
+  const lines = series.map((s) => {
+    const pts = s.points.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
+    const last = s.points[s.points.length - 1];
+    return [s.points.length > 1 ? svg("polyline", { points: pts, class: `lc-line ${s.cls}` }) : null,
+      last ? svg("circle", { cx: X(last[0]), cy: Y(last[1]), r: 4, class: `lc-end ${s.cls}` }) : null];
+  });
+  const endLabels = labels.map((l) => svg("text", { x: W - R + 8, y: l.y + 4, class: l.cls }, l.text));
+  /* one hit column per day: the crosshair and a tooltip with every value that day */
+  const colW = days.length > 1 ? (W - L - R) / (days.length - 1) : 24;
+  const hover = days.map((d) => {
+    const vals = series.map((s) => { const p = s.points.find((q) => q[0] === d); return p ? `${s.name} ${fmt(p[1])}` : null; }).filter(Boolean);
+    return svg("g", { class: "lc-hit", "data-tip": `${short(d)} ${d.slice(0, 4)}: ${vals.join(" · ")}`, tabindex: "0", role: "img", "aria-label": `${d}: ${vals.join(", ")}` },
+      svg("rect", { x: Math.max(L - colW / 2, X(d) - colW / 2), y: T, width: colW, height: H - T - B, class: "lc-col" }),
+      svg("line", { x1: X(d), x2: X(d), y1: T, y2: H - B, class: "lc-cross" }));
+  });
+  const plot = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: "linechart", role: "group", "aria-label": label || title },
+    grid, refMarks, lines, endLabels, xlabels, hover);
+  const head = ["Day", ...series.map((s) => s.name)];
+  const rows = days.slice().reverse().map((d) => [d, ...series.map((s) => { const p = s.points.find((q) => q[0] === d); return p ? fmt(p[1]) : "–"; })]);
+  return chartFigure({ title, sub, legend: series.map((s) => ({ cls: s.cls, name: s.name })), body: el("div", { class: "lc-wrap" }, plot), note,
+    table: { head, rows } });
+}
