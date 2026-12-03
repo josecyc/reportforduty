@@ -54,17 +54,28 @@ function api(path) {
 let firstRender = true;
 const main = document.getElementById("main");
 
-/* After someone signs in to comment, giscus sends them back to the page they were on with
-   ?giscus=<session>: keep the session (as giscus's own script does) and take it out of the address. */
-const GISCUS = "https://giscus.app";
-const GISCUS_KEY = "giscus-session";
-(function keepGiscusSession() {
-  const u = new URL(location.href);
-  const s = u.searchParams.get("giscus");
-  if (!s) return;
-  try { localStorage.setItem(GISCUS_KEY, JSON.stringify(s)); } catch { /* private window: they sign in again next time */ }
-  u.searchParams.delete("giscus");
-  history.replaceState(null, "", u.toString());
+/* Comments (updateTalk below) are stored in the project's Supabase database. Signing in, by a link
+   sent by email or with Google, comes back to the site with the session in the address
+   (#access_token=...): keep it in this browser, then return to the page the reader was on. */
+const SB_SESSION_KEY = "rfd-comments-session";
+const SB_RETURN_KEY = "rfd-comments-return";
+let SB_SESSION = null;
+let TALK_NOTE = "";
+try { SB_SESSION = JSON.parse(localStorage.getItem(SB_SESSION_KEY) || "null"); } catch { SB_SESSION = null; }
+(function keepSignIn() {
+  if (!/^#(access_token|error)=/.test(location.hash)) return;
+  const q = new URLSearchParams(location.hash.slice(1));
+  let back = "#/";
+  try { back = localStorage.getItem(SB_RETURN_KEY) || "#/"; localStorage.removeItem(SB_RETURN_KEY); } catch { /* no storage: home */ }
+  if (q.get("access_token") && q.get("refresh_token")) {
+    SB_SESSION = { access_token: q.get("access_token"), refresh_token: q.get("refresh_token"),
+      expires_at: Number(q.get("expires_at")) || Math.floor(Date.now() / 1000) + Number(q.get("expires_in") || 3600) };
+    try { localStorage.setItem(SB_SESSION_KEY, JSON.stringify(SB_SESSION)); } catch { /* signed in for this visit only */ }
+    TALK_NOTE = "You are signed in.";
+  } else {
+    TALK_NOTE = (q.get("error_description") || "Signing in did not work").replace(/\+/g, " ") + ". Try again.";
+  }
+  history.replaceState(null, "", `${location.pathname}${/^#\//.test(back) ? back : "#/"}`);
 })();
 
 /* ---------- tiny DOM builder ---------- */
@@ -3501,15 +3512,13 @@ function pageContributors() {
   ];
 }
 
-/* ---------- talk: a discussion under each page ----------
-   Comments live in the repository's GitHub Discussions, one discussion per page, shown with giscus
-   (giscus.app, open source; it creates the discussion with the first comment). The frame is giscus's
-   own page on its own origin, so it cannot reach into this one: this code only builds its address
-   and sets its height. The section sits outside <main>, which is rebuilt on every refresh, so a
-   thread someone is reading or writing in stays as it is. */
+/* ---------- talk: comments under each page ----------
+   One thread per page, stored in the project's Supabase database (site/community.json "comments";
+   supabase/schema.sql). People sign in with a link sent to their email (or Google), choose a display
+   name once, and post plain text. Off until the database is configured. */
 const TALK_PAGES = new Set(["map", "understand", "lingo", "efforts", "programs", "prizes", "futures", "warroom", "audits",
   "wargames", "intel", "arena", "after", "visions", "training", "record", "how", "book", "contribute", "contributors", "community", "risk"]);
-const TALK_WHOLE = new Set(["map", "understand", "visions", "programs", "efforts", "risk"]);  /* what follows these names a place on the page */
+const TALK_WHOLE = new Set(["map", "understand", "visions", "programs", "efforts", "risk", "community"]);  /* what follows these names a place on the page */
 const TALK_SUBJECTS = {
   need: (a) => MAP && MAP.needs[a],
   question: (a) => dimOf(a),
@@ -3529,79 +3538,190 @@ function talkTerm() {
   const find = TALK_SUBJECTS[head];
   return arg && find && find(arg) ? `${head}/${arg}` : null;
 }
-function giscusSession() {
-  try { return JSON.parse(localStorage.getItem(GISCUS_KEY) || '""') || ""; } catch { return ""; }
+/* ---- the database: Supabase's REST and sign-in endpoints, called with fetch (no library). The public
+   key is meant to be in pages; every rule about who may read or write is enforced by the database's
+   row-level security (supabase/schema.sql), not here. */
+const sbCfg = () => {
+  const c = COMMUNITY && COMMUNITY.comments;
+  return c && c.url && c.anon_key ? c : null;
+};
+function sbKeep(s) {
+  SB_SESSION = s;
+  try { if (s) localStorage.setItem(SB_SESSION_KEY, JSON.stringify(s)); else localStorage.removeItem(SB_SESSION_KEY); } catch { /* storage off */ }
 }
-function forgetGiscusSession() {
-  try { localStorage.removeItem(GISCUS_KEY); } catch { /* nothing was kept */ }
+function sbUser() {
+  try {
+    const b = SB_SESSION.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(decodeURIComponent(escape(atob(b))));
+  } catch { return null; }
 }
-/* GitHub's forms for a new discussion, through its sign-in page like the issue forms (issueUrl). */
-const forumUrl = (path = "") => `${COMMUNITY.discussions}${path}`;
-const viaSignIn = (url) => { const u = new URL(url); return `https://github.com/login?return_to=${encodeURIComponent(u.pathname + u.search)}`; };
-const newTopicUrl = (category, title, body) => viaSignIn(forumUrl(`/new?${new URLSearchParams({ category, title, body })}`));
+async function sbToken() {
+  if (!SB_SESSION) return null;
+  if (SB_SESSION.expires_at - 60 > Date.now() / 1000) return SB_SESSION.access_token;
+  const c = sbCfg();
+  const r = await fetch(`${c.url}/auth/v1/token?grant_type=refresh_token`, { method: "POST",
+    headers: { apikey: c.anon_key, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: SB_SESSION.refresh_token }) });
+  if (!r.ok) { sbKeep(null); return null; }
+  const t = await r.json();
+  sbKeep({ access_token: t.access_token, refresh_token: t.refresh_token, expires_at: t.expires_at || Math.floor(Date.now() / 1000) + (t.expires_in || 3600) });
+  return t.access_token;
+}
+async function sb(path, { method = "GET", body, prefer } = {}) {
+  const c = sbCfg();
+  const token = await sbToken();
+  const headers = { apikey: c.anon_key, Authorization: `Bearer ${token || c.anon_key}` };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (prefer) headers.Prefer = prefer;
+  const r = await fetch(`${c.url}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await r.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+  if (!r.ok) throw new Error((data && (data.message || data.msg || data.error_description)) || `the comments service answered ${r.status}`);
+  return data;
+}
+const signInReturn = () => `${location.origin}${location.pathname}`;
+function rememberPage() { try { localStorage.setItem(SB_RETURN_KEY, location.hash || "#/"); } catch { /* back home after signing in */ } }
 
-let talkShown;  /* the thread on screen, so a refresh leaves it alone */
-function updateTalk() {
+/* ---- the section under each page. It sits outside <main>, which is rebuilt on every refresh, so a
+   comment being typed survives; it is rebuilt only when the page (its thread) changes. */
+let talkShown;
+let TALK_NAME = null, TALK_MOD = false;   /* the signed-in reader's display name, and whether they moderate */
+function updateTalk(force) {
   const box = document.getElementById("talk");
   if (!box || COMMUNITY === undefined) return;
-  const term = COMMUNITY ? talkTerm() : null;
-  if (term === talkShown) return;
+  const term = sbCfg() ? talkTerm() : null;
+  if (term === talkShown && !force) return;
   talkShown = term;
   box.hidden = !term;
-  box.replaceChildren(...(term ? talkSection(term) : []));
+  box.replaceChildren();
+  if (term) renderTalk(box, term);
 }
-function talkSection(term) {
-  const g = COMMUNITY.giscus || {};
-  const page = `${COMMUNITY.site}/#/${term}`;
-  const head = [el("h2", { id: "talk-h" }, "Talk about this page"),
-    el("p", { class: "small muted" }, "Comments are public and kept in the project’s ", extLink(COMMUNITY.discussions, "GitHub Discussions"),
-      "; you sign in with a free GitHub account to write. Please keep to the ", link("#/community", "house rules"), ".")];
-  if (!g.category_id) {
-    return [...head, el("p", {}, formLink(newTopicUrl("general", pageTitle(), `About ${page}\n\n`), "Start a conversation about this page →"),
-      " ", extLink(COMMUNITY.discussions, "Read the forum"))];
-  }
-  const src = `${GISCUS}/en/widget?${new URLSearchParams({
-    origin: location.href,               /* where giscus sends someone back after they sign in */
-    session: giscusSession(),
-    theme: "preferred_color_scheme",
-    reactionsEnabled: "1", emitMetadata: "0", inputPosition: "bottom",
-    repo: g.repo, repoId: g.repo_id, category: g.category, categoryId: g.category_id,
-    strict: "1",
-    term: `reportforduty.si/#/${term}`,  /* the discussion's title: changing it loses the thread */
-    description: `Comments on “${pageTitle()}”, a page of Report for Duty.`,
-    backLink: page,
-  })}`;
-  const frame = el("iframe", { class: "talk-frame", src, loading: "lazy", scrolling: "no", allow: "clipboard-write",
-    sandbox: "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" });
-  frame.setAttribute("title", "Comments on this page");
-  return [...head, frame];
+const commentDate = (iso) => { const d = new Date(iso); return `${d.getDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()]} ${d.getFullYear()}`; };
+function commentItem(c, me, onGone) {
+  const mine = me && c.user_id === me.sub;
+  const act = (label, fn) => el("button", { type: "button", class: "linklike small", onclick: fn }, label);
+  const li = el("li", { class: `cm${c.hidden ? " cm-hidden" : ""}` },
+    el("div", { class: "cm-head" }, el("b", {}, c.author), el("span", { class: "faint small" }, ` · ${commentDate(c.created_at)}`),
+      c.hidden ? el("span", { class: "small cm-flag" }, " hidden by a moderator") : null,
+      mine ? [" ", act("Delete", async () => {
+        if (!confirm("Delete your comment?")) return;
+        try { await sb(`/rest/v1/comments?id=eq.${c.id}`, { method: "DELETE" }); onGone(); } catch (e) { alert(e.message); }
+      })] : null,
+      TALK_MOD && !mine && !c.hidden ? [" ", act("Hide", async () => {
+        try { await sb(`/rest/v1/comments?id=eq.${c.id}`, { method: "PATCH", body: { hidden: true } }); onGone(); } catch (e) { alert(e.message); }
+      })] : null),
+    el("p", { class: "cm-body" }, linkify(c.body)));
+  li.querySelectorAll(".cm-body a").forEach((a) => { a.rel = "noopener nofollow ugc"; });
+  return li;
 }
-window.addEventListener("message", (e) => {
-  const frame = document.querySelector("#talk iframe");
-  if (e.origin !== GISCUS || !frame || e.source !== frame.contentWindow) return;
-  const m = e.data && typeof e.data === "object" ? e.data.giscus : null;
-  if (!m || typeof m !== "object") return;
-  if (m.resizeHeight) frame.style.height = `${Math.min(Math.max(Number(m.resizeHeight) || 0, 150), 50000)}px`;
-  /* signed out, or the kept session no longer works: forget it and load the thread signed out */
-  const stale = typeof m.error === "string" && /Bad credentials|Invalid state value|State has expired/.test(m.error);
-  if ((m.signOut || stale) && giscusSession()) {
-    forgetGiscusSession();
-    talkShown = undefined;
-    updateTalk();
+async function renderTalk(box, term) {
+  const head = el("h2", { id: "talk-h" }, "Talk about this page");
+  const list = el("ol", { class: "cm-list" }, el("li", { class: "faint small" }, "Loading the comments…"));
+  const form = el("div", { class: "cm-form" });
+  box.replaceChildren(head, el("p", { class: "small muted" }, "Comments are public. Please keep to the ", link("#/community/rules", "house rules"), "."), list, form);
+  const me = SB_SESSION ? sbUser() : null;
+  if (me) {
+    try {
+      const [prof, mod] = await Promise.all([sb(`/rest/v1/profiles?select=name&id=eq.${me.sub}`), sb(`/rest/v1/moderators?select=user_id&user_id=eq.${me.sub}`)]);
+      TALK_NAME = prof && prof[0] ? prof[0].name : null;
+      TALK_MOD = !!(mod && mod.length);
+    } catch { /* signed out on the server: the form offers signing in again */ }
   }
-});
+  const load = async () => {
+    try {
+      const rows = await sb(`/rest/v1/comments?select=id,author,body,created_at,user_id,hidden&page=eq.${encodeURIComponent(term)}&order=created_at.asc&limit=500`);
+      if (talkShown !== term) return;
+      const shown = rows.filter((c) => !c.hidden).length;
+      head.textContent = shown ? `Talk about this page (${shown})` : "Talk about this page";
+      list.replaceChildren(...(rows.length ? rows.map((c) => commentItem(c, SB_SESSION ? sbUser() : null, load))
+        : [el("li", { class: "faint small cm-empty" }, "No comments yet. Start the conversation.")]));
+    } catch (e) {
+      list.replaceChildren(el("li", { class: "faint small" }, `The comments could not be loaded (${e.message}).`));
+    }
+  };
+  renderForm(form, term, load);
+  load();
+}
+function renderForm(form, term, reload) {
+  const c = sbCfg();
+  const note = TALK_NOTE ? el("p", { class: "small cm-note", role: "status" }, TALK_NOTE) : null;
+  TALK_NOTE = "";
+  const me = SB_SESSION ? sbUser() : null;
+  const out = el("p", { class: "small cm-note", role: "status" });
+  if (!me) {
+    const email = el("input", { type: "email", required: true, autocomplete: "email", placeholder: "you@example.com", "aria-label": "Your email", class: "filter" });
+    const send = el("button", { type: "submit", class: "btn form-btn" }, "Email me a sign-in link");
+    const f = el("form", { class: "cm-signin" }, email, send);
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      send.disabled = true;
+      rememberPage();
+      try {
+        const r = await fetch(`${c.url}/auth/v1/otp?redirect_to=${encodeURIComponent(signInReturn())}`, { method: "POST",
+          headers: { apikey: c.anon_key, "Content-Type": "application/json" }, body: JSON.stringify({ email: email.value.trim(), create_user: true }) });
+        if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.msg || d.message || d.error_description || `error ${r.status}`); }
+        out.textContent = `Check ${email.value.trim()} for a sign-in link. Open it in this browser and you come back here, signed in.`;
+      } catch (err) {
+        out.textContent = `The link could not be sent: ${err.message}. Try again in a few minutes.`;
+        send.disabled = false;
+      }
+    });
+    const google = c.google ? el("button", { type: "button", class: "btn form-btn", onclick: () => {
+      rememberPage();
+      location.href = `${c.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(signInReturn())}`;
+    } }, "Sign in with Google") : null;
+    form.replaceChildren(...[note, el("h3", { class: "cm-h" }, "Sign in to comment"), f, google, out,
+      el("p", { class: "small faint" }, "Your email is used only to sign you in and is never shown. Your name and comments are public.")].filter(Boolean));
+    return;
+  }
+  const signOut = el("button", { type: "button", class: "linklike small", onclick: async () => {
+    try { await fetch(`${c.url}/auth/v1/logout`, { method: "POST", headers: { apikey: c.anon_key, Authorization: `Bearer ${SB_SESSION.access_token}` } }); } catch { /* signed out here anyway */ }
+    sbKeep(null); TALK_NAME = null; TALK_MOD = false; updateTalk(true);
+  } }, "Sign out");
+  if (!TALK_NAME) {
+    const name = el("input", { type: "text", required: true, maxlength: "60", placeholder: "Your name", "aria-label": "Name shown with your comments", class: "filter" });
+    const f = el("form", { class: "cm-signin" }, name, el("button", { type: "submit", class: "btn form-btn" }, "Save"));
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await sb("/rest/v1/profiles", { method: "POST", body: { id: me.sub, name: name.value.trim() }, prefer: "resolution=merge-duplicates" });
+        TALK_NAME = name.value.trim();
+        renderForm(form, term, reload);
+      } catch (err) { out.textContent = err.message; }
+    });
+    form.replaceChildren(...[note, el("h3", { class: "cm-h" }, "Choose the name shown with your comments"), f, out,
+      el("p", { class: "small faint" }, "Your real name or a name you use publicly. ", signOut)].filter(Boolean));
+    return;
+  }
+  const text = el("textarea", { rows: "4", maxlength: "4000", required: true, placeholder: "Say what you think, ask, or add a source", "aria-label": "Your comment" });
+  const post = el("button", { type: "submit", class: "btn-primary form-btn" }, "Post");
+  const f = el("form", { class: "cm-write" }, text, el("div", { class: "cm-row" }, post,
+    el("span", { class: "small faint" }, `Commenting as ${TALK_NAME} · `, signOut)));
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    post.disabled = true;
+    try {
+      await sb("/rest/v1/comments", { method: "POST", body: { page: term, body: text.value.trim() } });
+      text.value = "";
+      out.textContent = "";
+      await reload();
+    } catch (err) { out.textContent = err.message; }
+    post.disabled = false;
+  });
+  form.replaceChildren(...[note, f, out].filter(Boolean));
+}
 
 function pageCommunity() {
   if (COMMUNITY === undefined) return [el("p", { class: "loading" }, "Loading…")];
   if (!COMMUNITY) return notFound();
   const c = COMMUNITY;
-  const profile = (h) => extLink(`https://github.com/${encodeURIComponent(h)}`, h);
+  const open = !!sbCfg();
   const ways = [
-    ["Comment on any page", "Every page ends with a discussion: each need, each group’s entry, each vision, debate and chapter. Say what you think, ask, or add a source. The first comment starts the thread.",
-      el("button", { type: "button", class: "form-btn", onclick: () => jumpTo("talk") }, "This page’s discussion ↓")],
-    ["Introduce yourself", "Say who you are, what part of AI safety you care about, and what you could help with. It is the quickest way to find the people working on the same thing.",
-      formLink(newTopicUrl("general", c.introduce.title, c.introduce.body), "Say hello →")],
-    ["Help build it", "Fix a line, review a page, add what is missing, propose a judge, or send your AI agent on a mission. Your GitHub handle goes on what you do.",
+    ["Comment on any page", "Every page ends with a discussion: each need, each group’s entry, each vision, debate, risk and chapter. Say what you think, ask, or add a source. You sign in with a link sent to your email.",
+      open ? el("button", { type: "button", class: "form-btn", onclick: () => jumpTo("talk") }, "This page’s discussion ↓") : el("span", { class: "small faint" }, "Opening soon")],
+    ["Introduce yourself", "Say who you are, what part of AI safety you care about, and what you could help with, in the discussion at the bottom of this page. It is the quickest way to find the people working on the same thing.",
+      open ? el("button", { type: "button", class: "form-btn", onclick: () => jumpTo("talk") }, "Say hello ↓") : el("span", { class: "small faint" }, "Opening soon")],
+    ["Help build it", "Fix a line, review a page, add what is missing, propose a judge, or send your AI agent on a mission. Your name goes on what you do.",
       el("a", { class: "btn form-btn", href: "#/contribute" }, "Ways to contribute →")],
   ];
   return [
@@ -3609,21 +3729,17 @@ function pageCommunity() {
     el("div", { class: "page-head" },
       el("p", { class: "eyebrow" }, "Community"),
       el("h1", {}, "Work on this together"),
-      el("p", { class: "lede" }, "Nobody can map what AI safety needs alone. This site gets better when the people who read it say what is wrong, argue about what matters, and help each other get started. Here is where to talk.")),
+      el("p", { class: "lede" }, "Nobody can map what AI safety needs alone. This site gets better when the people who read it say what is wrong, argue about what matters, and help each other get started.")),
     el("div", { class: "contrib-grid" }, ways.map(([h, p, action]) => el("article", { class: "card contrib-card" },
       el("h3", {}, h), el("p", { class: "small" }, p), action))),
-    el("h2", {}, "The forum"),
-    el("p", { class: "muted" }, "Longer conversations happen in the project’s GitHub Discussions. Anyone can read them; to write, you sign in with a free GitHub account."),
-    el("ul", { class: "forum-list" }, c.forum.map((f) => el("li", {},
-      el("b", {}, extLink(forumUrl(`/categories/${f.slug}`), f.name)), el("span", { class: "muted" }, ` · ${f.what}`)))),
-    el("p", {}, formLink(newTopicUrl("q-a", "", ""), "Ask a question →"), " ",
-      formLink(viaSignIn(forumUrl("/new/choose")), "Start a conversation →"), " ", extLink(c.discussions, "Read the forum")),
     el("h2", { id: "rules" }, "House rules"),
     el("ol", { class: "rules" }, c.rules.map((r) => el("li", {}, r))),
     el("h2", {}, "Who looks after it"),
-    el("p", {}, "For now ", joinWith(c.moderators.map(profile)), c.moderators.length > 1 ? " read everything and moderate." : " reads everything and moderates.", " To flag a comment, use “Report content” in its ⋯ menu on GitHub, or reply and mention a moderator. ",
-      "We are looking for people to help look after the conversation: if that is you, say so in the forum."),
-    el("p", { class: "small" }, "Everyone whose work is on the site is listed on ", link("#/contributors", "Who has helped"), "."),
+    el("p", {}, `For now the maintainer (${c.moderators.join(", ")}) reads everything and moderates: a comment that breaks the rules is hidden or deleted. To flag one, reply to it and say why. `,
+      "We are looking for people to help look after the conversation: if that is you, say so below."),
+    el("p", {}, "Your email is used only to sign you in, and it is never shown. Your name and comments are public. You can delete your own comments at any time."),
+    el("p", { class: "small" }, "Building the site itself? Code questions and proposals go on ", extLink(c.developers, "GitHub"),
+      ". Everyone whose work is on the site is listed on ", link("#/contributors", "Who has helped"), "."),
   ];
 }
 
@@ -3791,7 +3907,7 @@ async function refresh() {
 function scrollToAnchor() {
   const [head, arg] = current().split("/");
   const id = head === "understand" && arg ? arg : head === "map" && arg ? `ax-${arg}` : head === "visions" && arg ? `vm-${arg}` :
-    head === "efforts" && arg ? arg : head === "risk" && arg ? `risk-${arg}` : null;
+    head === "efforts" && arg ? arg : head === "risk" && arg ? `risk-${arg}` : head === "community" && arg ? arg : null;
   const t = id ? document.getElementById(id) : null;
   if (t) t.scrollIntoView({ block: "start" });
   return !!t;
