@@ -1,0 +1,70 @@
+{
+ "date": "2026-12-04",
+ "forecasts": [
+  {
+   "risk": "rsi",
+   "name": "Kalshi: OpenAI or Anthropic announces recursive self-improvement before 2028",
+   "url": "https://kalshi.com/markets/kxrsiannounce",
+   "source": "kalshi",
+   "match": "related",
+   "p": 0.715
+  },
+  {
+   "risk": "rsi",
+   "name": "Manifold: AI research mostly autonomous by June 2027",
+   "url": "https://manifold.markets/CrypticQccZ/will-ai-research-be-mostly-autonomo",
+   "source": "manifold",
+   "match": "related",
+   "p": 0.4
+  },
+  {
+   "risk": "catastrophe",
+   "name": "Manifold: misaligned AI kills more than half of humanity before 2040",
+   "url": "https://manifold.markets/ahalekelly/will-misaligned-ai-kill-50-of-the-h",
+   "source": "manifold",
+   "match": "related",
+   "p": 0.075
+  },
+  {
+   "risk": "china",
+   "name": "Kalshi: a Chinese AI model is #1 in 2027",
+   "url": "https://kalshi.com/markets/kxchina1",
+   "source": "kalshi",
+   "match": "same",
+   "p": 0.14
+  },
+  {
+   "risk": "china",
+   "name": "Polymarket: a Chinese company has the best AI model on December 31, 2026",
+   "url": "https://polymarket.com/event/will-a-chinese-company-have-the-best-ai-model-by-december-31",
+   "source": "polymarket",
+   "match": "related",
+   "p": 0.0275
+  },
+  {
+   "risk": "bio",
+   "name": "Manifold: an engineered pathogen causes a pandemic before 2030",
+   "url": "https://manifold.markets/cash/will-an-engineered-pathogen-cause-a",
+   "source": "manifold",
+   "match": "related",
+   "p": 0.0713
+  },
+  {
+   "risk": "jobs",
+   "name": "Manifold: AI pushes US unemployment above 10% before 2030",
+   "url": "https://manifold.markets/ahalekelly/will-ai-cause-the-us-unemployment-r",
+   "source": "manifold",
+   "match": "same",
+   "p": 0.2658
+  },
+  {
+   "risk": "power",
+   "name": "Manifold: the US becomes a 'hybrid regime' on the Economist Democracy Index before 2040",
+   "url": "https://manifold.markets/DanW/will-the-united-states-degrade-into",
+   "source": "manifold",
+   "match": "related",
+   "p": 0.4434
+  }
+ ],
+ "errors": []
+}
