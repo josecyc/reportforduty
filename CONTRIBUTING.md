@@ -16,6 +16,23 @@ The comments are stored in a Supabase database the maintainers own. `supabase/sc
 it and holds every rule about who may read, write, hide or delete (row-level security); the page only
 uses the project's public key (`site/community.json`).
 
+## Tracks
+
+A track is a short list of things a person can do, in order, with points for each
+(https://reportforduty.si/#/tracks). The first is political pressure: write to your representatives
+about AI (`#/tracks/pressure`). People sign in the same way as for comments and record each step they
+did; the database gives the points (`supabase/schema.sql`), shows a public board of display names and
+points, and keeps who someone wrote to private. Records are on each person's honor; moderators remove
+any that look made up.
+
+- `site/tracks.json` holds each track: its steps and points, the asks (each naming its sources in
+  `site/efforts.json`), where to find representatives, and the rules. The points per step are repeated
+  in `supabase/schema.sql`; `tests/test_tracks.py` checks the two agree, and the SQL file must be run
+  again in the Supabase project after a change.
+- `site/pressure.txt` instructs the agent that helps someone through the track: the letter is its
+  owner's, every message is approved word for word before it is sent, from the owner's own account,
+  one per office, and only to the people who represent them. Agents never record progress or post.
+
 ## Without writing code
 
 Use the issue forms (the site fills them in from the page you are on):

@@ -1,0 +1,160 @@
+{
+  "_about": "Tracks: step-by-step things a person can do, with points (site/app.js pageTrack). The points per step, how many times a step counts, and which steps finish the track are repeated in supabase/schema.sql, where the database gives the points itself; tests/test_tracks.py checks the two agree. Each ask names its sources by their id in site/efforts.json (instruments). An agent working for a person reads the track's agent_file, never this file, for instructions.",
+  "tracks": [
+    {
+      "id": "pressure",
+      "eyebrow": "Track · political pressure",
+      "title": "Write to your representatives",
+      "summary": "Tell the people who represent you, in your own words, what you want them to do about advanced AI. Your agent can do the legwork; you approve every word.",
+      "lede": "Lawmakers answer to the people they represent. Tell yours, in your own words, what you want them to do about advanced AI, and see how many others have done the same. An AI agent can do the legwork: find who represents you, look up where they stand, and help you draft. You read every word, and nothing is sent without your yes.",
+      "agent_file": "pressure.txt",
+      "agent_task": "write to my representatives about AI",
+      "agent_does": [
+        "Asks where you live, what worries you about AI, and what you want to ask for.",
+        "Finds who represents you from official sources, and how each office takes messages.",
+        "Looks up what each of them has said or done about AI, with links.",
+        "Drafts one short letter for each, from what you told it. It never invents a story or a detail about you.",
+        "Shows you every letter and waits for your yes. If it can send email from your own account it sends them then; if an office only takes a web form, you submit it yourself."
+      ],
+      "bonus": 50,
+      "count_step": "letter",
+      "count_word": ["letter", "letters"],
+      "steps": [
+        {
+          "id": "join",
+          "title": "Sign up",
+          "points": 10,
+          "max": 1,
+          "required": true,
+          "kind": "check",
+          "text": "Sign in with your email and choose the name shown on the board. That is all it takes to start.",
+          "action": "Start the track"
+        },
+        {
+          "id": "ask",
+          "title": "Choose what you will ask for",
+          "points": 10,
+          "max": 1,
+          "required": true,
+          "kind": "ask",
+          "text": "One clear ask is easier to answer than five. Pick one of these, each with where it is already law or where it comes from, or write your own."
+        },
+        {
+          "id": "find",
+          "title": "Find who represents you",
+          "points": 10,
+          "max": 1,
+          "required": true,
+          "kind": "check",
+          "show": "finders",
+          "text": "Start with your national representatives; add regional ones if you like. Your agent can find them from official sources, or use the links below. Note how each office takes messages: an email address or a contact form on its official site.",
+          "action": "I found them"
+        },
+        {
+          "id": "letter",
+          "title": "Write and send a letter to each",
+          "points": 30,
+          "max": 8,
+          "required": true,
+          "kind": "recipient",
+          "text": "One letter to each representative, in your own words: who you are and where you live, your ask, why it matters to you, and a question they can answer. Keep it short. Send it from your own email or through the office’s official form, then record it here.",
+          "action": "I sent it",
+          "item_label": "Who you wrote to",
+          "item_hint": "e.g. Rep. Jane Doe",
+          "note_label": "Their office (optional)",
+          "note_hint": "e.g. US House, Ohio 3rd district"
+        },
+        {
+          "id": "reply",
+          "title": "Record a reply",
+          "points": 20,
+          "max": 8,
+          "required": false,
+          "kind": "reply",
+          "after": "letter",
+          "text": "When an office answers, record it. If the answer is a form letter that does not answer your question, write back once and ask again.",
+          "action": "They replied"
+        },
+        {
+          "id": "meet",
+          "title": "Call or meet their office",
+          "points": 50,
+          "max": 3,
+          "required": false,
+          "kind": "recipient",
+          "text": "Call the office, or meet the representative or their staff, in person or online. Say who you are and where you live, repeat your ask, and ask what they will do.",
+          "action": "I did it",
+          "item_label": "Whose office",
+          "item_hint": "e.g. Sen. John Roe",
+          "note_label": "How",
+          "note_options": ["Phone call", "Meeting"]
+        }
+      ],
+      "source_labels": {"seoul-declaration": "Seoul Declaration"},
+      "asks": [
+        {
+          "id": "transparency",
+          "text": "Require the companies building the most capable AI to publish their safety plans and the results of their tests, and to report serious incidents to the government.",
+          "where": "Already law for the largest developers in California and New York, and for models with systemic risk in the European Union.",
+          "sources": ["ca-sb53", "ny-raise-act", "eu-ai-act-gpai"]
+        },
+        {
+          "id": "whistleblowers",
+          "text": "Protect the employees of AI companies who report safety risks.",
+          "where": "California’s SB 53 protects employees who report safety risks.",
+          "sources": ["ca-sb53"]
+        },
+        {
+          "id": "institute",
+          "text": "Fund a public AI safety institute, or create one, so independent experts can study and test the most capable models.",
+          "where": "The countries at the 2024 AI Seoul Summit supported creating or expanding AI safety institutes.",
+          "sources": ["seoul-declaration"]
+        },
+        {
+          "id": "red-lines",
+          "text": "Work for international agreements on lines no AI system should cross, such as copying or improving itself without human approval, with ways to check they are kept.",
+          "where": "Proposed by leading scientists from China, the United States and elsewhere in the IDAIS-Beijing statement.",
+          "sources": ["idais-beijing-2024"]
+        },
+        {
+          "id": "position",
+          "text": "Tell me where you stand: what you think of the risks from advanced AI, and what you are doing about them.",
+          "where": "No policy position, only a question. The International AI Safety Report is a neutral summary of the science to point them to.",
+          "sources": ["international-ai-safety-report-2026"]
+        }
+      ],
+      "finders": [
+        {"place": "United States", "links": [
+          {"text": "Your member of the House", "url": "https://www.house.gov/representatives/find-your-representative"},
+          {"text": "Your senators", "url": "https://www.senate.gov/senators/senators-contact.htm"},
+          {"text": "Your state legislators (Plural, formerly Open States)", "url": "https://pluralpolicy.com/find-your-legislator/"}]},
+        {"place": "United Kingdom", "links": [
+          {"text": "Your MP", "url": "https://members.parliament.uk/FindYourMP"},
+          {"text": "All your representatives (WriteToThem)", "url": "https://www.writetothem.com/"}]},
+        {"place": "European Union", "links": [
+          {"text": "Members of the European Parliament, by country", "url": "https://www.europarl.europa.eu/meps/en/home"}]},
+        {"place": "Canada", "links": [
+          {"text": "Your member of Parliament", "url": "https://www.ourcommons.ca/members/en"}]},
+        {"place": "Australia", "links": [
+          {"text": "Your member and senators", "url": "https://www.aph.gov.au/Senators_and_Members/Members"}]},
+        {"place": "Mexico", "links": [
+          {"text": "Cámara de Diputados", "url": "https://www.diputados.gob.mx/"},
+          {"text": "Senado de la República", "url": "https://www.senado.gob.mx/"}]},
+        {"place": "Germany", "links": [
+          {"text": "Bundestag members", "url": "https://www.bundestag.de/abgeordnete"}]},
+        {"place": "France", "links": [
+          {"text": "Your député", "url": "https://www.assemblee-nationale.fr/dyn/vos-deputes"}]},
+        {"place": "India", "links": [
+          {"text": "Members of the Lok Sabha", "url": "https://sansad.in/ls/members"}]}
+      ],
+      "finders_else": "Anywhere else, your parliament’s official site lists its members, usually with a search by address or district.",
+      "rules": [
+        "Your letter, your words. Say only what you think. An agent may help you draft, but you read and approve every word, and it never invents a story, a job or a detail about you.",
+        "Write only to the people who represent you, one letter each. Mass mailings and copies of one text are easy for an office to set aside, and they make every letter count for less.",
+        "Be courteous and specific. No threats, insults or false claims, and never misstate what a representative has said or done.",
+        "Points are on your honor: record only what you did. Moderators remove records that look made up.",
+        "Your display name, your points and how many letters you sent are public. Who you wrote to stays private: only you and the moderators can see your records."
+      ]
+    }
+  ]
+}

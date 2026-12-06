@@ -1,5 +1,5 @@
 {
-  "_about": "Comments under each page (site/app.js updateTalk), stored in a Supabase project the maintainers own: its address and public key (the publishable key, sb_publishable_..., or the legacy anon key; never the secret or service_role key) go in comments.url and comments.anon_key. That key is meant to be in web pages; what anyone may do is enforced by row-level security in supabase/schema.sql. Comments stay off until both are set. Set comments.google to true once Google sign-in is enabled in the project.",
+  "_about": "Comments under each page (site/app.js updateTalk), stored in a Supabase project the maintainers own: its address and public key (the publishable key, sb_publishable_..., or the legacy anon key; never the secret or service_role key) go in comments.url and comments.anon_key. That key is meant to be in web pages; what anyone may do is enforced by row-level security in supabase/schema.sql. Comments stay off until both are set. Set comments.google to true once Google sign-in is enabled in the project. The tracks (site/tracks.json) use the same project and sign-in.",
   "site": "https://reportforduty.si",
   "comments": {
     "url": "",

@@ -54,7 +54,7 @@ class Community(unittest.TestCase):
 
     def test_every_table_is_behind_row_level_security(self):
         tables = re.findall(r"create table if not exists public\.(\w+)", SQL)
-        self.assertEqual(set(tables), {"profiles", "comments", "moderators"})
+        self.assertEqual(set(tables), {"profiles", "comments", "moderators", "tracks", "track_steps", "track_progress"})
         for t in tables:
             self.assertIn(f"alter table public.{t} enable row level security;", SQL)
         self.assertIn("revoke all on public.profiles, public.comments, public.moderators from anon, authenticated;", SQL)
