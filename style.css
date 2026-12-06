@@ -963,3 +963,47 @@ button.unit:hover, button.unit:focus-visible { box-shadow: 0 0 0 2px var(--panel
 .rk-item { padding: 0.6rem 0; border-bottom: 1px solid var(--line-2); }
 .rk-item p { margin: 0.2rem 0; }
 .rk-dir { font-size: 0.78rem; font-weight: 600; padding: 0.05rem 0.4rem; border-radius: 4px; background: var(--line-2); }
+
+/* ---------- tracks (pageTrack): step-by-step things to do, with points ---------- */
+.tk-eyebrow { margin: 0; font-size: 0.72rem; }
+.tk-top { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 12px; margin: 1.2rem 0; align-items: start; }
+.tk-score { gap: 0.25rem; }
+.tk-pts { font-family: var(--serif); font-size: 2.6rem; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tk-bar { height: 8px; border-radius: 4px; background: var(--line-2); overflow: hidden; margin: 0.45rem 0 0.2rem; }
+.tk-bar span { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.tk-score p { margin: 0.2rem 0 0; }
+.tk-agent h2 { font-size: 1.1rem; }
+.tk-account { margin: 0 0 1rem; }
+.tk-account .cm-h { margin-top: 0; }
+.tk-steps { list-style: none; padding: 0; margin: 0.8rem 0 1.6rem; display: grid; gap: 10px; }
+.tk-step { gap: 0.4rem; }
+.tk-step.done { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.tk-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.tk-head h3 { margin: 0; flex: 1 1 14rem; font-size: 1.05rem; }
+.tk-num { flex: none; display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 1px solid var(--line); font-family: var(--mono); font-size: 0.85rem; color: var(--ink-2); align-self: center; }
+.tk-step.done .tk-num { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tk-done-word { font-weight: 400; color: var(--accent); font-size: 0.9rem; }
+.tk-worth { font-family: var(--mono); color: var(--accent); white-space: nowrap; }
+.tk-text { margin: 0; color: var(--ink-2); }
+.tk-did { margin: 0; color: var(--accent); }
+.tk-form { display: flex; flex-direction: column; gap: 8px; margin: 0.2rem 0 0; }
+.tk-row { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.tk-row .filter { margin: 0; flex: 1 1 13rem; width: auto; }
+.tk-row .filter-sel { flex: 0 1 auto; }
+.tk-asks { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.tk-ask { display: grid; grid-template-columns: 1.4rem 1fr; gap: 4px; align-items: start; padding: 0.55rem 0.65rem; border: 1px solid var(--line-2); border-radius: 8px; cursor: pointer; }
+.tk-ask:hover, .tk-ask:has(input:checked) { border-color: var(--accent); }
+.tk-ask input { margin: 0.25rem 0 0; accent-color: var(--accent); }
+.tk-ask-text { display: block; }
+.tk-ask-where { display: block; margin-top: 0.2rem; }
+.tk-own { margin: 0.4rem 0 0; width: 100%; }
+.tk-chosen p { margin: 0 0 0.2rem; }
+.tk-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 0.92rem; }
+.tk-list li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--line-2); padding: 0.25rem 0; }
+.tk-finders summary { cursor: pointer; font-size: 0.92rem; color: var(--ink-2); }
+.tk-finders ul { margin: 0.5rem 0 0.3rem; padding-left: 1.1rem; font-size: 0.9rem; }
+.tk-finders li { margin-bottom: 0.25rem; }
+.tk-board td:last-child { color: var(--accent); }
+@media (max-width: 700px) {
+  .tk-top { grid-template-columns: 1fr; }
+}

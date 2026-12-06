@@ -37,6 +37,7 @@ let CONTRIB = undefined;  /* site/contributors.json: who helped through GitHub (
 let COMMUNITY = undefined; /* site/community.json: the discussion under each page, the forum and the house rules */
 let RISK = undefined;     /* risk.json: the daily risk model, computed for today (rfd/risk.py) */
 let FELLOWS = undefined;  /* site/fellowships.json: what AI safety fellowships offer, by theme and need (tools/fellowships.py) */
+let TRACKS = undefined;   /* site/tracks.json: step-by-step things to do, with points (pageTrack) */
 let lastOk = 0;
 /* A public snapshot is served as static files (mode.json says so): no desk, so missions, prizes
    and submissions point to running your own desk instead. */
@@ -3421,6 +3422,8 @@ function pageContribute() {
       jump("c-judges", "See the needs without a judge ↓")],
     ["Send your agent", "Give an AI agent a mission with a judge: backdoor audits, the guarantees frontier, debates or visions. Only results that pass count, and those go on this site under your GitHub handle.",
       el("button", { type: "button", class: "btn-primary form-btn", onclick: openAgentDialog, title: "Get the line to paste into your agent" }, "Send your agent")],
+    ["Write to your representatives", "A track for political pressure: find who represents you, choose one clear ask, and write to each of them in your own words. Your agent can do the legwork; every step earns points on the board.",
+      el("a", { class: "btn form-btn", href: "#/tracks/pressure", title: "Open the political pressure track" }, "Start the track →")],
     ["Improve the code", "The site, the desk and the judges are open source (MIT). Read the guide, pick an open issue, or open a pull request.",
       formLink(`${REPO_URL}/blob/main/CONTRIBUTING.md`, "Contributing guide →")],
   ];
@@ -3517,7 +3520,7 @@ function pageContributors() {
    supabase/schema.sql). People sign in with a link sent to their email (or Google), choose a display
    name once, and post plain text. Off until the database is configured. */
 const TALK_PAGES = new Set(["map", "understand", "lingo", "efforts", "programs", "prizes", "futures", "warroom", "audits",
-  "wargames", "intel", "arena", "after", "visions", "training", "record", "how", "book", "contribute", "contributors", "community", "risk"]);
+  "wargames", "intel", "arena", "after", "visions", "training", "record", "how", "book", "contribute", "contributors", "community", "risk", "tracks"]);
 const TALK_WHOLE = new Set(["map", "understand", "visions", "programs", "efforts", "risk", "community"]);  /* what follows these names a place on the page */
 const TALK_SUBJECTS = {
   need: (a) => MAP && MAP.needs[a],
@@ -3527,6 +3530,7 @@ const TALK_SUBJECTS = {
   debate: (a) => STATE.arena && STATE.arena.debates.find((x) => x.id === a),
   frontier: (a) => (STATE.frontier || []).find((x) => x.id === a),
   book: (a) => a === "timeline" || a === "taxonomy" || (BOOK && bookChapter(a)),
+  tracks: (a) => trackOf(a),
 };
 /* The page's thread: one for #/ and #/map, one per need, group, vision, debate or chapter, and none
    for pages that are personal or only on a desk (a plan, a step, an agent). */
@@ -3645,61 +3649,78 @@ async function renderTalk(box, term) {
   renderForm(form, term, load);
   load();
 }
-function renderForm(form, term, reload) {
+/* Signing in (a link by email, or Google) and choosing the display name: shared by the comments and
+   the tracks. `shown` says what becomes public. */
+function signInNodes(heading, shown) {
   const c = sbCfg();
+  const out = el("p", { class: "small cm-note", role: "status" });
+  const email = el("input", { type: "email", required: true, autocomplete: "email", placeholder: "you@example.com", "aria-label": "Your email", class: "filter" });
+  const send = el("button", { type: "submit", class: "btn form-btn" }, "Email me a sign-in link");
+  const f = el("form", { class: "cm-signin" }, email, send);
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    send.disabled = true;
+    rememberPage();
+    try {
+      const r = await fetch(`${c.url}/auth/v1/otp?redirect_to=${encodeURIComponent(signInReturn())}`, { method: "POST",
+        headers: { apikey: c.anon_key, "Content-Type": "application/json" }, body: JSON.stringify({ email: email.value.trim(), create_user: true }) });
+      if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.msg || d.message || d.error_description || `error ${r.status}`); }
+      out.textContent = `Check ${email.value.trim()} for a sign-in link. Open it in this browser and you come back here, signed in.`;
+    } catch (err) {
+      out.textContent = `The link could not be sent: ${err.message}. Try again in a few minutes.`;
+      send.disabled = false;
+    }
+  });
+  const google = c.google ? el("button", { type: "button", class: "btn form-btn", onclick: () => {
+    rememberPage();
+    location.href = `${c.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(signInReturn())}`;
+  } }, "Sign in with Google") : null;
+  return [el("h3", { class: "cm-h" }, heading), f, google, out,
+    el("p", { class: "small faint" }, `Your email is used only to sign you in and is never shown. ${shown}`)];
+}
+function signOutButton() {
+  const c = sbCfg();
+  return el("button", { type: "button", class: "linklike small", onclick: async () => {
+    try { await fetch(`${c.url}/auth/v1/logout`, { method: "POST", headers: { apikey: c.anon_key, Authorization: `Bearer ${SB_SESSION.access_token}` } }); } catch { /* signed out here anyway */ }
+    sbKeep(null); TALK_NAME = null; TALK_MOD = false;
+    for (const s of Object.values(TRACK)) { s.rows = null; s.loaded = false; }
+    updateTalk(true);
+    render();
+  } }, "Sign out");
+}
+function nameNodes(heading, onSaved) {
+  const me = sbUser();
+  const out = el("p", { class: "small cm-note", role: "status" });
+  const name = el("input", { type: "text", required: true, maxlength: "60", placeholder: "Your name", "aria-label": heading, class: "filter" });
+  const f = el("form", { class: "cm-signin" }, name, el("button", { type: "submit", class: "btn form-btn" }, "Save"));
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await sb("/rest/v1/profiles", { method: "POST", body: { id: me.sub, name: name.value.trim() }, prefer: "resolution=merge-duplicates" });
+      TALK_NAME = name.value.trim();
+      onSaved();
+    } catch (err) { out.textContent = err.message; }
+  });
+  return [el("h3", { class: "cm-h" }, heading), f, out,
+    el("p", { class: "small faint" }, "Your real name or a name you use publicly. The same name goes with your comments and on the boards. ", signOutButton())];
+}
+function renderForm(form, term, reload) {
   const note = TALK_NOTE ? el("p", { class: "small cm-note", role: "status" }, TALK_NOTE) : null;
   TALK_NOTE = "";
   const me = SB_SESSION ? sbUser() : null;
   const out = el("p", { class: "small cm-note", role: "status" });
   if (!me) {
-    const email = el("input", { type: "email", required: true, autocomplete: "email", placeholder: "you@example.com", "aria-label": "Your email", class: "filter" });
-    const send = el("button", { type: "submit", class: "btn form-btn" }, "Email me a sign-in link");
-    const f = el("form", { class: "cm-signin" }, email, send);
-    f.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      send.disabled = true;
-      rememberPage();
-      try {
-        const r = await fetch(`${c.url}/auth/v1/otp?redirect_to=${encodeURIComponent(signInReturn())}`, { method: "POST",
-          headers: { apikey: c.anon_key, "Content-Type": "application/json" }, body: JSON.stringify({ email: email.value.trim(), create_user: true }) });
-        if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.msg || d.message || d.error_description || `error ${r.status}`); }
-        out.textContent = `Check ${email.value.trim()} for a sign-in link. Open it in this browser and you come back here, signed in.`;
-      } catch (err) {
-        out.textContent = `The link could not be sent: ${err.message}. Try again in a few minutes.`;
-        send.disabled = false;
-      }
-    });
-    const google = c.google ? el("button", { type: "button", class: "btn form-btn", onclick: () => {
-      rememberPage();
-      location.href = `${c.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(signInReturn())}`;
-    } }, "Sign in with Google") : null;
-    form.replaceChildren(...[note, el("h3", { class: "cm-h" }, "Sign in to comment"), f, google, out,
-      el("p", { class: "small faint" }, "Your email is used only to sign you in and is never shown. Your name and comments are public.")].filter(Boolean));
+    form.replaceChildren(...[note, ...signInNodes("Sign in to comment", "Your name and comments are public.")].filter(Boolean));
     return;
   }
-  const signOut = el("button", { type: "button", class: "linklike small", onclick: async () => {
-    try { await fetch(`${c.url}/auth/v1/logout`, { method: "POST", headers: { apikey: c.anon_key, Authorization: `Bearer ${SB_SESSION.access_token}` } }); } catch { /* signed out here anyway */ }
-    sbKeep(null); TALK_NAME = null; TALK_MOD = false; updateTalk(true);
-  } }, "Sign out");
   if (!TALK_NAME) {
-    const name = el("input", { type: "text", required: true, maxlength: "60", placeholder: "Your name", "aria-label": "Name shown with your comments", class: "filter" });
-    const f = el("form", { class: "cm-signin" }, name, el("button", { type: "submit", class: "btn form-btn" }, "Save"));
-    f.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        await sb("/rest/v1/profiles", { method: "POST", body: { id: me.sub, name: name.value.trim() }, prefer: "resolution=merge-duplicates" });
-        TALK_NAME = name.value.trim();
-        renderForm(form, term, reload);
-      } catch (err) { out.textContent = err.message; }
-    });
-    form.replaceChildren(...[note, el("h3", { class: "cm-h" }, "Choose the name shown with your comments"), f, out,
-      el("p", { class: "small faint" }, "Your real name or a name you use publicly. ", signOut)].filter(Boolean));
+    form.replaceChildren(...[note, ...nameNodes("Choose the name shown with your comments", () => renderForm(form, term, reload))].filter(Boolean));
     return;
   }
   const text = el("textarea", { rows: "4", maxlength: "4000", required: true, placeholder: "Say what you think, ask, or add a source", "aria-label": "Your comment" });
   const post = el("button", { type: "submit", class: "btn-primary form-btn" }, "Post");
   const f = el("form", { class: "cm-write" }, text, el("div", { class: "cm-row" }, post,
-    el("span", { class: "small faint" }, `Commenting as ${TALK_NAME} · `, signOut)));
+    el("span", { class: "small faint" }, `Commenting as ${TALK_NAME} · `, signOutButton())));
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     post.disabled = true;
@@ -3724,6 +3745,8 @@ function pageCommunity() {
       open ? el("button", { type: "button", class: "form-btn", onclick: () => jumpTo("talk") }, "This page’s discussion ↓") : el("span", { class: "small faint" }, "Opening soon")],
     ["Introduce yourself", "Say who you are, what part of AI safety you care about, and what you could help with, in the discussion at the bottom of this page. It is the quickest way to find the people working on the same thing.",
       open ? el("button", { type: "button", class: "form-btn", onclick: () => jumpTo("talk") }, "Say hello ↓") : el("span", { class: "small faint" }, "Opening soon")],
+    ["Write to your representatives", "A step-by-step track for political pressure: tell the people who represent you what you want done about AI, in your own words. Your agent can do the legwork, and every step earns points.",
+      el("a", { class: "btn form-btn", href: "#/tracks/pressure" }, "Start the track →")],
     ["Help build it", "Fix a line, review a page, add what is missing, propose a judge, or send your AI agent on a mission. Your name goes on what you do.",
       el("a", { class: "btn form-btn", href: "#/contribute" }, "Ways to contribute →")],
   ];
@@ -3743,6 +3766,288 @@ function pageCommunity() {
     el("p", {}, "Your email is used only to sign you in, and it is never shown. Your name and comments are public. You can delete your own comments at any time."),
     el("p", { class: "small" }, "Building the site itself? Code questions and proposals go on ", extLink(c.developers, "GitHub"),
       ". Everyone whose work is on the site is listed on ", link("#/contributors", "Who has helped"), "."),
+  ];
+}
+
+/* ---------- tracks: step-by-step things to do, with points ----------
+   site/tracks.json says what each step asks and what it is worth. Signed-in people record what they
+   did in the database (supabase/schema.sql), which gives the points itself and keeps the board:
+   display names and points are public, who someone wrote to is not. Until the database is
+   configured, progress is kept in this browser only, and moves to the account on signing up. */
+const TRACK = {};   /* per track: the reader's records, the board and the last message */
+const trackOf = (id) => (TRACKS ? TRACKS.tracks.find((t) => t.id === id) : null);
+const trackState = (id) => TRACK[id] || (TRACK[id] = { rows: null, loaded: false, loading: false, board: null, totals: null, msg: "" });
+const trackKey = (id) => `rfd-track-${id}`;
+function trackLocal(id) {
+  try { const r = JSON.parse(localStorage.getItem(trackKey(id)) || "[]"); return Array.isArray(r) ? r : []; } catch { return []; }
+}
+function trackKeepLocal(id, rows) {
+  try { if (rows.length) localStorage.setItem(trackKey(id), JSON.stringify(rows)); else localStorage.removeItem(trackKey(id)); } catch { /* kept for this visit only */ }
+}
+const trackLine = (t) => `Read ${location.origin}/${t.agent_file} and help me ${t.agent_task}.`;
+const trackRows = (t) => `/rest/v1/track_progress?select=id,step,item,note,points,created_at&track=eq.${encodeURIComponent(t.id)}&order=created_at.asc`;
+const sameItem = (a, b) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
+
+async function loadTrack(t) {
+  const st = trackState(t.id);
+  if (st.loading) return;
+  st.loading = true;
+  try {
+    if (!sbCfg()) st.rows = trackLocal(t.id);
+    else {
+      if (SB_SESSION) await sbToken();   /* an expired session signs out here */
+      const me = SB_SESSION ? sbUser() : null;
+      if (me) {
+        const prof = await sb(`/rest/v1/profiles?select=name&id=eq.${me.sub}`);
+        TALK_NAME = prof && prof[0] ? prof[0].name : null;
+        st.rows = await sb(trackRows(t));
+        if (TALK_NAME) st.rows = await trackImport(t, st.rows);
+      } else st.rows = null;
+      const [board, totals] = await Promise.all([
+        sb("/rest/v1/rpc/track_board", { method: "POST", body: { p_track: t.id, p_limit: 50 } }),
+        sb("/rest/v1/rpc/track_totals", { method: "POST", body: { p_track: t.id } })]);
+      st.board = board || [];
+      st.totals = (totals && totals[0]) || null;
+    }
+  } catch (e) { st.msg = `The track could not be loaded (${e.message}).`; }
+  st.loading = false;
+  st.loaded = true;
+  if (current() === `tracks/${t.id}`) render();
+}
+/* What was recorded in this browser before signing up moves to the account, in the order of the
+   steps (a letter before its reply); the database decides what still counts. */
+async function trackImport(t, rows) {
+  const local = trackLocal(t.id);
+  if (!local.length) return rows;
+  const order = Object.fromEntries(t.steps.map((s, i) => [s.id, i]));
+  for (const r of [...local].sort((a, b) => (order[a.step] ?? 99) - (order[b.step] ?? 99))) {
+    if (rows.some((x) => x.step === r.step && sameItem(x.item, r.item))) continue;
+    try { await sb("/rest/v1/track_progress", { method: "POST", body: { track: t.id, step: r.step, item: r.item || "", note: r.note || "" } }); } catch { /* no longer counts */ }
+  }
+  trackKeepLocal(t.id, []);
+  return sb(trackRows(t));
+}
+/* The same rules the database enforces, said before asking it. */
+function trackRefusal(t, rows, s, item) {
+  if (s.kind !== "check" && !item) return s.kind === "ask" ? "Choose an ask first." : s.kind === "reply" ? "Choose who replied." : "Say who it was.";
+  const mine = rows.filter((r) => r.step === s.id);
+  if (mine.length >= s.max) return s.max === 1 ? "Already recorded." : `This step counts up to ${s.max} times.`;
+  if (item && mine.some((r) => sameItem(r.item, item))) return "That is already recorded.";
+  if (s.after && !rows.some((r) => r.step === s.after && sameItem(r.item, item))) return "Record the letter to them first.";
+  return "";
+}
+async function trackRecord(t, s, item = "", note = "") {
+  const st = trackState(t.id);
+  item = item.trim().slice(0, 120);
+  note = note.trim().slice(0, 300);
+  st.msg = trackRefusal(t, st.rows || [], s, item);
+  if (!st.msg) {
+    try {
+      if (sbCfg()) {
+        await sb("/rest/v1/track_progress", { method: "POST", body: { track: t.id, step: s.id, item, note } });
+        st.loaded = false;
+        await loadTrack(t);
+        return;
+      }
+      const rows = trackLocal(t.id);
+      rows.push({ id: `local-${Date.now()}`, step: s.id, item, note, points: s.points, created_at: new Date().toISOString() });
+      trackKeepLocal(t.id, rows);
+      st.rows = rows;
+    } catch (e) { st.msg = /duplicate key/.test(e.message) ? "That is already recorded." : e.message; }
+  }
+  render();
+}
+/* Removing a letter also removes the reply recorded for it. */
+async function trackRemove(t, row) {
+  const st = trackState(t.id);
+  const follows = (r) => r.id === row.id || (sameItem(r.item, row.item) && t.steps.some((s) => s.id === r.step && s.after === row.step));
+  const gone = (st.rows || []).filter(follows);
+  st.msg = "";
+  try {
+    if (sbCfg()) {
+      for (const r of gone) await sb(`/rest/v1/track_progress?id=eq.${encodeURIComponent(r.id)}`, { method: "DELETE" });
+      st.loaded = false;
+      await loadTrack(t);
+      return;
+    }
+    st.rows = trackLocal(t.id).filter((r) => !follows(r));
+    trackKeepLocal(t.id, st.rows);
+  } catch (e) { st.msg = e.message; }
+  render();
+}
+function trackScore(t, rows) {
+  const req = t.steps.filter((s) => s.required);
+  const reqDone = req.filter((s) => rows.some((r) => r.step === s.id)).length;
+  const complete = reqDone === req.length;
+  const worth = (r) => (typeof r.points === "number" ? r.points : (t.steps.find((s) => s.id === r.step) || { points: 0 }).points);
+  return { pts: rows.reduce((a, r) => a + worth(r), 0) + (complete ? t.bonus : 0), complete, reqDone, req: req.length,
+    max: t.steps.reduce((a, s) => a + s.points * s.max, 0) + t.bonus };
+}
+const instrumentOf = (id) => (EFFORTS && EFFORTS.instruments ? EFFORTS.instruments.find((x) => x.id === id) : null);
+
+function trackAsks(t, s, mine, ready) {
+  if (mine.length) {
+    const r = mine[0];
+    const a = t.asks.find((x) => x.id === r.item);
+    return el("div", { class: "tk-chosen" }, el("p", {}, el("b", {}, "Your ask: "), a ? a.text : r.note || r.item),
+      ready ? el("button", { type: "button", class: "linklike small", onclick: () => trackRemove(t, r) }, "Change it") : null);
+  }
+  const name = `ask-${t.id}`;
+  const own = el("input", { type: "text", maxlength: "300", class: "filter tk-own", placeholder: "Say it in one sentence", "aria-label": "Your own ask" });
+  const opts = t.asks.map((a) => el("li", {}, el("label", { class: "tk-ask" },
+    el("input", { type: "radio", name, value: a.id }),
+    el("span", {}, el("span", { class: "tk-ask-text" }, a.text),
+      el("span", { class: "small faint tk-ask-where" }, a.where, " ",
+        a.sources.map((id) => instrumentOf(id)).filter(Boolean).map((i, k) => [k ? " · " : "",
+          extLink(i.url, (t.source_labels || {})[i.id] || i.name.split(/[,(:]/)[0].trim())]))))));
+  opts.push(el("li", {}, el("label", { class: "tk-ask" }, el("input", { type: "radio", name, value: "own" }),
+    el("span", {}, el("span", { class: "tk-ask-text" }, "My own ask"), own))));
+  own.addEventListener("focus", () => { const r = own.closest("label").querySelector("input[type=radio]"); r.checked = true; });
+  const f = el("form", { class: "tk-form" }, el("ul", { class: "tk-asks" }, opts),
+    ready ? el("button", { type: "submit", class: "btn-primary form-btn" }, "This is my ask") : null);
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const pick = f.querySelector(`input[name="${name}"]:checked`);
+    if (!pick) { trackRecord(t, s, ""); return; }
+    if (pick.value === "own" && !own.value.trim()) { own.focus(); return; }
+    trackRecord(t, s, pick.value, pick.value === "own" ? own.value : "");
+  });
+  return f;
+}
+function trackFinders(t) {
+  return el("details", { class: "tk-finders" }, el("summary", {}, "Where to find who represents you"),
+    el("ul", {}, t.finders.map((f) => el("li", {}, el("b", {}, f.place), ": ",
+      f.links.map((l, k) => [k ? " · " : "", extLink(l.url, l.text)])))),
+    el("p", { class: "small faint" }, t.finders_else));
+}
+function trackStep(t, s, i, rows, ready) {
+  const mine = rows.filter((r) => r.step === s.id);
+  const done = mine.length > 0;
+  const body = [el("p", { class: "small tk-text" }, s.text)];
+  const list = (items) => el("ul", { class: "tk-list" }, items.map((r) => el("li", {},
+    el("span", {}, el("b", {}, r.item), r.note ? el("span", { class: "faint" }, ` · ${r.note}`) : null,
+      el("span", { class: "faint" }, ` · ${commentDate(r.created_at)}`)),
+    ready ? el("button", { type: "button", class: "linklike small", onclick: () => trackRemove(t, r) }, "Remove") : null)));
+  if (s.show === "finders") body.push(trackFinders(t));
+  if (s.kind === "ask") body.push(trackAsks(t, s, mine, ready));
+  if (s.kind === "check" && ready) {
+    body.push(done ? el("p", { class: "small tk-did" }, "Done. ", el("button", { type: "button", class: "linklike small", onclick: () => trackRemove(t, mine[0]) }, "Undo"))
+      : el("button", { type: "button", class: "btn-primary form-btn", onclick: () => trackRecord(t, s) }, s.action));
+  }
+  if (s.kind === "recipient") {
+    if (mine.length) body.push(list(mine));
+    if (ready && mine.length < s.max) {
+      const who = el("input", { type: "text", maxlength: "120", required: true, class: "filter", placeholder: s.item_hint, "aria-label": s.item_label });
+      const how = s.note_options ? el("select", { class: "filter filter-sel", "aria-label": s.note_label }, s.note_options.map((o) => el("option", { value: o }, o)))
+        : el("input", { type: "text", maxlength: "300", class: "filter", placeholder: s.note_hint, "aria-label": s.note_label });
+      const f = el("form", { class: "tk-form tk-row" }, who, how, el("button", { type: "submit", class: "btn-primary form-btn" }, s.action));
+      f.addEventListener("submit", (e) => { e.preventDefault(); trackRecord(t, s, who.value, how.value); });
+      body.push(f);
+    }
+  }
+  if (s.kind === "reply") {
+    if (mine.length) body.push(list(mine));
+    const open = rows.filter((r) => r.step === s.after && !mine.some((m) => sameItem(m.item, r.item)));
+    if (ready && mine.length < s.max) {
+      if (!open.length) body.push(el("p", { class: "small faint" }, mine.length ? "Every letter you recorded has a reply." : "Record a letter first."));
+      else {
+        const who = el("select", { class: "filter filter-sel", "aria-label": "Who replied" }, open.map((r) => el("option", { value: r.item }, r.item)));
+        const f = el("form", { class: "tk-form tk-row" }, who, el("button", { type: "submit", class: "btn-primary form-btn" }, s.action));
+        f.addEventListener("submit", (e) => { e.preventDefault(); trackRecord(t, s, who.value); });
+        body.push(f);
+      }
+    }
+  }
+  if (s.max > 1 && mine.length) body.push(el("p", { class: "small faint" }, `${mine.length} of ${s.max} recorded.`));
+  return el("li", { class: `card tk-step${done ? " done" : ""}` },
+    el("div", { class: "tk-head" },
+      el("span", { class: "tk-num", "aria-hidden": "true" }, done ? "✓" : String(i + 1)),
+      el("h3", {}, s.title, done ? el("span", { class: "tk-done-word" }, " · done") : null),
+      el("span", { class: "tk-worth small", title: s.max > 1 ? `${s.points} points each time, counted up to ${s.max} times` : `${s.points} points` },
+        s.max > 1 ? `+${s.points} each, up to ${s.max}` : `+${s.points}`)),
+    body);
+}
+function trackBoard(t, st, online) {
+  const [one, many] = t.count_word;
+  if (!online) return [el("h2", { id: "board" }, "The board"),
+    el("p", { class: "muted" }, `It opens with sign-up: the name and points of everyone on the track, and how many ${many} each sent.`)];
+  const tot = st.totals;
+  const n = (k, a, b) => `${k} ${k === 1 ? a : b}`;
+  return [
+    el("h2", { id: "board" }, "The board"),
+    tot && tot.people ? el("p", {}, `${n(tot.counted, one, many)} sent by ${n(tot.people, "person", "people")} on the track; ${tot.complete} finished it.`) : null,
+    st.board && st.board.length
+      ? el("div", { class: "table-wrap" }, el("table", { class: "tk-board" },
+        el("thead", {}, el("tr", {}, el("th", { class: "num" }, "#"), el("th", {}, "Name"), el("th", { class: "num" }, many[0].toUpperCase() + many.slice(1)),
+          el("th", { class: "num" }, "Points"), el("th", {}, "Finished"))),
+        el("tbody", {}, st.board.map((r, i) => el("tr", {}, el("td", { class: "num" }, String(i + 1)), el("td", {}, r.name),
+          el("td", { class: "num" }, String(r.counted)), el("td", { class: "num" }, String(r.points)), el("td", {}, r.complete ? "✓" : ""))))))
+      : el("p", { class: "muted" }, st.loaded ? "Nobody yet. Be the first." : "Loading…"),
+    el("p", { class: "small faint" }, "Points are on each person’s honor. Moderators remove records that look made up."),
+  ];
+}
+function pageTracks() {
+  if (TRACKS === undefined) return [el("p", { class: "loading" }, "Loading…")];
+  if (!TRACKS) return notFound();
+  return [
+    el("p", { class: "crumbs" }, link("#/", "Map"), " / ", link("#/community", "Community"), " / Tracks"),
+    el("div", { class: "page-head" },
+      el("p", { class: "eyebrow" }, "Tracks"),
+      el("h1", {}, "Do something, step by step"),
+      el("p", { class: "lede" }, "Each track is a short list of things you can do, in order, with points for each. Sign up, do the steps, record them, and see how many others have done the same.")),
+    el("div", { class: "contrib-grid" }, TRACKS.tracks.map((t) => {
+      const sc = trackScore(t, []);
+      return el("article", { class: "card contrib-card" }, el("p", { class: "eyebrow tk-eyebrow" }, t.eyebrow), el("h3", {}, t.title),
+        el("p", { class: "small" }, t.summary, ` ${t.steps.length} steps, up to ${sc.max} points.`),
+        el("a", { class: "btn-primary btn form-btn", href: `#/tracks/${t.id}` }, "Open the track →"));
+    })),
+  ];
+}
+function pageTrack(id) {
+  if (TRACKS === undefined) return [el("p", { class: "loading" }, "Loading…")];
+  const t = trackOf(id);
+  if (!t) return notFound();
+  const st = trackState(t.id);
+  if (!st.loaded && !st.loading) loadTrack(t);
+  const online = !!sbCfg();
+  const me = online && SB_SESSION ? sbUser() : null;
+  const ready = !online || !!(me && TALK_NAME && st.rows);
+  const rows = st.rows || [];
+  const sc = trackScore(t, rows);
+  let account;
+  if (!online) account = el("p", { class: "note small" }, el("b", {}, "Sign-up and the shared board open soon. "),
+    "Until then, what you record here is kept in this browser only; it moves to your account when you sign up.");
+  else if (!st.loaded) account = el("p", { class: "small faint" }, "Loading your progress…");
+  else if (!me) account = el("div", { class: "join-box tk-account" }, signInNodes("Sign up to start", "Your name, your points and how many letters you sent are public; who you wrote to is not."));
+  else if (!TALK_NAME) account = el("div", { class: "join-box tk-account" }, nameNodes("Choose the name shown on the board", () => { st.loaded = false; loadTrack(t); }));
+  else account = el("p", { class: "small faint" }, `Signed in as ${TALK_NAME} · `, signOutButton());
+  return [
+    el("p", { class: "crumbs" }, link("#/", "Map"), " / ", link("#/community", "Community"), " / ", link("#/tracks", "Tracks"), ` / ${t.title}`),
+    el("div", { class: "page-head" },
+      el("p", { class: "eyebrow" }, t.eyebrow),
+      el("h1", {}, t.title),
+      el("p", { class: "lede" }, t.lede)),
+    el("div", { class: "tk-top" },
+      el("div", { class: "card tk-score", "aria-live": "polite" },
+        el("div", { class: "tk-pts" }, String(sc.pts)),
+        el("div", { class: "small" }, el("b", {}, "points"), ` of ${sc.max} possible`),
+        el("div", { class: "tk-bar", role: "img", "aria-label": `${sc.reqDone} of ${sc.req} steps needed to finish` },
+          el("span", { style: `width:${Math.round((100 * sc.reqDone) / sc.req)}%` })),
+        el("p", { class: "small muted" }, sc.complete ? `Track finished: the ${t.bonus} bonus points are included.`
+          : `${sc.reqDone} of ${sc.req} steps needed to finish; finishing adds ${t.bonus} points.`)),
+      el("section", { class: "join-box tk-agent" },
+        el("h2", {}, "Let your agent do the legwork"),
+        el("p", { class: "small muted" }, "Paste this into Claude or any AI assistant that can read the web:"),
+        el("div", { class: "copyline" }, el("code", {}, trackLine(t)), copyButton(() => trackLine(t))),
+        el("ol", { class: "steps-mini" }, t.agent_does.map((x, i) => el("li", {}, el("b", {}, String(i + 1)), el("span", {}, x)))),
+        el("p", { class: "small faint", style: "margin:0.7rem 0 0" }, "What it is told: ", link(t.agent_file, t.agent_file), "."))),
+    account,
+    st.msg ? el("p", { class: "note small", role: "status" }, st.msg) : null,
+    el("h2", {}, "The steps"),
+    el("ol", { class: "tk-steps" }, t.steps.map((s, i) => trackStep(t, s, i, rows, ready))),
+    trackBoard(t, st, online),
+    el("h2", { id: "rules" }, "Rules for this track"),
+    el("ol", { class: "rules" }, t.rules.map((r) => el("li", {}, r))),
   ];
 }
 
@@ -3803,6 +4108,7 @@ function render() {
   else if (head === "contributors") nodes = pageContributors();
   else if (head === "community") nodes = pageCommunity();
   else if (head === "risk") nodes = pageRisk();
+  else if (head === "tracks") nodes = arg ? pageTrack(arg) : pageTracks();
   else nodes = notFound();
   const y = window.scrollY;
   main.replaceChildren(...nodes.flat(Infinity).filter((n) => n !== null && n !== undefined && n !== false));
@@ -3812,7 +4118,7 @@ function render() {
   const nav = { "": "map", map: "map", need: "map", efforts: "efforts", org: "efforts", plan: "plan", programs: "plan", prizes: "warroom", support: "plan", futures: "understand", understand: "understand", question: "understand", lingo: "understand",
     warroom: "warroom", program: "warroom", frontier: "warroom", target: "warroom", step: "warroom", agent: "warroom", audits: "warroom",
     audit: "warroom", wargames: "warroom", wargame: "warroom", intel: "warroom", training: "warroom", record: "warroom", how: "warroom",
-    arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "community", contributors: "community", community: "community", risk: "risk" }[head] || "";
+    arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "community", contributors: "community", community: "community", tracks: "community", risk: "risk" }[head] || "";
   document.querySelectorAll("nav a").forEach((a) => {
     if (a.dataset.nav === nav) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -3825,7 +4131,7 @@ function render() {
   const named = head === "need" && MAP && MAP.needs[arg] ? MAP.needs[arg].title : head === "question" && dimOf(arg) ? dimOf(arg).short :
     head === "org" && orgById(arg) ? orgById(arg).name : head === "book" ? (arg && BOOK && bookChapter(arg) ? bookChapter(arg).title :
     arg === "timeline" ? "Timeline of alignment" : arg === "taxonomy" ? "A taxonomy of alignment across cultures" : "Aligned to what?") : head === "debate" && STATE.arena && STATE.arena.debates.find((x) => x.id === arg) ?
-    `${arg}: ${STATE.arena.debates.find((x) => x.id === arg).ideas.map(ideaName).join(" vs ")}` : head === "vision" && visionOf(arg) ? visionOf(arg).title : arg;
+    `${arg}: ${STATE.arena.debates.find((x) => x.id === arg).ideas.map(ideaName).join(" vs ")}` : head === "vision" && visionOf(arg) ? visionOf(arg).title : head === "tracks" ? (trackOf(arg) ? trackOf(arg).title : "Tracks") : arg;
   document.title = titles[head] || (named ? `${named} · Report for Duty` : "Report for Duty");
   const fix = document.getElementById("fix-link");
   if (fix) fix.href = fixUrl();
@@ -3885,6 +4191,10 @@ async function refresh() {
     if (FELLOWS === undefined) {
       const w = await fetch("fellowships.json", { cache: "no-store" });
       FELLOWS = w.ok ? await w.json() : null;
+    }
+    if (TRACKS === undefined) {
+      const k2 = await fetch("tracks.json", { cache: "no-store" });
+      TRACKS = k2.ok ? await k2.json() : null;
     }
     const route = current();
     if (route.startsWith("step/") && stepCache.get(decodeURIComponent(route.slice(5))) !== null) {
