@@ -54,8 +54,15 @@ class Tracks(unittest.TestCase):
                     self.assertIn(s["after"], steps)
                 if s.get("show") == "finders":
                     self.assertTrue(t["finders"] and t["finders_else"])
+            if t.get("finder"):
+                self.assertTrue(t["letter"]["greeting"] and "{town}" in t["letter"]["opening"])
+                for c in t["finder"]["countries"]:
+                    self.assertTrue((ROOT / "site" / "reps" / f"{c}.json").is_file())
+                    self.assertIn(c, t["finder"]["notes"])
             for a in t.get("asks", []):
                 self.assertTrue(a["text"] and a["where"])
+                if t.get("finder"):
+                    self.assertTrue(a["subject"] and a["letter"])
                 self.assertTrue(a["sources"])
                 for src in a["sources"]:
                     self.assertIn(src, instruments)   # every ask names where it comes from

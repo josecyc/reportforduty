@@ -1,0 +1,45 @@
+# Once a week: refresh who represents where (tools/reps.py writes site/reps/ from official open data:
+# members of Congress and MPs change after elections, resignations and by-elections), commit it to
+# main if anything changed, and rebuild the site. Runs from main only.
+name: Representatives
+on:
+  schedule:
+    - cron: "20 8 * * 1"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: reps
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Fetch the lists and district maps
+        run: python3 -I tools/reps.py
+      - name: Check them
+        run: python3 -m unittest tests.test_reps
+      - name: Commit them to main
+        run: |
+          git add site/reps
+          if git diff --cached --quiet; then echo "nothing new"; else
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Representatives as of $(date -u +%F)"
+            git push -q origin HEAD:main
+          fi
+      - name: Rebuild the site
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publish.yml --ref main

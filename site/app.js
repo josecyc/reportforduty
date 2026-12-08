@@ -3836,26 +3836,310 @@ function trackRefusal(t, rows, s, item) {
   if (s.after && !rows.some((r) => r.step === s.after && sameItem(r.item, item))) return "Record the letter to them first.";
   return "";
 }
-async function trackRecord(t, s, item = "", note = "") {
+/* Record steps in order: [step, item, note] each. A step already recorded is skipped quietly, unless it
+   is the last one, the one the reader asked for. */
+async function trackRecordMany(t, entries) {
   const st = trackState(t.id);
-  item = item.trim().slice(0, 120);
-  note = note.trim().slice(0, 300);
-  st.msg = trackRefusal(t, st.rows || [], s, item);
-  if (!st.msg) {
-    try {
-      if (sbCfg()) {
-        await sb("/rest/v1/track_progress", { method: "POST", body: { track: t.id, step: s.id, item, note } });
-        st.loaded = false;
-        await loadTrack(t);
-        return;
-      }
-      const rows = trackLocal(t.id);
-      rows.push({ id: `local-${Date.now()}`, step: s.id, item, note, points: s.points, created_at: new Date().toISOString() });
-      trackKeepLocal(t.id, rows);
+  const before = trackScore(t, st.rows || []).pts;
+  const rows = [...(st.rows || [])];
+  const todo = [];
+  st.msg = "";
+  st.ok = false;
+  entries.forEach(([sid, item = "", note = ""], k) => {
+    const s = t.steps.find((x) => x.id === sid);
+    item = String(item).trim().slice(0, 120);
+    const why = trackRefusal(t, rows, s, item);
+    if (why) { if (k === entries.length - 1) st.msg = why; return; }
+    const row = { id: `local-${Date.now()}-${k}`, step: sid, item: s.kind === "check" ? "" : item, note: String(note).trim().slice(0, 300),
+      points: s.points, created_at: new Date().toISOString() };
+    rows.push(row);
+    todo.push(row);
+  });
+  try {
+    if (todo.length && sbCfg()) {
+      for (const r of todo) await sb("/rest/v1/track_progress", { method: "POST", body: { track: t.id, step: r.step, item: r.item, note: r.note } });
+      st.loaded = false;
+      await loadTrack(t);
+    } else if (todo.length) {
+      trackKeepLocal(t.id, [...trackLocal(t.id), ...todo]);
       st.rows = rows;
-    } catch (e) { st.msg = /duplicate key/.test(e.message) ? "That is already recorded." : e.message; }
+    }
+    const gained = trackScore(t, st.rows || []).pts - before;
+    if (gained > 0) { st.msg = `Recorded: +${gained} points.`; st.ok = true; }
+  } catch (e) {
+    st.msg = /duplicate key/.test(e.message) ? "That is already recorded." : e.message;
+    st.loaded = false;
+    loadTrack(t);
   }
   render();
+}
+const trackRecord = (t, s, item = "", note = "") => trackRecordMany(t, [[s.id, item, note]]);
+
+/* ---- Find your representatives: the fast path. The lists and district maps come from this site
+   (tools/reps.py writes site/reps/), and a location is matched here, in the browser: it never leaves
+   it. */
+const FINDER = { msg: "", busy: false, country: "", keys: [], choices: [], zip: "", data: {}, pick: { country: "", state: "", key: "" }, pickOpen: false,
+  draft: { ask: "", own: "", why: "", name: "", town: "", text: "", edited: false } };
+const REPS_AREAS = { us: [[-125, 24.4, -66.9, 49.5], [-180, 51, -129, 72], [-161, 18.8, -154, 22.4], [-67.4, 17.6, -64.5, 18.6], [144.5, 13.2, 146.2, 20.6], [-171, -14.6, -168, -11]],
+  uk: [[-8.7, 49.8, 1.8, 60.9]] };
+async function repsLoad(kind) {   /* us, us-shapes, us-zips, uk, uk-shapes */
+  if (!FINDER.data[kind]) {
+    const r = await fetch(`reps/${kind}.json`);
+    if (!r.ok) throw new Error(`the list could not be loaded (${r.status})`);
+    FINDER.data[kind] = await r.json();
+  }
+  return FINDER.data[kind];
+}
+/* A ring is stored as integers: the first point in 1/10000 degree, then the step to each next point. */
+function decodeRing(r) {
+  const out = new Float64Array(r.length);
+  let x = r[0], y = r[1];
+  out[0] = x / 1e4; out[1] = y / 1e4;
+  for (let i = 2; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; out[i] = x / 1e4; out[i + 1] = y / 1e4; }
+  return out;
+}
+function shapeHas(s, x, y) {
+  const b = s.b;
+  if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) return false;
+  if (!s.rings) s.rings = s.r.map(decodeRing);
+  let inside = false;
+  for (const r of s.rings) {
+    const n = r.length / 2;
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+      const xi = r[2 * i], yi = r[2 * i + 1], xj = r[2 * j], yj = r[2 * j + 1];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+  }
+  return inside;
+}
+const districtName = (data, k) => {
+  if (!data || data.country !== "us") return k;
+  const st = data.states[k.slice(0, 2)] || k.slice(0, 2);
+  const n = Number(k.slice(3));
+  return n ? `${st} district ${n}` : `${st} (at large)`;
+};
+async function finderShow(country, keys) {
+  await repsLoad(country);
+  for (const st of Object.values(TRACK)) st.msg = "";
+  FINDER.country = country;
+  FINDER.choices = keys;
+  FINDER.keys = keys.slice(0, 1);
+}
+async function finderAt(x, y, accuracy) {
+  try {
+    let hit = null;
+    for (const c of Object.keys(REPS_AREAS)) {
+      if (hit || !REPS_AREAS[c].some(([a, b, cc, d]) => x >= a && x <= cc && y >= b && y <= d)) continue;
+      const keys = (await repsLoad(`${c}-shapes`)).shapes.filter((s) => shapeHas(s, x, y)).map((s) => s.id);
+      if (keys.length) hit = [c, keys];
+    }
+    if (hit) {
+      await finderShow(...hit);
+      FINDER.msg = `Found from your location (accurate to about ${accuracy >= 1000 ? `${Math.round(accuracy / 1000)} km` : `${Math.round(accuracy / 10) * 10} m`}). Near a district border, or not where you live? ${hit[0] === "us" ? "Use your ZIP code or choose below." : "Choose below."}`;
+    } else {
+      FINDER.country = ""; FINDER.keys = []; FINDER.choices = [];
+      FINDER.msg = "Only the United States and the United Kingdom are covered so far. The links in step 3 below find representatives elsewhere.";
+    }
+  } catch (e) { FINDER.msg = e.message; }
+}
+function finderUse() {
+  if (!navigator.geolocation) { FINDER.msg = "This browser cannot share its location: enter a ZIP code or choose below."; render(); return; }
+  FINDER.busy = true;
+  FINDER.msg = "Finding where you are…";
+  render();
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    await finderAt(pos.coords.longitude, pos.coords.latitude, pos.coords.accuracy);
+    FINDER.busy = false;
+    render();
+  }, (err) => {
+    FINDER.busy = false;
+    FINDER.msg = err.code === 1 ? "Your location was not shared: enter a ZIP code or choose below." : "Your location could not be found: enter a ZIP code or choose below.";
+    render();
+  }, { timeout: 15000, maximumAge: 120000 });
+}
+async function finderZip(zip) {
+  FINDER.zip = zip;
+  if (!/^\d{5}$/.test(zip)) { FINDER.msg = "A US ZIP code has five digits."; render(); return; }
+  try {
+    const keys = (await repsLoad("us-zips")).zips[zip];
+    if (!keys) FINDER.msg = "That ZIP code is not in the Census list: use your location or choose below.";
+    else {
+      await finderShow("us", keys);
+      FINDER.msg = keys.length > 1 ? "Your ZIP code covers more than one district: choose yours." : "";
+    }
+  } catch (e) { FINDER.msg = e.message; }
+  render();
+}
+function finderMembers() {
+  const data = FINDER.data[FINDER.country];
+  const k = FINDER.keys[0];
+  if (!data || !k) return [];
+  if (data.country === "uk") return data.members.filter((m) => m.constituency === k);
+  return data.members.filter((m) => m.district === k || (m.chamber === "senate" && m.state === k.slice(0, 2)))
+    .sort((a, b) => (a.chamber === b.chamber ? a.name.localeCompare(b.name) : a.chamber === "house" ? -1 : 1));
+}
+function finderChoose() {
+  const P = FINDER.pick;
+  const data = P.country ? FINDER.data[P.country] : null;
+  const pickCountry = el("select", { class: "filter filter-sel", "aria-label": "Country" }, el("option", { value: "" }, "Country…"),
+    [["us", "United States"], ["uk", "United Kingdom"]].map(([v, l]) => el("option", { value: v, selected: P.country === v }, l)));
+  pickCountry.addEventListener("change", async () => {
+    P.country = pickCountry.value; P.state = ""; P.key = "";
+    if (P.country) { try { await repsLoad(P.country); } catch (e) { FINDER.msg = e.message; } }
+    render();
+  });
+  const parts = [pickCountry];
+  if (data && data.country === "us") {
+    const states = [...new Set(data.districts.map((k) => k.slice(0, 2)))].sort((a, b) => data.states[a].localeCompare(data.states[b]));
+    const st = el("select", { class: "filter filter-sel", "aria-label": "State" }, el("option", { value: "" }, "State…"),
+      states.map((s) => el("option", { value: s, selected: P.state === s }, data.states[s])));
+    st.addEventListener("change", () => { P.state = st.value; P.key = ""; render(); });
+    parts.push(st);
+    if (P.state) {
+      const ds = data.districts.filter((k) => k.startsWith(`${P.state}-`));
+      if (ds.length === 1) P.key = ds[0];
+      const dist = el("select", { class: "filter filter-sel", "aria-label": "District" }, el("option", { value: "" }, "District…"),
+        ds.map((k) => el("option", { value: k, selected: P.key === k }, districtName(data, k).replace(`${data.states[P.state]} `, ""))));
+      dist.addEventListener("change", () => { P.key = dist.value; });
+      parts.push(dist);
+    }
+  }
+  if (data && data.country === "uk") {
+    const list = el("datalist", { id: "uk-seats" }, data.constituencies.map((c) => el("option", { value: c })));
+    const seat = el("input", { type: "text", class: "filter", list: "uk-seats", placeholder: "Start typing your constituency", "aria-label": "Constituency", value: P.key });
+    seat.addEventListener("input", () => { P.key = seat.value; });
+    parts.push(seat, list);
+  }
+  const show = el("button", { type: "button", class: "btn form-btn", onclick: async () => {
+    if (!data || !(data.country === "us" ? data.districts : data.constituencies).includes(P.key)) {
+      FINDER.msg = data && data.country === "us" && P.state ? "Choose your district." : "Choose where you live."; render(); return;
+    }
+    await finderShow(P.country, [P.key]);
+    FINDER.msg = "";
+    render();
+  } }, "Show");
+  const box = el("details", { class: "tk-choose", open: FINDER.pickOpen }, el("summary", { class: "small" }, "Or choose where you live"),
+    el("div", { class: "tk-row tk-form" }, parts, data ? show : null));
+  box.addEventListener("toggle", () => { FINDER.pickOpen = box.open; });
+  return box;
+}
+/* The letter: the reader's ask, their words on why it matters, their name and town. "[their name]"
+   becomes each representative's name when it is sent. */
+function finderLetter(t) {
+  const d = FINDER.draft, L = t.letter;
+  const a = t.asks.find((x) => x.id === d.ask);
+  const parts = [`${L.greeting} [their name],`, L.opening.replace("{town}", d.town.trim() || "[your town]"),
+    d.ask === "own" ? d.own.trim() || "[your ask]" : a ? a.letter : "[your ask]"];
+  if (d.why.trim()) parts.push(d.why.trim());
+  parts.push((a && a.question) || L.question);
+  parts.push(`${L.closing}\n${d.name.trim() || "[your name]"}\n${d.town.trim() || "[your town and postcode]"}`);
+  return parts.join("\n\n");
+}
+const finderSubject = (t) => { const a = t.asks.find((x) => x.id === FINDER.draft.ask); return a ? a.subject : t.letter.subject_own; };
+function finderProblem() {
+  const d = FINDER.draft;
+  if (!d.ask) return "Choose what you will ask for.";
+  if (d.ask === "own" && !d.own.trim()) return "Write your ask.";
+  if (!d.name.trim() || !d.town.trim()) return "Add your name, and your town and postcode: offices answer the people they represent.";
+  return "";
+}
+function finderText(t, m) {
+  const d = FINDER.draft;
+  const text = d.edited ? d.text : finderLetter(t);
+  return text.split("[their name]").join(m.chamber ? `${m.title} ${m.name}` : m.name);
+}
+function finderSend(t, m, out) {
+  const why = finderProblem() || (/\[your /.test(finderText(t, m)) ? "Fill in the parts in [brackets] first." : "");
+  if (why) { out.textContent = why; return; }
+  const text = finderText(t, m);
+  if (m.email) {
+    location.href = `mailto:${m.email}?subject=${encodeURIComponent(finderSubject(t))}&body=${encodeURIComponent(text.replace(/\r?\n/g, "\r\n"))}`;
+    out.textContent = `Your email app should open with the letter to ${m.name}. After you send it, press “I sent it”.`;
+    return;
+  }
+  const data = FINDER.data[FINDER.country];
+  try { navigator.clipboard.writeText(text).catch(() => {}); } catch { /* copied by hand below */ }
+  window.open(m.form || m.url || data.check, "_blank", "noopener");
+  out.textContent = `The letter is copied: paste it into ${m.form ? `${m.name}’s contact form` : m.url ? `the Contact page on ${m.name}’s site` : `${m.name}’s form, found through the official finder`}. After you send it, press “I sent it”.`;
+}
+function finderSent(t, m) {
+  const st = trackState(t.id);
+  if (sbCfg() && !(SB_SESSION && TALK_NAME && st.rows)) {
+    FINDER.msg = "Sign up below to record your letter and get the points.";
+    render();
+    jumpTo("tk-account");
+    return;
+  }
+  const d = FINDER.draft;
+  trackRecordMany(t, [["join"], d.ask ? ["ask", d.ask, d.ask === "own" ? d.own : ""] : null, ["find"], ["letter", m.name, m.office]].filter(Boolean));
+}
+function trackFinder(t, st) {
+  const F = FINDER, d = F.draft;
+  const data = F.country ? F.data[F.country] : null;
+  const zip = el("input", { type: "text", inputmode: "numeric", maxlength: "5", class: "filter", placeholder: "US ZIP code", "aria-label": "US ZIP code", value: F.zip, autocomplete: "postal-code" });
+  const zipForm = el("form", { class: "tk-row tk-zip" }, zip, el("button", { type: "submit", class: "btn form-btn" }, "Find"));
+  zipForm.addEventListener("submit", (e) => { e.preventDefault(); finderZip(zip.value.trim()); });
+  const nodes = [
+    el("h2", {}, "Find your representatives"),
+    el("p", { class: "small muted" }, "In the United States and the United Kingdom for now. Your location stays in your browser: this page downloads the district maps and finds yours here."),
+    el("div", { class: "tk-row tk-find" },
+      el("button", { type: "button", class: "btn-primary form-btn", onclick: finderUse, disabled: F.busy }, F.busy ? "Finding…" : "Use my location"),
+      el("span", { class: "small faint" }, "or"), zipForm),
+    finderChoose(),
+    F.msg ? el("p", { class: "small cm-note", role: "status" }, F.msg) : null,
+  ];
+  if (data && F.choices.length > 1) {
+    const sel = el("select", { class: "filter filter-sel", "aria-label": "Your district" },
+      F.choices.map((k) => el("option", { value: k, selected: F.keys[0] === k }, districtName(data, k))));
+    sel.addEventListener("change", () => { F.keys = [sel.value]; render(); });
+    nodes.push(el("div", { class: "tk-row" }, el("span", { class: "small" }, "Your district:"), sel));
+  }
+  const members = finderMembers();
+  if (!data || !F.keys.length) return el("section", { class: "join-box tk-finder", id: "find" }, nodes);
+  const recorded = (st.rows || []).find((r) => r.step === "ask");
+  if (!d.ask && recorded) { d.ask = recorded.item; d.own = recorded.item === "own" ? recorded.note : ""; }
+  const out = el("p", { class: "small cm-note", role: "status" });
+  const letter = el("textarea", { rows: "13", class: "tk-letter", "aria-label": "Your letter" });
+  letter.value = d.edited ? d.text : finderLetter(t);
+  letter.addEventListener("input", () => { d.text = letter.value; d.edited = true; });
+  const field = (k, attrs) => {
+    const x = el(attrs.rows ? "textarea" : "input", { class: "filter", ...attrs });
+    x.value = d[k];
+    x.addEventListener("input", () => { d[k] = x.value; if (!d.edited) letter.value = finderLetter(t); });
+    return x;
+  };
+  const ask = el("select", { class: "filter filter-sel tk-asksel", "aria-label": "What you will ask for" }, el("option", { value: "" }, "What you will ask for…"),
+    t.asks.map((a) => el("option", { value: a.id, selected: d.ask === a.id }, a.subject)), el("option", { value: "own", selected: d.ask === "own" }, "My own ask"));
+  ask.addEventListener("change", () => { d.ask = ask.value; render(); });
+  const place = districtName(data, F.keys[0]);
+  nodes.push(
+    el("h3", { class: "tk-where" }, `Who represents ${place}`),
+    data.country === "us" && !members.some((m) => m.chamber === "house") ? el("p", { class: "small" }, `The House seat for ${place} is vacant.`) : null,
+    el("div", { class: "tk-compose" },
+      el("div", { class: "tk-fields" },
+        el("label", { class: "small" }, "Your ask", ask),
+        d.ask === "own" ? el("label", { class: "small" }, "In one sentence", field("own", { type: "text", maxlength: "300" })) : null,
+        el("label", { class: "small" }, "Why it matters to you, in your words (what offices remember)", field("why", { rows: "3", maxlength: "1200" })),
+        el("div", { class: "tk-two" },
+          el("label", { class: "small" }, "Your name", field("name", { type: "text", maxlength: "80", autocomplete: "name" })),
+          el("label", { class: "small" }, "Town and postcode", field("town", { type: "text", maxlength: "80" })))),
+      el("label", { class: "small tk-letter-label" }, "Your letter: change anything",
+        d.edited ? el("button", { type: "button", class: "linklike small", onclick: () => { d.edited = false; render(); } }, " (start again from the boxes)") : null, letter)),
+    out,
+    el("ul", { class: "tk-reps" }, members.map((m) => {
+      const sent = (st.rows || []).some((r) => r.step === "letter" && sameItem(r.item, m.name));
+      return el("li", { class: `card tk-rep${sent ? " done" : ""}` },
+        el("div", {}, el("b", {}, m.name), m.party ? el("span", { class: "faint small" }, ` · ${m.party}`) : null, el("div", { class: "small muted" }, m.office)),
+        el("div", { class: "tk-row" },
+          el("button", { type: "button", class: "btn-primary form-btn", onclick: () => finderSend(t, m, out) },
+            m.email ? "Email the letter" : m.form ? "Copy it, open their form" : "Copy it, open their site"),
+          sent ? el("span", { class: "tk-did small" }, "✓ Recorded") : el("button", { type: "button", class: "btn form-btn", onclick: () => finderSent(t, m) }, "I sent it"),
+          m.phone ? el("a", { class: "small", href: `tel:${m.phone.replace(/[^0-9+]/g, "")}` }, m.phone) : null),
+        m.email ? el("p", { class: "small faint" }, m.email) : null);
+    })),
+    el("p", { class: "small faint" }, (t.finder.notes[data.country] || ""), ` Lists updated ${data.updated}, from `,
+      data.sources.map((s, k) => [k ? " and " : "", extLink(s.url, s.text)]), ". Not right? ", extLink(data.check, "Check the official finder"), "."));
+  return el("section", { class: "join-box tk-finder", id: "find" }, nodes);
 }
 /* Removing a letter also removes the reply recorded for it. */
 async function trackRemove(t, row) {
@@ -4015,18 +4299,20 @@ function pageTrack(id) {
   const rows = st.rows || [];
   const sc = trackScore(t, rows);
   let account;
-  if (!online) account = el("p", { class: "note small" }, el("b", {}, "Sign-up and the shared board open soon. "),
+  if (!online) account = el("p", { class: "note small", id: "tk-account" }, el("b", {}, "Sign-up and the shared board open soon. "),
     "Until then, what you record here is kept in this browser only; it moves to your account when you sign up.");
-  else if (!st.loaded) account = el("p", { class: "small faint" }, "Loading your progress…");
-  else if (!me) account = el("div", { class: "join-box tk-account" }, signInNodes("Sign up to start", "Your name, your points and how many letters you sent are public; who you wrote to is not."));
-  else if (!TALK_NAME) account = el("div", { class: "join-box tk-account" }, nameNodes("Choose the name shown on the board", () => { st.loaded = false; loadTrack(t); }));
-  else account = el("p", { class: "small faint" }, `Signed in as ${TALK_NAME} · `, signOutButton());
+  else if (!st.loaded) account = el("p", { class: "small faint", id: "tk-account" }, "Loading your progress…");
+  else if (!me) account = el("div", { class: "join-box tk-account", id: "tk-account" }, signInNodes("Sign up to start", "Your name, your points and how many letters you sent are public; who you wrote to is not."));
+  else if (!TALK_NAME) account = el("div", { class: "join-box tk-account", id: "tk-account" }, nameNodes("Choose the name shown on the board", () => { st.loaded = false; loadTrack(t); }));
+  else account = el("p", { class: "small faint", id: "tk-account" }, `Signed in as ${TALK_NAME} · `, signOutButton());
   return [
     el("p", { class: "crumbs" }, link("#/", "Map"), " / ", link("#/community", "Community"), " / ", link("#/tracks", "Tracks"), ` / ${t.title}`),
     el("div", { class: "page-head" },
       el("p", { class: "eyebrow" }, t.eyebrow),
       el("h1", {}, t.title),
       el("p", { class: "lede" }, t.lede)),
+    t.finder ? trackFinder(t, st) : null,
+    st.msg ? el("p", { class: `note small${st.ok ? " ok" : ""}`, role: "status" }, st.msg) : null,
     el("div", { class: "tk-top" },
       el("div", { class: "card tk-score", "aria-live": "polite" },
         el("div", { class: "tk-pts" }, String(sc.pts)),
@@ -4042,7 +4328,6 @@ function pageTrack(id) {
         el("ol", { class: "steps-mini" }, t.agent_does.map((x, i) => el("li", {}, el("b", {}, String(i + 1)), el("span", {}, x)))),
         el("p", { class: "small faint", style: "margin:0.7rem 0 0" }, "What it is told: ", link(t.agent_file, t.agent_file), "."))),
     account,
-    st.msg ? el("p", { class: "note small", role: "status" }, st.msg) : null,
     el("h2", {}, "The steps"),
     el("ol", { class: "tk-steps" }, t.steps.map((s, i) => trackStep(t, s, i, rows, ready))),
     trackBoard(t, st, online),

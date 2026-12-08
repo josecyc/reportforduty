@@ -29,6 +29,11 @@ any that look made up.
   `site/efforts.json`), where to find representatives, and the rules. The points per step are repeated
   in `supabase/schema.sql`; `tests/test_tracks.py` checks the two agree, and the SQL file must be run
   again in the Supabase project after a change.
+- "Find your representatives" at the top of the track matches a location, a US ZIP code or a choice
+  against lists the site keeps in `site/reps/`, written by `tools/reps.py` from official open data
+  (congress-legislators and the US Census Bureau; UK Parliament and the Office for National
+  Statistics) and refreshed every week by `.github/workflows/reps.yml`. The page downloads the maps
+  and matches the location in the browser, so it never leaves it.
 - `site/pressure.txt` instructs the agent that helps someone through the track: the letter is its
   owner's, every message is approved word for word before it is sent, from the owner's own account,
   one per office, and only to the people who represent them. Agents never record progress or post.
