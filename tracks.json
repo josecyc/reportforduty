@@ -18,7 +18,10 @@
       ],
       "bonus": 50,
       "count_step": "letter",
-      "count_word": ["letter", "letters"],
+      "count_word": [
+        "letter",
+        "letters"
+      ],
       "steps": [
         {
           "id": "join",
@@ -87,65 +90,168 @@
           "item_label": "Whose office",
           "item_hint": "e.g. Sen. John Roe",
           "note_label": "How",
-          "note_options": ["Phone call", "Meeting"]
+          "note_options": [
+            "Phone call",
+            "Meeting"
+          ]
         }
       ],
-      "source_labels": {"seoul-declaration": "Seoul Declaration"},
+      "source_labels": {
+        "seoul-declaration": "Seoul Declaration"
+      },
       "asks": [
         {
           "id": "transparency",
           "text": "Require the companies building the most capable AI to publish their safety plans and the results of their tests, and to report serious incidents to the government.",
           "where": "Already law for the largest developers in California and New York, and for models with systemic risk in the European Union.",
-          "sources": ["ca-sb53", "ny-raise-act", "eu-ai-act-gpai"]
+          "sources": [
+            "ca-sb53",
+            "ny-raise-act",
+            "eu-ai-act-gpai"
+          ],
+          "subject": "Safety plans, test results and incident reports for the most capable AI",
+          "letter": "Please support rules requiring the companies that build the most capable AI to publish their safety plans and the results of their tests, and to report serious incidents to the government."
         },
         {
           "id": "whistleblowers",
           "text": "Protect the employees of AI companies who report safety risks.",
           "where": "California’s SB 53 protects employees who report safety risks.",
-          "sources": ["ca-sb53"]
+          "sources": [
+            "ca-sb53"
+          ],
+          "subject": "Protect AI company employees who report safety risks",
+          "letter": "Please support protections for the employees of AI companies who report safety risks."
         },
         {
           "id": "institute",
           "text": "Fund a public AI safety institute, or create one, so independent experts can study and test the most capable models.",
           "where": "The countries at the 2024 AI Seoul Summit supported creating or expanding AI safety institutes.",
-          "sources": ["seoul-declaration"]
+          "sources": [
+            "seoul-declaration"
+          ],
+          "subject": "Fund independent testing of the most capable AI",
+          "letter": "Please support funding for a public AI safety institute, so independent experts can study and test the most capable models."
         },
         {
           "id": "red-lines",
           "text": "Work for international agreements on lines no AI system should cross, such as copying or improving itself without human approval, with ways to check they are kept.",
           "where": "Proposed by leading scientists from China, the United States and elsewhere in the IDAIS-Beijing statement.",
-          "sources": ["idais-beijing-2024"]
+          "sources": [
+            "idais-beijing-2024"
+          ],
+          "subject": "International red lines for AI",
+          "letter": "Please work for international agreements on lines no AI system should cross, such as copying or improving itself without human approval, with ways to check that they are kept."
         },
         {
           "id": "position",
           "text": "Tell me where you stand: what you think of the risks from advanced AI, and what you are doing about them.",
           "where": "No policy position, only a question. The International AI Safety Report is a neutral summary of the science to point them to.",
-          "sources": ["international-ai-safety-report-2026"]
+          "sources": [
+            "international-ai-safety-report-2026"
+          ],
+          "subject": "Where do you stand on the risks from advanced AI?",
+          "letter": "I would like to know where you stand: what do you think of the risks from advanced AI, and what are you doing about them?",
+          "question": "I would be grateful for a reply."
         }
       ],
       "finders": [
-        {"place": "United States", "links": [
-          {"text": "Your member of the House", "url": "https://www.house.gov/representatives/find-your-representative"},
-          {"text": "Your senators", "url": "https://www.senate.gov/senators/senators-contact.htm"},
-          {"text": "Your state legislators (Plural, formerly Open States)", "url": "https://pluralpolicy.com/find-your-legislator/"}]},
-        {"place": "United Kingdom", "links": [
-          {"text": "Your MP", "url": "https://members.parliament.uk/FindYourMP"},
-          {"text": "All your representatives (WriteToThem)", "url": "https://www.writetothem.com/"}]},
-        {"place": "European Union", "links": [
-          {"text": "Members of the European Parliament, by country", "url": "https://www.europarl.europa.eu/meps/en/home"}]},
-        {"place": "Canada", "links": [
-          {"text": "Your member of Parliament", "url": "https://www.ourcommons.ca/members/en"}]},
-        {"place": "Australia", "links": [
-          {"text": "Your member and senators", "url": "https://www.aph.gov.au/Senators_and_Members/Members"}]},
-        {"place": "Mexico", "links": [
-          {"text": "Cámara de Diputados", "url": "https://www.diputados.gob.mx/"},
-          {"text": "Senado de la República", "url": "https://www.senado.gob.mx/"}]},
-        {"place": "Germany", "links": [
-          {"text": "Bundestag members", "url": "https://www.bundestag.de/abgeordnete"}]},
-        {"place": "France", "links": [
-          {"text": "Your député", "url": "https://www.assemblee-nationale.fr/dyn/vos-deputes"}]},
-        {"place": "India", "links": [
-          {"text": "Members of the Lok Sabha", "url": "https://sansad.in/ls/members"}]}
+        {
+          "place": "United States",
+          "links": [
+            {
+              "text": "Your member of the House",
+              "url": "https://www.house.gov/representatives/find-your-representative"
+            },
+            {
+              "text": "Your senators",
+              "url": "https://www.senate.gov/senators/senators-contact.htm"
+            },
+            {
+              "text": "Your state legislators (Plural, formerly Open States)",
+              "url": "https://pluralpolicy.com/find-your-legislator/"
+            }
+          ]
+        },
+        {
+          "place": "United Kingdom",
+          "links": [
+            {
+              "text": "Your MP",
+              "url": "https://members.parliament.uk/FindYourMP"
+            },
+            {
+              "text": "All your representatives (WriteToThem)",
+              "url": "https://www.writetothem.com/"
+            }
+          ]
+        },
+        {
+          "place": "European Union",
+          "links": [
+            {
+              "text": "Members of the European Parliament, by country",
+              "url": "https://www.europarl.europa.eu/meps/en/home"
+            }
+          ]
+        },
+        {
+          "place": "Canada",
+          "links": [
+            {
+              "text": "Your member of Parliament",
+              "url": "https://www.ourcommons.ca/members/en"
+            }
+          ]
+        },
+        {
+          "place": "Australia",
+          "links": [
+            {
+              "text": "Your member and senators",
+              "url": "https://www.aph.gov.au/Senators_and_Members/Members"
+            }
+          ]
+        },
+        {
+          "place": "Mexico",
+          "links": [
+            {
+              "text": "Cámara de Diputados",
+              "url": "https://www.diputados.gob.mx/"
+            },
+            {
+              "text": "Senado de la República",
+              "url": "https://www.senado.gob.mx/"
+            }
+          ]
+        },
+        {
+          "place": "Germany",
+          "links": [
+            {
+              "text": "Bundestag members",
+              "url": "https://www.bundestag.de/abgeordnete"
+            }
+          ]
+        },
+        {
+          "place": "France",
+          "links": [
+            {
+              "text": "Your député",
+              "url": "https://www.assemblee-nationale.fr/dyn/vos-deputes"
+            }
+          ]
+        },
+        {
+          "place": "India",
+          "links": [
+            {
+              "text": "Members of the Lok Sabha",
+              "url": "https://sansad.in/ls/members"
+            }
+          ]
+        }
       ],
       "finders_else": "Anywhere else, your parliament’s official site lists its members, usually with a search by address or district.",
       "rules": [
@@ -154,7 +260,24 @@
         "Be courteous and specific. No threats, insults or false claims, and never misstate what a representative has said or done.",
         "Points are on your honor: record only what you did. Moderators remove records that look made up.",
         "Your display name, your points and how many letters you sent are public. Who you wrote to stays private: only you and the moderators can see your records."
-      ]
+      ],
+      "letter": {
+        "greeting": "Dear",
+        "opening": "I live in {town}, which you represent, and I am writing to you about advanced AI.",
+        "question": "Will you support this? I would be grateful for a reply saying where you stand.",
+        "closing": "Yours sincerely,",
+        "subject_own": "A question about AI from someone you represent"
+      },
+      "finder": {
+        "countries": {
+          "us": "United States",
+          "uk": "United Kingdom"
+        },
+        "notes": {
+          "us": "Members of Congress take messages through the contact forms on their own sites, not by email. Members elected in November 2026 take office on 3 January 2027, some states under new district maps; this list is refreshed every week.",
+          "uk": "MPs take messages by email at their parliamentary address."
+        }
+      }
     }
   ]
 }

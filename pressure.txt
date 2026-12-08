@@ -28,9 +28,13 @@ STEPS
      them; they may write their own;
    - anything about themselves they want in the letter (their work, field, family, community). Use
      only what they tell you.
-2. Find who represents them, from official sources: the "finders" in tracks.json, or anywhere else
-   the parliament's own site. For each: name, office, district, and how the office takes messages
-   (an official email address or an official web form). Never guess an email address.
+2. Find who represents them, from official sources. For the United States and the United Kingdom
+   the site keeps the lists: https://reportforduty.si/reps/us-zips.json (ZIP code to districts),
+   https://reportforduty.si/reps/us.json (members of Congress, with contact forms) and
+   https://reportforduty.si/reps/uk.json (MPs, with parliamentary emails); the track page also finds
+   them from a location. Elsewhere use the "finders" in tracks.json or the parliament's own site.
+   For each: name, office, district, and how the office takes messages (an official email address
+   or an official web form). Never guess an email address.
 3. For each representative, look up what they have said or done about AI: bills, votes, statements,
    committee seats, from official records or established news organizations, with a link for each.
    If you find nothing, say so. Never state a position you cannot link to.

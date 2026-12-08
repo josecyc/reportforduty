@@ -987,7 +987,7 @@ button.unit:hover, button.unit:focus-visible { box-shadow: 0 0 0 2px var(--panel
 .tk-text { margin: 0; color: var(--ink-2); }
 .tk-did { margin: 0; color: var(--accent); }
 .tk-form { display: flex; flex-direction: column; gap: 8px; margin: 0.2rem 0 0; }
-.tk-row { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.tk-row { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
 .tk-row .filter { margin: 0; flex: 1 1 13rem; width: auto; }
 .tk-row .filter-sel { flex: 0 1 auto; }
 .tk-asks { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
@@ -1006,4 +1006,28 @@ button.unit:hover, button.unit:focus-visible { box-shadow: 0 0 0 2px var(--panel
 .tk-board td:last-child { color: var(--accent); }
 @media (max-width: 700px) {
   .tk-top { grid-template-columns: 1fr; }
+}
+.tk-finder { margin: 1.2rem 0; }
+.tk-finder h2 { font-size: 1.2rem; margin: 0 0 0.3rem; }
+.tk-find { gap: 10px 12px; margin: 0.6rem 0 0.4rem; }
+.tk-zip { display: flex; gap: 8px; flex: 1 1 14rem; max-width: 22rem; }
+.tk-zip .filter { margin: 0; flex: 1; width: auto; min-width: 0; }
+.tk-choose { margin: 0.4rem 0; }
+.tk-choose summary { cursor: pointer; color: var(--ink-2); }
+.tk-choose .tk-row { margin-top: 0.5rem; }
+.tk-where { margin: 1rem 0 0.5rem; }
+.tk-compose { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; align-items: start; }
+.tk-fields { display: grid; gap: 8px; }
+.tk-fields label, .tk-letter-label { display: grid; gap: 4px; color: var(--ink-2); }
+.tk-fields .filter, .tk-letter { margin: 0; width: 100%; max-width: none; }
+.tk-fields textarea.filter { resize: vertical; }
+.tk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tk-letter { font: inherit; font-size: 0.9rem; line-height: 1.45; padding: 0.6rem 0.7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--ink); resize: vertical; }
+.tk-reps { list-style: none; padding: 0; margin: 0.6rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.tk-rep { gap: 0.5rem; }
+.tk-rep.done { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.tk-rep p { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .tk-compose { grid-template-columns: 1fr; }
+  .tk-two { grid-template-columns: 1fr; }
 }
