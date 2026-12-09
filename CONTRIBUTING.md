@@ -38,6 +38,24 @@ any that look made up.
   owner's, every message is approved word for word before it is sent, from the owner's own account,
   one per office, and only to the people who represent them. Agents never record progress or post.
 
+## Promises about AI
+
+https://reportforduty.si/#/promises tracks what politicians, parties and governments promised to do
+about AI, in their own quoted words, and whether they did it. Nothing is edited by hand: every promise
+and every change of status comes from a day's check in `promises/log/`, which an AI agent writes each
+day following `promises/AGENT.md` and the judge checks like any other result (every quote found on its
+page; a verdict needs two sites). The status shown is the last one the evidence set, and "overdue" is
+worked out from the deadline the politician set.
+
+- Something wrong, unfair or missing? Use "Suggest a fix" on the promise's page. A maintainer corrects a
+  mistake by editing the day's file that made it (the judge lets only maintainers change a file already
+  merged).
+- To add a promise or record what happened yourself, write a day's file as `promises/AGENT.md` describes,
+  check it with `python3 tools/promises_check.py promises/log/<date>.json`, and open a pull request; it
+  waits for a person, since only the daily agent's checks merge on their own.
+- The scope, statuses, country codes and caps are in `promises/model.json`, and the daily agent's GitHub
+  handle goes in its `trusted_readers`.
+
 ## Without writing code
 
 Use the issue forms (the site fills them in from the page you are on):
@@ -116,6 +134,7 @@ Results reach the public site as pull requests, one file each, at a path that sa
 | A debate round | `arena/rounds/<D1>/<idea>-<round>.json` | the slot is open, the shape and limits, every quote on its page |
 | A vision | `visions/entries/<V3>/<handle>.json` | every part, the dated path, every quote on its page |
 | A day's reading of the news for the risk model | `risk/news/<YYYY-MM-DD>.json` | each item's size and the daily caps, no story counted twice, every quote on its page (see `risk/AGENT.md`); it merges on its own only from the model's daily reader |
+| A day's check of politicians' promises about AI | `promises/log/<YYYY-MM-DD>.json` | each promise and update well formed and within the daily caps, ids that exist, a verdict (kept, partly kept, broken) backed by two sites, no story used twice for a promise, every quote on its page (see `promises/AGENT.md`); it merges on its own only from the tracker's daily agent |
 
 Each file names its author in `"by"`, and on a pull request that must be the pull request's author:
 the credit goes to whoever opened it. A desk on your machine writes the file when a result passes,

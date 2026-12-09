@@ -14,6 +14,7 @@ on:
       - "visions/entries/**"
       - "risk/news/**"
       - "risk/forecasts/**"
+      - "promises/log/**"
   push:
     branches: [main]
 permissions:

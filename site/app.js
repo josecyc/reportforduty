@@ -38,6 +38,7 @@ let COMMUNITY = undefined; /* site/community.json: the discussion under each pag
 let RISK = undefined;     /* risk.json: the daily risk model, computed for today (rfd/risk.py) */
 let FELLOWS = undefined;  /* site/fellowships.json: what AI safety fellowships offer, by theme and need (tools/fellowships.py) */
 let TRACKS = undefined;   /* site/tracks.json: step-by-step things to do, with points (pageTrack) */
+let PROMISES = undefined; /* promises.json: politicians' promises about AI and their status, as of today (rfd/promises.py) */
 let lastOk = 0;
 /* A public snapshot is served as static files (mode.json says so): no desk, so missions, prizes
    and submissions point to running your own desk instead. */
@@ -2269,6 +2270,227 @@ function pageRisk() {
   ];
 }
 
+/* ---------- promises: what politicians promised to do about AI, and whether they did it ----------
+   promises.json comes from rfd/promises.py: each promise and its status are worked out from the
+   daily checks in promises/log/ (an AI agent writes one a day, promises/AGENT.md; the judge checks
+   every quote), and "overdue" from the deadline and today's date. What a reader follows is kept in
+   this browser only; promises.xml is the same changes as a feed. */
+const PROMISE_FILTER = { status: "", country: "", q: "", following: false };
+const PM_SYMBOL = { open: "○", in_progress: "●", stalled: "‖", partly_kept: "◐", kept: "✓", broken: "✕" };
+const PM_FOLLOW_KEY = "rfd-promises-follow";
+const promiseOf = (id) => (PROMISES ? PROMISES.promises.find((p) => p.id === id) : null);
+const pmLabel = (s) => (PROMISES && PROMISES.statuses[s] ? PROMISES.statuses[s].label : s);
+const pmCountry = (c) => (PROMISES && PROMISES.countries[c]) || c;
+const pmChip = (s) => el("span", { class: `pm-st pm-${s}`, title: PROMISES.statuses[s] ? PROMISES.statuses[s].what : "" },
+  el("span", { "aria-hidden": "true" }, PM_SYMBOL[s] || "·"), ` ${pmLabel(s)}`);
+const pmDays = (n) => (n === 0 ? "today" : n > 0 ? `in ${n} day${n === 1 ? "" : "s"}` : `${-n} day${n === -1 ? "" : "s"} ago`);
+const pmOverdue = (p) => (p.overdue ? el("span", { class: "pm-st pm-overdue", title: "The deadline they set has passed, and no verdict has been recorded" },
+  el("span", { "aria-hidden": "true" }, "!"), ` Overdue by ${-p.days_left} day${p.days_left === -1 ? "" : "s"}`) : null);
+function pmFollowed() {
+  try { const v = JSON.parse(localStorage.getItem(PM_FOLLOW_KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; }
+}
+function pmKeepFollowed(v) {
+  try { localStorage.setItem(PM_FOLLOW_KEY, JSON.stringify(v)); return true; } catch { return false; }
+}
+/* what changed in a promise after `since`: updates to it, and the promise itself if it is new */
+function pmNewsSince(p, since) {
+  if (!since) return [];
+  return [...(p.added > since ? [{ date: p.added, added: true }] : []), ...p.history.filter((h) => h.date > since)];
+}
+/* the date a reader last looked at a promise they follow, directly or through its maker; null if they do not */
+function pmSeen(p, F) {
+  const a = F[`p:${p.id}`], b = F[`w:${p.who_id}`];
+  return a && b ? (a < b ? a : b) : a || b || null;
+}
+const pmFollowing = (p, F) => !!(F[`p:${p.id}`] || F[`w:${p.who_id}`]);
+function pmFollowButton(key, what) {
+  const F = pmFollowed();
+  const on = !!F[key];
+  return el("button", { type: "button", class: `btn form-btn pm-follow${on ? " on" : ""}`, "aria-pressed": String(on),
+    title: on ? "Stop following. Following is kept in this browser only." : `Follow ${what}: changes show at the top of the promises page. Kept in this browser only.`,
+    onclick: () => {
+      const G = pmFollowed();
+      if (G[key]) delete G[key]; else G[key] = PROMISES.last_check || PROMISES.as_of;
+      if (!pmKeepFollowed(G)) alert("This browser is not keeping data for this site, so following cannot be saved. Use the feed instead.");
+      render();
+    } }, on ? "★ Following" : `☆ Follow ${what}`);
+}
+function pmSource(s) {
+  return el("blockquote", { class: "rk-quote" }, `“${s.quote}” `,
+    el("span", { class: "small" }, extLink(s.url, new URL(s.url).host.replace(/^www\./, "")), ` · ${fmtDate(s.published)}`));
+}
+function pmDeadline(p) {
+  if (!p.deadline) return "None set";
+  const when = p.status && PROMISES.verdicts.includes(p.status) ? "" : ` (${pmDays(p.days_left)})`;
+  return `${fmtDate(p.deadline)}${p.deadline_note ? `, “${p.deadline_note}”` : ""}${when}`;
+}
+function pmWho(p, linked = true) {
+  const w = p.who;
+  const name = linked ? link(`#/promises/${encodeURIComponent(p.who_id)}`, w.name) : w.name;
+  return el("span", { class: "pm-who" }, el("b", {}, name), el("span", { class: "muted" }, ` · ${w.role}${w.party && w.kind === "person" ? `, ${w.party}` : ""} · ${pmCountry(w.country)}`));
+}
+function promiseCard(p, F) {
+  const last = p.history[0];
+  const news = pmFollowing(p, F) ? pmNewsSince(p, pmSeen(p, F)) : [];
+  return el("article", { class: `card pm-card pm-c-${p.status}` },
+    el("div", { class: "pm-top" }, pmChip(p.status), pmOverdue(p),
+      news.length ? el("span", { class: "pm-new" }, "New since you last looked") : null,
+      pmFollowing(p, F) ? el("span", { class: "pm-star", title: "You follow this" }, "★") : null),
+    pmWho(p),
+    el("h3", { class: "pm-text" }, link(`#/promise/${encodeURIComponent(p.id)}`, p.promise)),
+    el("p", { class: "small faint pm-meta" }, `Promised ${fmtDate(p.made)} · ${p.where}`,
+      p.deadline ? ` · Deadline ${fmtDate(p.deadline)}${PROMISES.verdicts.includes(p.status) ? "" : ` (${pmDays(p.days_left)})`}` : "",
+      ` · Checked ${p.last_checked === PROMISES.as_of ? "today" : fmtDate(p.last_checked)}`),
+    last ? el("p", { class: "small pm-last" }, el("span", { class: "faint" }, `${fmtDate(last.date)}: `), last.headline) : null);
+}
+function pmTiles(P) {
+  const order = ["kept", "partly_kept", "in_progress", "stalled", "broken", "open"];
+  const pick = (s) => () => { PROMISE_FILTER.status = PROMISE_FILTER.status === s ? "" : s; render(); jumpTo("pm-list"); };
+  return el("div", { class: "rk-tiles pm-tiles" },
+    order.map((s) => el("button", { type: "button", class: `card rk-tile pm-tile pm-c-${s}`, "aria-pressed": String(PROMISE_FILTER.status === s), onclick: pick(s), title: P.statuses[s].what },
+      el("span", { class: "rk-name" }, el("span", { "aria-hidden": "true" }, `${PM_SYMBOL[s]} `), pmLabel(s)),
+      el("span", { class: "rk-num" }, String(P.counts[s] || 0)))),
+    el("button", { type: "button", class: "card rk-tile pm-tile pm-c-overdue", "aria-pressed": String(PROMISE_FILTER.status === "overdue"), onclick: pick("overdue"), title: "The deadline they set has passed, and no verdict has been recorded" },
+      el("span", { class: "rk-name" }, el("span", { "aria-hidden": "true" }, "! "), "Overdue"),
+      el("span", { class: "rk-num" }, String(P.overdue))));
+}
+function pmSince(P, F) {
+  const rows = P.promises.filter((p) => pmFollowing(p, F)).map((p) => [p, pmNewsSince(p, pmSeen(p, F))]).filter(([, n]) => n.length);
+  const n = Object.keys(F).length;
+  if (!n) return null;
+  return el("section", { class: "join-box pm-since", "aria-live": "polite" },
+    el("h2", {}, rows.length ? `Since you last looked: ${rows.length} promise${rows.length === 1 ? "" : "s"} you follow changed` : "Nothing new in what you follow"),
+    rows.length ? el("ul", { class: "pm-since-list" }, rows.map(([p, news]) => el("li", {},
+      link(`#/promise/${encodeURIComponent(p.id)}`, `${p.who.name}: ${p.promise}`), " ",
+      news.map((h) => el("span", { class: "small muted" }, h.added ? ` · now tracked (${fmtDate(h.date)})` : h.first ? "" : ` · ${fmtDate(h.date)}: ${pmLabel(h.status)}, ${h.headline}`))))) :
+      el("p", { class: "small muted" }, `You follow ${n} promise${n === 1 ? "" : "s"} or ${n === 1 ? "person" : "people"}. Changes show here the next time you visit.`),
+    rows.length ? el("button", { type: "button", class: "btn form-btn", onclick: () => {
+      const G = pmFollowed();
+      for (const k of Object.keys(G)) G[k] = P.last_check || P.as_of;
+      pmKeepFollowed(G);
+      render();
+    } }, "Mark all as seen") : null);
+}
+function pagePromises(whoId) {
+  if (PROMISES === undefined) return [el("p", { class: "loading" }, "Loading…")];
+  if (!PROMISES) return [el("div", { class: "page-head" }, el("h1", {}, "Promises about AI"), el("p", {}, "The promise tracker is not available right now."))];
+  const P = PROMISES, F = pmFollowed(), PF = PROMISE_FILTER;
+  const mine = whoId ? P.promises.filter((p) => p.who_id === whoId) : null;
+  if (whoId && !mine.length) return notFound();
+  const pool = mine || P.promises;
+  const countries = [...new Set(pool.map((p) => p.who.country))].sort((a, b) => pmCountry(a).localeCompare(pmCountry(b)));
+  if (PF.country && !countries.includes(PF.country)) PF.country = "";
+  const shown = pool.filter((p) => (!PF.status || (PF.status === "overdue" ? p.overdue : p.status === PF.status))
+    && (!PF.country || p.who.country === PF.country) && (!PF.following || pmFollowing(p, F))
+    && (!PF.q || `${p.who.name} ${p.who.role} ${p.who.party || ""} ${p.promise} ${p.where}`.toLowerCase().includes(PF.q)));
+  const input = el("input", { type: "search", class: "filter", placeholder: "Filter by name, party or promise", "aria-label": "Filter promises", value: PF.q });
+  input.addEventListener("input", () => {
+    PF.q = input.value.trim().toLowerCase();
+    const pos = input.selectionStart;
+    render();
+    const again = document.querySelector(".pm-filters input[type=search]");
+    if (again) { again.focus(); again.setSelectionRange(pos, pos); }
+  });
+  const csel = el("select", { class: "filter filter-sel", "aria-label": "Country" }, el("option", { value: "" }, "Every country"),
+    countries.map((c) => el("option", { value: c, selected: PF.country === c }, pmCountry(c))));
+  csel.addEventListener("change", () => { PF.country = csel.value; render(); });
+  const fol = el("input", { type: "checkbox", checked: PF.following });
+  fol.addEventListener("change", () => { PF.following = fol.checked; render(); });
+  const w = mine ? mine[0].who : null;
+  const feed = el("a", { href: "promises.xml", class: "small", title: "Add this address to a feed reader (Feedly, Inoreader, NetNewsWire, Thunderbird…) and every change arrives there by itself" }, "Every change as a feed (promises.xml)");
+  return [
+    el("p", { class: "crumbs" }, link("#/", "Map"), " / ", link("#/efforts", "Who is working on what"), " / ", mine ? [link("#/promises", "Promises"), ` / ${w.name}`] : "Promises"),
+    el("div", { class: "page-head" },
+      el("p", { class: "eyebrow" }, "Promises about AI, checked daily"),
+      mine ? [el("h1", {}, `What ${w.name} promised about AI`),
+        el("p", { class: "lede" }, `${w.role} · ${pmCountry(w.country)}. ${mine.length} promise${mine.length === 1 ? "" : "s"} tracked, each in their own quoted words, with what has happened since.`),
+        el("div", { class: "tk-row" }, pmFollowButton(`w:${whoId}`, w.kind === "person" ? "everything they promise" : "everything it promises"), feed)] :
+      [el("h1", {}, "Did they do what they promised about AI?"),
+        el("p", { class: "lede" }, "What presidents, prime ministers, lawmakers, parties and governments have promised to do about AI, in their own quoted words, and what has happened since. Every day an AI agent checks the promises, looks for new ones, and records what changed, quoting its sources."),
+        el("p", { class: "small" }, el("span", { class: "rk-badge" }, "Checked by an AI agent"), " No person reviews each day’s check. ",
+          P.last_check ? `Last check ${fmtDate(P.last_check)} (${P.checks} so far): ${P.promises.length} promises by ${P.people} people, parties and governments. ` : "No check yet. ",
+          extLink(`${REPO_URL}/tree/main/promises`, "Every check is on GitHub"), ". ", feed, ".")]),
+    mine ? null : pmTiles(P),
+    pmSince(P, F),
+    el("h2", { id: "pm-list", class: "pm-list-h" }, mine ? "Their promises" : "Every promise"),
+    el("div", { class: "kind-bar", role: "group", "aria-label": "Show only" },
+      [["", "All", pool.length], ...["overdue", "in_progress", "stalled", "open", "partly_kept", "kept", "broken"].map((s) =>
+        [s, s === "overdue" ? "Overdue" : pmLabel(s), s === "overdue" ? pool.filter((p) => p.overdue).length : pool.filter((p) => p.status === s).length])]
+        .filter(([s, , n]) => !s || n).map(([s, label, n]) => el("button", { type: "button", "aria-pressed": String(PF.status === s), onclick: () => { PF.status = s; render(); } },
+          label, el("span", { class: "faint" }, ` ${n}`)))),
+    el("div", { class: "filter-row pm-filters" }, input, countries.length > 1 ? csel : null,
+      el("label", { class: "check" }, fol, "Only what I follow")),
+    el("p", { class: "small faint", "aria-live": "polite" }, `${shown.length} of ${pool.length} shown`),
+    shown.length ? el("div", { class: "pm-grid" }, shown.map((p) => promiseCard(p, F))) :
+      el("p", { class: "empty" }, P.promises.length ? "No promise matches." : "No promises are tracked yet. The daily agent adds them."),
+    el("details", { class: "card rk-method pm-method", id: "how" }, el("summary", {}, "How promises are checked"),
+      el("ul", { class: "small" },
+        el("li", {}, el("b", {}, "What counts. "), P.scope),
+        el("li", {}, "Each promise is quoted in the words of whoever made it, from the official text or a news report quoting them, and restated never more strongly than they said it. ",
+          "It says how we will know it was kept, and the deadline if they set one."),
+        el("li", {}, "A promise starts as not yet rated. Its status changes only with evidence of what was done, quoted from its source: ",
+          joinWith(Object.keys(P.statuses).filter((s) => s !== "open").map((s) => [el("b", {}, pmLabel(s)), ` (${P.statuses[s].what.toLowerCase().replace(/\.$/, "")})`]), "; "), "."),
+        el("li", {}, `A verdict (kept, partly kept or broken) needs sources from ${P.rules.verdict_sources} different sites. Opinion and commentary never count, and a promise is not broken because it is slow while its deadline is ahead.`),
+        el("li", {}, "Overdue is worked out from the deadline they set and today’s date, so it needs no one to notice."),
+        el("li", {}, `Every day the agent looks at each promise whose deadline is near or past, and at the ones checked longest ago, so each is looked at about once a week. A promise not checked for ${P.rules.stale_days} days says so.`),
+        el("li", {}, "Before a check is merged, the judge on GitHub fetches every source and finds every quote on its page. The agent’s instructions are in ",
+          extLink(`${REPO_URL}/blob/main/promises/AGENT.md`, "promises/AGENT.md"), "."),
+        el("li", {}, "Something wrong or missing? Use “Suggest a fix” on the promise’s page, or the ", link("#/contribute", "contribution forms"), "."))),
+  ];
+}
+function pagePromise(id) {
+  if (PROMISES === undefined) return [el("p", { class: "loading" }, "Loading…")];
+  const p = promiseOf(id);
+  if (!p) return notFound();
+  const F = pmFollowed();
+  const seen = pmSeen(p, F);
+  if (seen && seen < (PROMISES.last_check || PROMISES.as_of) && F[`p:${p.id}`]) {   /* looking at it counts as seeing it */
+    F[`p:${p.id}`] = PROMISES.last_check || PROMISES.as_of;
+    pmKeepFollowed(F);
+  }
+  const others = PROMISES.promises.filter((q) => q.who_id === p.who_id && q.id !== p.id);
+  return [
+    el("p", { class: "crumbs" }, link("#/", "Map"), " / ", link("#/promises", "Promises"), " / ", link(`#/promises/${encodeURIComponent(p.who_id)}`, p.who.name)),
+    el("div", { class: "page-head" },
+      el("div", { class: "pm-top" }, pmChip(p.status), pmOverdue(p), p.stale ? el("span", { class: "pm-st pm-open", title: `Not checked for more than ${PROMISES.rules.stale_days} days` }, "Not checked lately") : null),
+      el("h1", { class: "pm-h1" }, p.promise),
+      el("p", {}, pmWho(p)),
+      el("div", { class: "tk-row" }, pmFollowButton(`p:${p.id}`, "this promise"),
+        el("a", { class: "small", href: fixUrl(`The promise “${p.promise}” (${p.id})`, `${p.who.name}: ${p.promise}`.slice(0, 120)), target: "_blank", rel: "noopener", title: FORM_TIP }, "Suggest a fix"))),
+    el("div", { class: "grid2 pm-cols" },
+      el("div", {},
+        el("h2", { class: "pm-h2" }, "In their words"),
+        p.sources.map(pmSource),
+        el("dl", { class: "pm-facts" },
+          el("dt", {}, "Promised"), el("dd", {}, `${fmtDate(p.made)}, ${p.where}`),
+          el("dt", {}, "Deadline"), el("dd", {}, pmDeadline(p)),
+          el("dt", {}, "How we will know"), el("dd", {}, p.measure),
+          el("dt", {}, "Status"), el("dd", {}, p.history.length && p.history[p.history.length - 1].first && p.status_since === p.added
+            ? `${pmLabel(p.status)}, as found when first tracked on ${fmtDate(p.added)}` : `${pmLabel(p.status)} since ${fmtDate(p.status_since)}`),
+          el("dt", {}, "Last checked"), el("dd", {}, `${fmtDate(p.last_checked)}${p.last_checked === PROMISES.as_of ? " (today)" : ""}`),
+          (p.needs || []).length ? [el("dt", {}, "On the map"), el("dd", {}, joinWith(p.needs.filter((n) => MAP && MAP.needs[n]).map(needLink)))] : null)),
+      el("div", {},
+        el("h2", { class: "pm-h2" }, p.history.length ? "What has happened" : "What has happened so far"),
+        p.history.length ? el("ol", { class: "pm-history" }, p.history.map((h) => el("li", { class: "pm-step" },
+          el("div", { class: "pm-step-head" }, el("span", { class: "faint small" }, fmtDate(h.date)), " ",
+            h.first ? [pmChip(h.status), el("span", { class: "small faint" }, " when first tracked")] :
+            h.from !== h.status ? [pmChip(h.from), el("span", { class: "faint", "aria-label": "became" }, " → "), pmChip(h.status)] : pmChip(h.status)),
+          el("p", {}, el("b", {}, h.headline)),
+          el("p", { class: "small muted" }, h.why),
+          (h.sources || []).map(pmSource))),
+          el("li", { class: "pm-step" }, el("div", { class: "pm-step-head" }, el("span", { class: "faint small" }, fmtDate(p.added)), " ", el("span", { class: "small" }, "Tracked from this day")))) :
+          el("p", { class: "small muted" }, `No evidence of action either way has been recorded since it was first tracked on ${fmtDate(p.added)}.`))),
+    others.length ? [el("h2", {}, `More from ${p.who.name}`), el("div", { class: "pm-grid" }, others.map((q) => promiseCard(q, F)))] : null,
+    el("p", { class: "small faint" }, "Checked by an AI agent; no person reviews each day’s check. ", link("#/promises/how", "How promises are checked"), "."),
+  ];
+}
+/* the promises on record for a representative the finder shows (matched by name) */
+function repPromises(m) {
+  if (!PROMISES) return null;
+  const ps = PROMISES.promises.filter((p) => p.who.kind === "person" && p.who.name.toLowerCase() === m.name.toLowerCase());
+  return ps.length ? link(`#/promises/${encodeURIComponent(ps[0].who_id)}`, `${ps.length} promise${ps.length === 1 ? "" : "s"} about AI on record →`, "small") : null;
+}
+
 /* ---------- where new researchers are trained ----------
    Counts from the dataset behind Garg (2026), the projects four AI safety fellowships offered, set
    against the needs on the map by tools/fellowships.py. Offers, not results. */
@@ -2384,6 +2606,8 @@ function pageEfforts() {
         FELLOWS ? scrollButton("fellowships", "Where new researchers are trained") : null,
         scrollButton("everyone", "Everyone")].filter(Boolean), " · "))),
     provenanceNote(),
+    el("p", { class: "pm-callout" }, el("b", {}, "Politicians’ promises. "), "What presidents, prime ministers, lawmakers and parties promised to do about AI, and whether they did it, checked every day: ",
+      link("#/promises", "Promises about AI →")),
 
     el("h2", { id: "frameworks" }, "The companies' own safety frameworks"),
     el("p", { class: "muted" }, `A frontier safety framework says which dangerous capabilities a company tests its models for, and what it will do when a model has them. ${withFw.length} of the ${devs.length} companies in the record have published a safety framework of some kind. They differ widely, and some set no thresholds for severe risk; each company's page says what its framework covers. These are the companies' own descriptions; whether they are followed is a separate question (see `,
@@ -3520,7 +3744,7 @@ function pageContributors() {
    supabase/schema.sql). People sign in with a link sent to their email (or Google), choose a display
    name once, and post plain text. Off until the database is configured. */
 const TALK_PAGES = new Set(["map", "understand", "lingo", "efforts", "programs", "prizes", "futures", "warroom", "audits",
-  "wargames", "intel", "arena", "after", "visions", "training", "record", "how", "book", "contribute", "contributors", "community", "risk", "tracks"]);
+  "wargames", "intel", "arena", "after", "visions", "training", "record", "how", "book", "contribute", "contributors", "community", "risk", "tracks", "promises"]);
 const TALK_WHOLE = new Set(["map", "understand", "visions", "programs", "efforts", "risk", "community"]);  /* what follows these names a place on the page */
 const TALK_SUBJECTS = {
   need: (a) => MAP && MAP.needs[a],
@@ -3531,6 +3755,8 @@ const TALK_SUBJECTS = {
   frontier: (a) => (STATE.frontier || []).find((x) => x.id === a),
   book: (a) => a === "timeline" || a === "taxonomy" || (BOOK && bookChapter(a)),
   tracks: (a) => trackOf(a),
+  promise: (a) => promiseOf(a),
+  promises: (a) => PROMISES && PROMISES.promises.some((p) => p.who_id === a),
 };
 /* The page's thread: one for #/ and #/map, one per need, group, vision, debate or chapter, and none
    for pages that are personal or only on a desk (a plan, a step, an agent). */
@@ -4129,7 +4355,7 @@ function trackFinder(t, st) {
     el("ul", { class: "tk-reps" }, members.map((m) => {
       const sent = (st.rows || []).some((r) => r.step === "letter" && sameItem(r.item, m.name));
       return el("li", { class: `card tk-rep${sent ? " done" : ""}` },
-        el("div", {}, el("b", {}, m.name), m.party ? el("span", { class: "faint small" }, ` · ${m.party}`) : null, el("div", { class: "small muted" }, m.office)),
+        el("div", {}, el("b", {}, m.name), m.party ? el("span", { class: "faint small" }, ` · ${m.party}`) : null, el("div", { class: "small muted" }, m.office), repPromises(m)),
         el("div", { class: "tk-row" },
           el("button", { type: "button", class: "btn-primary form-btn", onclick: () => finderSend(t, m, out) },
             m.email ? "Email the letter" : m.form ? "Copy it, open their form" : "Copy it, open their site"),
@@ -4393,6 +4619,8 @@ function render() {
   else if (head === "contributors") nodes = pageContributors();
   else if (head === "community") nodes = pageCommunity();
   else if (head === "risk") nodes = pageRisk();
+  else if (head === "promises") nodes = pagePromises(arg && arg !== "how" ? arg : "");
+  else if (head === "promise") nodes = pagePromise(arg);
   else if (head === "tracks") nodes = arg ? pageTrack(arg) : pageTracks();
   else nodes = notFound();
   const y = window.scrollY;
@@ -4403,7 +4631,7 @@ function render() {
   const nav = { "": "map", map: "map", need: "map", efforts: "efforts", org: "efforts", plan: "plan", programs: "plan", prizes: "warroom", support: "plan", futures: "understand", understand: "understand", question: "understand", lingo: "understand",
     warroom: "warroom", program: "warroom", frontier: "warroom", target: "warroom", step: "warroom", agent: "warroom", audits: "warroom",
     audit: "warroom", wargames: "warroom", wargame: "warroom", intel: "warroom", training: "warroom", record: "warroom", how: "warroom",
-    arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "community", contributors: "community", community: "community", tracks: "community", risk: "risk" }[head] || "";
+    arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "community", contributors: "community", community: "community", tracks: "community", risk: "risk", promises: "efforts", promise: "efforts" }[head] || "";
   document.querySelectorAll("nav a").forEach((a) => {
     if (a.dataset.nav === nav) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -4416,7 +4644,9 @@ function render() {
   const named = head === "need" && MAP && MAP.needs[arg] ? MAP.needs[arg].title : head === "question" && dimOf(arg) ? dimOf(arg).short :
     head === "org" && orgById(arg) ? orgById(arg).name : head === "book" ? (arg && BOOK && bookChapter(arg) ? bookChapter(arg).title :
     arg === "timeline" ? "Timeline of alignment" : arg === "taxonomy" ? "A taxonomy of alignment across cultures" : "Aligned to what?") : head === "debate" && STATE.arena && STATE.arena.debates.find((x) => x.id === arg) ?
-    `${arg}: ${STATE.arena.debates.find((x) => x.id === arg).ideas.map(ideaName).join(" vs ")}` : head === "vision" && visionOf(arg) ? visionOf(arg).title : head === "tracks" ? (trackOf(arg) ? trackOf(arg).title : "Tracks") : arg;
+    `${arg}: ${STATE.arena.debates.find((x) => x.id === arg).ideas.map(ideaName).join(" vs ")}` : head === "vision" && visionOf(arg) ? visionOf(arg).title : head === "tracks" ? (trackOf(arg) ? trackOf(arg).title : "Tracks") :
+    head === "promise" && promiseOf(arg) ? `${promiseOf(arg).who.name}: ${promiseOf(arg).promise}` :
+    head === "promises" ? (arg && PROMISES && PROMISES.promises.find((p) => p.who_id === arg) ? `What ${PROMISES.promises.find((p) => p.who_id === arg).who.name} promised about AI` : "Promises about AI, checked daily") : arg;
   document.title = titles[head] || (named ? `${named} · Report for Duty` : "Report for Duty");
   const fix = document.getElementById("fix-link");
   if (fix) fix.href = fixUrl();
@@ -4481,6 +4711,10 @@ async function refresh() {
       const k2 = await fetch("tracks.json", { cache: "no-store" });
       TRACKS = k2.ok ? await k2.json() : null;
     }
+    if (PROMISES === undefined) {
+      const k3 = await fetch("promises.json", { cache: "no-store" });
+      PROMISES = k3.ok ? await k3.json() : null;
+    }
     const route = current();
     if (route.startsWith("step/") && stepCache.get(decodeURIComponent(route.slice(5))) !== null) {
       await loadStep(decodeURIComponent(route.slice(5)));
@@ -4505,8 +4739,9 @@ async function refresh() {
 function scrollToAnchor() {
   const [head, arg] = current().split("/");
   const id = head === "understand" && arg ? arg : head === "map" && arg ? `ax-${arg}` : head === "visions" && arg ? `vm-${arg}` :
-    head === "efforts" && arg ? arg : head === "risk" && arg ? `risk-${arg}` : head === "community" && arg ? arg : null;
+    head === "efforts" && arg ? arg : head === "risk" && arg ? `risk-${arg}` : head === "community" && arg ? arg : head === "promises" && arg === "how" ? "how" : null;
   const t = id ? document.getElementById(id) : null;
+  if (t && t.tagName === "DETAILS") t.open = true;
   if (t) t.scrollIntoView({ block: "start" });
   return !!t;
 }

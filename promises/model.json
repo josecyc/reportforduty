@@ -1,0 +1,34 @@
+{
+  "_about": "The promise tracker (rfd/promises.py): what politicians, parties and governments have promised to do about AI, each promise in their own quoted words, and whether they did it. Nothing here is edited by hand day to day: each day's check (promises/log/<YYYY-MM-DD>.json, written by the daily agent following promises/AGENT.md and judged on GitHub like every other result) adds promises and records what happened to them, quoting its sources. A promise's status is the last status its evidence set; 'overdue' is worked out from its deadline. A maintainer corrects a mistake by editing the day's file that made it.",
+  "start": "2026-12-09",
+  "scope": "Promises about artificial intelligence made in public by elected officials, ministers, heads of state or government, candidates for those offices, political parties (in a manifesto or platform) and governments: to pass or repeal a law, to fund, build or regulate something, to sign or keep an international agreement, or to act by a date. Not predictions, hopes or opinions, and not promises by companies (those are in the record of efforts).",
+  "statuses": {
+    "open": {"label": "Not yet rated", "what": "Recorded; no evidence yet of action either way."},
+    "in_progress": {"label": "In progress", "what": "Concrete steps taken: a bill introduced or moving, money proposed, an order drafted, negotiations under way."},
+    "stalled": {"label": "Stalled", "what": "Steps were taken, then stopped: a bill dead or shelved, a plan delayed with no new date, no action for a long time."},
+    "partly_kept": {"label": "Partly kept", "what": "Done in part, or in a weaker form than promised."},
+    "kept": {"label": "Kept", "what": "Done as promised: the law passed, the money spent, the agreement signed."},
+    "broken": {"label": "Broken", "what": "Not done by the deadline they set, reversed, or abandoned in their own words or by official action."}
+  },
+  "verdicts": ["partly_kept", "kept", "broken"],
+  "kinds": {"person": "A person", "party": "A party", "government": "A government"},
+  "countries": {
+    "US": "United States", "GB": "United Kingdom", "EU": "European Union", "CA": "Canada", "FR": "France", "DE": "Germany",
+    "IT": "Italy", "ES": "Spain", "NL": "Netherlands", "IE": "Ireland", "SE": "Sweden", "DK": "Denmark", "FI": "Finland",
+    "PL": "Poland", "CH": "Switzerland", "NO": "Norway", "AT": "Austria", "BE": "Belgium", "PT": "Portugal",
+    "CN": "China", "JP": "Japan", "KR": "South Korea", "IN": "India", "SG": "Singapore", "TW": "Taiwan", "AU": "Australia",
+    "NZ": "New Zealand", "IL": "Israel", "AE": "United Arab Emirates", "SA": "Saudi Arabia", "BR": "Brazil", "MX": "Mexico",
+    "AR": "Argentina", "CL": "Chile", "CO": "Colombia", "ZA": "South Africa", "NG": "Nigeria", "KE": "Kenya", "RW": "Rwanda",
+    "UA": "Ukraine", "TR": "Turkey", "ID": "Indonesia", "MY": "Malaysia", "PH": "Philippines", "VN": "Vietnam", "TH": "Thailand",
+    "PK": "Pakistan", "EG": "Egypt", "RU": "Russia", "UN": "United Nations", "INT": "International"
+  },
+  "rules": {
+    "max_new_per_day": 10,
+    "max_updates_per_day": 15,
+    "max_checked_per_day": 300,
+    "update_source_age_days": 30,
+    "verdict_sources": 2,
+    "stale_days": 14,
+    "trusted_readers": []
+  }
+}

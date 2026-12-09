@@ -25,6 +25,7 @@ on:
       - "arena/rounds/**"
       - "visions/entries/**"
       - "risk/news/**"
+      - "promises/log/**"
 permissions: {}
 concurrency:
   group: judge-${{ github.event.pull_request.number }}
