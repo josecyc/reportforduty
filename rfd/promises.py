@@ -1,7 +1,8 @@
 """The promise tracker: what politicians, parties and governments promised to do about AI, in their
 own quoted words, and whether they did it, checked every day.
 
-  promises/model.json               the scope, the statuses, the countries and the rules
+  promises/model.json               the scope, the statuses, the aims, the countries, the US states
+                                    and the rules
   promises/log/<YYYY-MM-DD>.json    one day's check: promises added, what happened to them, and
                                     which ones were looked at. A result, judged on GitHub like the
                                     others (rfd/results.py); the daily agent's instructions are in
@@ -11,6 +12,10 @@ Nothing else holds a promise or its status: both are worked out from the day fil
 promise starts "open" (not yet rated); each update sets a new status and must quote its evidence,
 and a verdict (kept, partly kept, broken) needs sources from two different sites. Whether a promise
 is overdue is worked out from its deadline and today's date, so it needs no one to notice.
+
+Each promise also says what it is for ("aim"): safety (rules, testing, oversight, protection from
+harm), capabilities (computing power, money to build or adopt AI, clearing rules out of its way) or
+both; and who made it, with a US state for a state's governor, lawmakers or government.
 """
 from __future__ import annotations
 
@@ -78,9 +83,16 @@ def host(url: str) -> str:
 
 
 def who_id(who: dict) -> str:
-    """A stable address for a person, party or government: their name and country, as a slug."""
+    """A stable address for a person, party or government: their name, country and state, as a slug."""
     name = re.sub(r"[^a-z0-9]+", "-", str(who.get("name", "")).lower()).strip("-")
-    return f"{name}-{str(who.get('country', '')).lower()}"
+    state = f"-{who['state'].lower()}" if _s(who.get("state")) else ""
+    return f"{name}-{str(who.get('country', '')).lower()}{state}"
+
+
+def place(who: dict) -> str:
+    """Where a promise was made, as the site files it: the country code, with the state for a US state's
+    governor, lawmakers or government ("US", "US-CA")."""
+    return f"{who.get('country', '')}-{who['state']}" if _s(who.get("state")) else str(who.get("country", ""))
 
 
 # ---- checking one day's file -------------------------------------------------------------------
@@ -121,8 +133,15 @@ def _check_who(problems: list, where: str, who, model: dict):
     _text(problems, f'{where}: who "name"', who.get("name"), 2, 80)
     _text(problems, f'{where}: who "role"', who.get("role"), 3, 140)
     _text(problems, f'{where}: who "party"', who.get("party"), 2, 80, optional=True)
-    if _s(who.get("country")) not in model["countries"]:
+    country = _s(who.get("country"))
+    if country not in model["countries"]:
         problems.append(f'{where}: who "country" must be one of the codes in promises/model.json (a maintainer adds new ones)')
+    elif who.get("state") is not None:
+        states = model.get("states", {}).get(country, {})
+        if not states:
+            problems.append(f'{where}: who "state" is only for countries whose states are in promises/model.json; leave it out')
+        elif _s(who.get("state")) not in states:
+            problems.append(f'{where}: who "state" must be a two-letter state code from promises/model.json, or left out for a national office')
     if _s(who.get("kind")) not in model["kinds"]:
         problems.append(f'{where}: who "kind" must be one of {", ".join(model["kinds"])}')
 
@@ -166,8 +185,10 @@ def validate_day(rec: dict, day: str, model: dict, earlier: dict[str, dict] | No
         problems.append(f"the tracker starts on {model['start']}")
     _text(problems, '"reader"', rec.get("reader"), 3, 80)
     new, updates, checked = rec.get("new", []), rec.get("updates", []), rec.get("checked", [])
-    if not isinstance(new, list) or len(new) > rules["max_new_per_day"]:
-        return problems + [f'"new" must be a list of at most {rules["max_new_per_day"]} promises (it may be empty)']
+    # the first day seeds the tracker, so it may add more
+    most = rules.get("max_new_first_day", rules["max_new_per_day"]) if day == model["start"] else rules["max_new_per_day"]
+    if not isinstance(new, list) or len(new) > most:
+        return problems + [f'"new" must be a list of at most {most} promises (it may be empty)']
     if not isinstance(updates, list) or len(updates) > rules["max_updates_per_day"]:
         return problems + [f'"updates" must be a list of at most {rules["max_updates_per_day"]} updates (it may be empty)']
     if not isinstance(checked, list) or len(checked) > rules["max_checked_per_day"]:
@@ -191,6 +212,8 @@ def validate_day(rec: dict, day: str, model: dict, earlier: dict[str, dict] | No
         today_new[pid] = p
         _check_who(problems, where, p.get("who"), model)
         _text(problems, f'{where}: "promise"', p.get("promise"), 20, 300)
+        if _s(p.get("aim")) not in model["aims"]:
+            problems.append(f'{where}: "aim" must be one of {", ".join(model["aims"])}: what the promise is for')
         _text(problems, f'{where}: "where"', p.get("where"), 3, 160)
         _text(problems, f'{where}: "measure"', p.get("measure"), 20, 300)
         made = _date(p.get("made"))
@@ -277,7 +300,7 @@ def state(model: dict, all_days: dict[str, dict], today: dt.date) -> list[dict]:
         for p in rec.get("new", []) if isinstance(rec.get("new"), list) else []:
             if isinstance(p, dict) and _s(p.get("id")) and p["id"] not in out and isinstance(p.get("who"), dict) \
                     and _s(p["who"].get("name")) and _s(p.get("promise")):
-                out[p["id"]] = {k: p.get(k) for k in ("id", "who", "promise", "made", "where", "deadline", "deadline_note", "measure", "needs", "sources")} \
+                out[p["id"]] = {k: p.get(k) for k in ("id", "who", "promise", "aim", "made", "where", "deadline", "deadline_note", "measure", "needs", "sources")} \
                     | {"added": day, "status": "open", "status_since": day, "last_checked": day, "history": []}
         for u in rec.get("updates", []) if isinstance(rec.get("updates"), list) else []:
             p = out.get(_s(u.get("promise"))) if isinstance(u, dict) else None
@@ -294,7 +317,7 @@ def state(model: dict, all_days: dict[str, dict], today: dt.date) -> list[dict]:
                 out[c]["last_checked"] = max(out[c]["last_checked"], day)
     stale = model["rules"]["stale_days"]
     for p in out.values():
-        p["who_id"] = who_id(p["who"])
+        p["who_id"], p["place"] = who_id(p["who"]), place(p["who"])
         p["history"].reverse()
         dl = _date(p.get("deadline"))
         p["days_left"] = (dl - today).days if dl else None
@@ -324,10 +347,12 @@ def public(root: Path | None = None, today: dt.date | None = None) -> dict | Non
     order = list(model["statuses"])
     ps.sort(key=lambda p: (not p["overdue"], order.index(p["status"]) if p["status"] in order else 99, p["who"]["name"].lower(), p["made"] or ""))
     counts = {s: sum(p["status"] == s for p in ps) for s in model["statuses"]}
+    by_aim = {a: {s: sum(p["status"] == s and p.get("aim") == a for p in ps) for s in model["statuses"]} for a in model["aims"]}
     checks = sorted(all_days)
     return {"as_of": today.isoformat(), "start": model["start"], "scope": model["scope"], "statuses": model["statuses"],
-            "verdicts": model["verdicts"], "kinds": model["kinds"], "countries": model["countries"], "rules": model["rules"],
-            "promises": ps, "counts": counts, "overdue": sum(p["overdue"] for p in ps),
+            "verdicts": model["verdicts"], "kinds": model["kinds"], "aims": model["aims"], "countries": model["countries"],
+            "states": model.get("states", {}), "rules": model["rules"],
+            "promises": ps, "counts": counts, "by_aim": by_aim, "overdue": sum(p["overdue"] for p in ps),
             "people": len({p["who_id"] for p in ps}), "checks": len(checks), "last_check": checks[-1] if checks else None,
             "reader": all_days[checks[-1]].get("reader") if checks else None, "changes": changes(ps)}
 
@@ -339,22 +364,28 @@ def feed(pub: dict, site: str = SITE) -> str:
     entries = []
     for e in pub["changes"]:
         p = by[e["promise"]]
+        state = pub.get("states", {}).get(p["who"].get("country"), {}).get(p["who"].get("state") or "")
+        who = f"{p['who']['name']} ({state})" if state else p["who"]["name"]
+        aim = pub.get("aims", {}).get(p.get("aim") or "", {}).get("label")
         if e["kind"] == "added":
-            title = f"Now tracked: {p['who']['name']}: {p['promise']}"
+            title = f"Now tracked: {who}: {p['promise']}"
             body = f"{p['promise']} ({p['where']}, {p['made']}). Kept when: {p['measure']}"
             uid = f"promise/{p['id']}/added"
         else:
-            title = f"{label(e['status'])}: {p['who']['name']}: {e['headline']}"
+            title = f"{label(e['status'])}: {who}: {e['headline']}"
             h = next(h for h in p["history"] if h["date"] == e["date"])
             was = "when first tracked" if e["first"] else f"was {label(e['from']).lower()}"
             body = f"The promise: {p['promise']} {label(e['status'])} ({was}). {h['why']}"
             uid = f"promise/{p['id']}/{e['date']}"
+        if aim:
+            body = f"{aim}. {body}"
         url = f"{site}/#/promise/{p['id']}"
+        cat = f'\n    <category term="{escape(p["aim"], quote=True)}" label="{escape(aim, quote=True)}"/>' if aim else ""
         entries.append(f"""  <entry>
     <id>tag:reportforduty.si,2026:{escape(uid)}</id>
     <title>{escape(title)}</title>
     <link href="{escape(url, quote=True)}"/>
-    <updated>{e['date']}T12:00:00Z</updated>
+    <updated>{e['date']}T12:00:00Z</updated>{cat}
     <summary>{escape(body)}</summary>
   </entry>""")
     updated = pub["last_check"] or pub["start"]
@@ -396,8 +427,17 @@ def main() -> int:
     print(f"{len(pub['promises'])} promises by {pub['people']} people, parties and governments; "
           f"{pub['checks']} daily checks, the last on {pub['last_check']}.")
     for p in pub["promises"]:
-        print(f"  {p['id']}  [{p['status']}{', OVERDUE' if p['overdue'] else ''}]  {p['who']['name']} ({p['who']['country']}): "
+        print(f"  {p['id']}  [{p['status']}{', OVERDUE' if p['overdue'] else ''}] [{p.get('aim')}]  {p['who']['name']} ({p['place']}): "
               f"{p['promise']}  · deadline {p['deadline'] or 'none'} · last checked {p['last_checked']}")
+    places: dict[str, int] = {}
+    for p in pub["promises"]:
+        places[p["place"]] = places.get(p["place"], 0) + 1
+    states = sorted(k for k in places if "-" in k)
+    print(f"\nCoverage: {', '.join(f'{k} {n}' for k, n in sorted(places.items(), key=lambda kv: (-kv[1], kv[0])))}.")
+    aims = {a: sum(p.get("aim") == a for p in pub["promises"]) for a in pub["aims"]}
+    print(f"US states covered: {len(states)} of {len(pub['states'].get('US', {}))}"
+          f"{' (' + ', '.join(s[3:] for s in states) + ')' if states else ''}. "
+          f"Aims: {', '.join(f'{a} {n}' for a, n in aims.items())}.")
     print("\nToday's agenda (look at each; list every one you looked at in \"checked\"):")
     for p, why in agenda(pub):
         print(f"  {p['id']}  ({why})")

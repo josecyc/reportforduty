@@ -14,13 +14,15 @@ ROOT = Path(__file__).resolve().parent.parent
 MODEL = json.loads((ROOT / "promises" / "model.json").read_text(encoding="utf-8")) | {"start": "2026-12-01"}
 MODEL["rules"] = MODEL["rules"] | {"trusted_readers": ["promise-reader"]}
 NEEDS = {"rules", "race", "verify"}
+GOVERNOR = {"name": "Test Governor", "role": "Governor of California", "country": "US", "state": "CA", "kind": "person", "party": "Independent"}
 PAGE = ("<html><body><p>We will introduce binding regulation on the companies building the most powerful models.</p>"
         "<p>The bill was introduced in Parliament on Monday.</p><p>The bill received Royal Assent on Friday.</p></body></html>")
 
 
-def promise(pid="gb-test-2024-ai-law", deadline=None, made="2024-06-13", url="https://example.org/manifesto", needs=("rules",)):
-    return {"id": pid, "who": {"name": "Test Party", "role": "Governing party", "country": "GB", "kind": "party"},
-            "promise": "Introduce binding rules for the companies building the most powerful AI models.",
+def promise(pid="gb-test-2024-ai-law", deadline=None, made="2024-06-13", url="https://example.org/manifesto", needs=("rules",),
+            aim="safety", who=None):
+    return {"id": pid, "who": who or {"name": "Test Party", "role": "Governing party", "country": "GB", "kind": "party"},
+            "promise": "Introduce binding rules for the companies building the most powerful AI models.", "aim": aim,
             "made": made, "where": "The 2024 manifesto", "deadline": deadline,
             "deadline_note": "by the end of 2026" if deadline else None,
             "measure": "Kept when a law with binding rules for the most powerful models passes.", "needs": list(needs),
@@ -96,6 +98,10 @@ class Tracker(unittest.TestCase):
             (day("2026-12-05", checked=["nobody"]), "not a tracked promise"),
             (day("2026-11-20"), "the tracker starts on"),
             (day("2026-12-05", [promise(pid=f"gb-p-{i}") for i in range(11)]), "at most 10 promises"),
+            (day("2026-12-05", [promise(aim=None)]), '"aim" must be one of'),
+            (day("2026-12-05", [promise(aim="progress")]), '"aim" must be one of'),
+            (day("2026-12-05", [promise(who=GOVERNOR | {"state": "ZZ"})]), "two-letter state code"),
+            (day("2026-12-05", [promise(who=GOVERNOR | {"country": "GB"})]), "only for countries whose states"),
         ]
         for rec, why in bad:
             problems = self.check(rec)
@@ -107,6 +113,23 @@ class Tracker(unittest.TestCase):
         twice = {**earlier, "2026-12-03": day("2026-12-03", updates=[update()])}
         self.assertTrue(any("counts once" in p for p in self.check(day("2026-12-05", updates=[update(status="stalled")]), twice)))
         self.assertTrue(any("listed twice" in p for p in self.check(day("2026-12-05", checked=["gb-test-2024-ai-law"] * 2), earlier)))
+
+    def test_aims_and_states(self):
+        state_one = promise(pid="us-ca-test-2025-compute", aim="capabilities", who=GOVERNOR)
+        self.assertEqual(self.check(day("2026-12-05", [promise(), state_one])), [])
+        # the first day seeds the tracker and may add more than the daily cap
+        seed = day("2026-12-01", [promise(pid=f"gb-p-{i}") for i in range(12)])
+        self.assertEqual(promises.validate_day(seed, "2026-12-01", MODEL, {}, NEEDS, today=dt.date(2026, 12, 5)), [])
+        self.write("2026-12-01", day("2026-12-01", [promise(), state_one]))
+        pub = promises.public(self.tmp / "promises", today=dt.date(2026, 12, 2))
+        by = {p["id"]: p for p in pub["promises"]}
+        self.assertEqual((by["us-ca-test-2025-compute"]["who_id"], by["us-ca-test-2025-compute"]["place"]), ("test-governor-us-ca", "US-CA"))
+        self.assertEqual((by["gb-test-2024-ai-law"]["who_id"], by["gb-test-2024-ai-law"]["place"]), ("test-party-gb", "GB"))
+        self.assertEqual((pub["by_aim"]["safety"]["open"], pub["by_aim"]["capabilities"]["open"], pub["by_aim"]["both"]["open"]), (1, 1, 0))
+        self.assertEqual(pub["states"]["US"]["CA"], "California")
+        xml = promises.feed(pub)
+        self.assertIn("Test Governor (California)", xml)
+        self.assertIn('<category term="capabilities" label="For capabilities"/>', xml)
 
     def test_judge_on_a_pull_request(self):
         data = json.dumps(day("2026-12-02", [promise()], [update()], ["gb-test-2024-ai-law"])).encode()

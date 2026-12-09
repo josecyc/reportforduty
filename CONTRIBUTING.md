@@ -41,7 +41,10 @@ any that look made up.
 ## Promises about AI
 
 https://reportforduty.si/#/promises tracks what politicians, parties and governments promised to do
-about AI, in their own quoted words, and whether they did it. Nothing is edited by hand: every promise
+about AI, in their own quoted words, and whether they did it. Each promise is marked by what it is for
+(safety, capabilities, both, or what AI's data centres cost the people around them), and US states are covered as well as national governments: governors,
+state lawmakers, attorneys general and state governments, each state with its own page
+(`#/promises/in/us-ca`). Nothing is edited by hand: every promise
 and every change of status comes from a day's check in `promises/log/`, which an AI agent writes each
 day following `promises/AGENT.md` and the judge checks like any other result (every quote found on its
 page; a verdict needs two sites). The status shown is the last one the evidence set, and "overdue" is
@@ -53,7 +56,7 @@ worked out from the deadline the politician set.
 - To add a promise or record what happened yourself, write a day's file as `promises/AGENT.md` describes,
   check it with `python3 tools/promises_check.py promises/log/<date>.json`, and open a pull request; it
   waits for a person, since only the daily agent's checks merge on their own.
-- The scope, statuses, country codes and caps are in `promises/model.json`, and the daily agent's GitHub
+- The scope, statuses, aims, country and US state codes, and caps are in `promises/model.json`, and the daily agent's GitHub
   handle goes in its `trusted_readers`.
 
 ## Without writing code

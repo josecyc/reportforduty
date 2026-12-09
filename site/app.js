@@ -1063,6 +1063,7 @@ window.addEventListener("resize", () => {
 function pageMap() {
   if (!MAP) return [el("p", { class: "loading" }, "Loading the map…")];
   return [
+    todayStrip(),
     el("section", { class: "hero hero-map" },
       el("div", {},
         el("p", { class: "eyebrow" }, "AI safety, mapped by what it needs"),
@@ -2273,14 +2274,37 @@ function pageRisk() {
 /* ---------- promises: what politicians promised to do about AI, and whether they did it ----------
    promises.json comes from rfd/promises.py: each promise and its status are worked out from the
    daily checks in promises/log/ (an AI agent writes one a day, promises/AGENT.md; the judge checks
-   every quote), and "overdue" from the deadline and today's date. What a reader follows is kept in
-   this browser only; promises.xml is the same changes as a feed. */
-const PROMISE_FILTER = { status: "", country: "", q: "", following: false };
+   every quote), and "overdue" from the deadline and today's date. Each promise says what it is for
+   (its aim: safety, capabilities or both) and where it was made: a country, or a US state ("place",
+   "US-CA"), which has its own page (#/promises/in/us-ca). What a reader follows is kept in this
+   browser only; promises.xml is the same changes as a feed. */
+const PROMISE_FILTER = { status: "", place: "", aim: "", q: "", following: false };
 const PM_SYMBOL = { open: "○", in_progress: "●", stalled: "‖", partly_kept: "◐", kept: "✓", broken: "✕" };
 const PM_FOLLOW_KEY = "rfd-promises-follow";
 const promiseOf = (id) => (PROMISES ? PROMISES.promises.find((p) => p.id === id) : null);
 const pmLabel = (s) => (PROMISES && PROMISES.statuses[s] ? PROMISES.statuses[s].label : s);
 const pmCountry = (c) => (PROMISES && PROMISES.countries[c]) || c;
+const PM_THE = new Set(["US", "GB", "EU", "NL", "AE", "PH"]);
+const pmThe = (c) => `${PM_THE.has(c) ? "the " : ""}${pmCountry(c)}`;
+const pmStateName = (c, st) => ((PROMISES && PROMISES.states[c]) || {})[st] || "";
+/* where a promise was made: "New York, United States", or the country alone for a national office */
+const pmWhere = (p) => (pmStateName(p.who.country, p.who.state) ? `${pmStateName(p.who.country, p.who.state)}, ${pmCountry(p.who.country)}` : pmCountry(p.who.country));
+const pmAimLabel = (a) => (PROMISES && PROMISES.aims[a] ? PROMISES.aims[a].label : a);
+const pmAim = (a) => (a && PROMISES.aims[a] ? el("span", { class: `pm-aim pm-aim-${a}`, title: PROMISES.aims[a].what }, pmAimLabel(a)) : null);
+/* a place to filter by: a country ("US"), a state ("US-CA"), or only a country's national offices or
+   only its states ("US:national", "US:states") */
+function pmIn(p, w) {
+  if (!w) return true;
+  const [c, part] = w.split(":");
+  if (part === "national") return p.place === c;
+  if (part === "states") return p.who.country === c && p.place !== c;
+  return c.includes("-") ? p.place === c : p.who.country === c;
+}
+function pmPlaceName(w) {
+  const [c, part] = w.split(":");
+  if (c.includes("-")) return pmStateName(...c.split("-")) || c;
+  return part === "national" ? `${pmCountry(c)}, national` : part === "states" ? `${pmCountry(c)}, every state` : pmCountry(c);
+}
 const pmChip = (s) => el("span", { class: `pm-st pm-${s}`, title: PROMISES.statuses[s] ? PROMISES.statuses[s].what : "" },
   el("span", { "aria-hidden": "true" }, PM_SYMBOL[s] || "·"), ` ${pmLabel(s)}`);
 const pmDays = (n) => (n === 0 ? "today" : n > 0 ? `in ${n} day${n === 1 ? "" : "s"}` : `${-n} day${n === -1 ? "" : "s"} ago`);
@@ -2327,13 +2351,14 @@ function pmDeadline(p) {
 function pmWho(p, linked = true) {
   const w = p.who;
   const name = linked ? link(`#/promises/${encodeURIComponent(p.who_id)}`, w.name) : w.name;
-  return el("span", { class: "pm-who" }, el("b", {}, name), el("span", { class: "muted" }, ` · ${w.role}${w.party && w.kind === "person" ? `, ${w.party}` : ""} · ${pmCountry(w.country)}`));
+  const where = linked && w.state ? link(`#/promises/in/${p.place.toLowerCase()}`, pmWhere(p)) : pmWhere(p);
+  return el("span", { class: "pm-who" }, el("b", {}, name), el("span", { class: "muted" }, ` · ${w.role}${w.party && w.kind === "person" ? `, ${w.party}` : ""} · `, where));
 }
 function promiseCard(p, F) {
   const last = p.history[0];
   const news = pmFollowing(p, F) ? pmNewsSince(p, pmSeen(p, F)) : [];
   return el("article", { class: `card pm-card pm-c-${p.status}` },
-    el("div", { class: "pm-top" }, pmChip(p.status), pmOverdue(p),
+    el("div", { class: "pm-top" }, pmChip(p.status), pmAim(p.aim), pmOverdue(p),
       news.length ? el("span", { class: "pm-new" }, "New since you last looked") : null,
       pmFollowing(p, F) ? el("span", { class: "pm-star", title: "You follow this" }, "★") : null),
     pmWho(p),
@@ -2343,16 +2368,41 @@ function promiseCard(p, F) {
       ` · Checked ${p.last_checked === PROMISES.as_of ? "today" : fmtDate(p.last_checked)}`),
     last ? el("p", { class: "small pm-last" }, el("span", { class: "faint" }, `${fmtDate(last.date)}: `), last.headline) : null);
 }
-function pmTiles(P) {
+function pmTiles(P, list) {
   const order = ["kept", "partly_kept", "in_progress", "stalled", "broken", "open"];
   const pick = (s) => () => { PROMISE_FILTER.status = PROMISE_FILTER.status === s ? "" : s; render(); jumpTo("pm-list"); };
   return el("div", { class: "rk-tiles pm-tiles" },
     order.map((s) => el("button", { type: "button", class: `card rk-tile pm-tile pm-c-${s}`, "aria-pressed": String(PROMISE_FILTER.status === s), onclick: pick(s), title: P.statuses[s].what },
       el("span", { class: "rk-name" }, el("span", { "aria-hidden": "true" }, `${PM_SYMBOL[s]} `), pmLabel(s)),
-      el("span", { class: "rk-num" }, String(P.counts[s] || 0)))),
+      el("span", { class: "rk-num" }, String(list.filter((p) => p.status === s).length)))),
     el("button", { type: "button", class: "card rk-tile pm-tile pm-c-overdue", "aria-pressed": String(PROMISE_FILTER.status === "overdue"), onclick: pick("overdue"), title: "The deadline they set has passed, and no verdict has been recorded" },
       el("span", { class: "rk-name" }, el("span", { "aria-hidden": "true" }, "! "), "Overdue"),
-      el("span", { class: "rk-num" }, String(P.overdue))));
+      el("span", { class: "rk-num" }, String(list.filter((p) => p.overdue).length))));
+}
+/* what the promises are for, side by side: how many of each aim, and how far each has got. Each row
+   shows only those when chosen. */
+const PM_ORDER = ["kept", "partly_kept", "in_progress", "stalled", "broken", "open"];
+function pmAims(P, list) {
+  const aims = Object.keys(P.aims).filter((a) => list.some((p) => p.aim === a));
+  if (aims.length < 2 && !PROMISE_FILTER.aim) return null;
+  const max = Math.max(1, ...aims.map((a) => list.filter((p) => p.aim === a).length));
+  const pick = (a) => () => { PROMISE_FILTER.aim = PROMISE_FILTER.aim === a ? "" : a; render(); };
+  return el("section", { class: "pm-aims", "aria-labelledby": "pm-aims-h" },
+    el("h2", { id: "pm-aims-h", class: "pm-h2" }, "For safety, or for capabilities?"),
+    el("p", { class: "small muted" }, "Each promise is marked by what it is for: making AI safer and holding it to account, or making it more powerful and more widely used. Some are about neither, but about what AI’s data centres cost the people around them. Choose one to show only those."),
+    el("div", { class: "pm-aim-rows" }, aims.map((a) => {
+      const mine = list.filter((p) => p.aim === a);
+      const n = (s) => mine.filter((p) => p.status === s).length;
+      const said = PM_ORDER.filter((s) => n(s)).map((s) => `${n(s)} ${pmLabel(s).toLowerCase()}`);
+      const bar = el("span", { class: "pm-bar", style: `width:${(100 * mine.length) / max}%` });
+      for (const s of PM_ORDER) if (n(s)) bar.append(el("span", { class: `pm-b-${s}`, style: `width:${(100 * n(s)) / mine.length}%` }));
+      return el("button", { type: "button", class: `pm-aim-row pm-aim-row-${a}`, "aria-pressed": String(PROMISE_FILTER.aim === a), onclick: pick(a), title: P.aims[a].what },
+        el("span", { class: "pm-aim-name" }, el("b", {}, pmAimLabel(a)), el("span", { class: "faint" }, ` ${mine.length}`)),
+        el("span", { class: "pm-bar-track", "aria-hidden": "true" }, bar),
+        el("span", { class: "small muted pm-aim-said" }, said.join(" · ")));
+    })),
+    el("p", { class: "small faint pm-key", "aria-hidden": "true" }, PM_ORDER.filter((s) => list.some((p) => p.status === s)).map((s) =>
+      el("span", {}, el("span", { class: `pm-sw pm-b-${s}` }), pmLabel(s)))));
 }
 function pmSince(P, F) {
   const rows = P.promises.filter((p) => pmFollowing(p, F)).map((p) => [p, pmNewsSince(p, pmSeen(p, F))]).filter(([, n]) => n.length);
@@ -2371,19 +2421,32 @@ function pmSince(P, F) {
       render();
     } }, "Mark all as seen") : null);
 }
-function pagePromises(whoId) {
+function pagePromises(arg) {
   if (PROMISES === undefined) return [el("p", { class: "loading" }, "Loading…")];
   if (!PROMISES) return [el("div", { class: "page-head" }, el("h1", {}, "Promises about AI"), el("p", {}, "The promise tracker is not available right now."))];
   const P = PROMISES, F = pmFollowed(), PF = PROMISE_FILTER;
+  /* #/promises/<who>: one person, party or government; #/promises/in/us-ca: one state (or country) */
+  const at = arg.startsWith("in/") ? arg.slice(3).toUpperCase() : "";
+  const [atC, atS] = at.split("-");
+  if (at && (!P.countries[atC] || ["UN", "INT"].includes(atC) || (atS && !pmStateName(atC, atS)))) return notFound();
+  const whoId = at ? "" : arg;
   const mine = whoId ? P.promises.filter((p) => p.who_id === whoId) : null;
   if (whoId && !mine.length) return notFound();
-  const pool = mine || P.promises;
-  const countries = [...new Set(pool.map((p) => p.who.country))].sort((a, b) => pmCountry(a).localeCompare(pmCountry(b)));
-  if (PF.country && !countries.includes(PF.country)) PF.country = "";
-  const shown = pool.filter((p) => (!PF.status || (PF.status === "overdue" ? p.overdue : p.status === PF.status))
-    && (!PF.country || p.who.country === PF.country) && (!PF.following || pmFollowing(p, F))
-    && (!PF.q || `${p.who.name} ${p.who.role} ${p.who.party || ""} ${p.promise} ${p.where}`.toLowerCase().includes(PF.q)));
-  const input = el("input", { type: "search", class: "filter", placeholder: "Filter by name, party or promise", "aria-label": "Filter promises", value: PF.q });
+  const pool = mine || (at ? P.promises.filter((p) => pmIn(p, at)) : P.promises);
+  /* where to filter by: each country, and for a country with state promises, its national offices,
+     its states together, and each state */
+  const places = [];
+  for (const c of [...new Set(pool.map((p) => p.who.country))].sort((a, b) => pmCountry(a).localeCompare(pmCountry(b)))) {
+    const states = [...new Set(pool.filter((p) => p.who.country === c && p.place !== c).map((p) => p.place))].sort((a, b) => pmPlaceName(a).localeCompare(pmPlaceName(b)));
+    places.push({ group: states.length ? pmCountry(c) : "", opts: states.length ? [[c, `${pmCountry(c)}, everything`], ...(pool.some((p) => p.place === c) ? [[`${c}:national`, `${pmCountry(c)}, national`]] : []),
+      [`${c}:states`, `${pmCountry(c)}, every state`], ...states.map((st) => [st, pmPlaceName(st)])] : [[c, pmCountry(c)]] });
+  }
+  if (PF.place && !places.some((g) => g.opts.some(([v]) => v === PF.place))) PF.place = "";
+  const base = pool.filter((p) => pmIn(p, PF.place) && (!PF.aim || p.aim === PF.aim));
+  const shown = base.filter((p) => (!PF.status || (PF.status === "overdue" ? p.overdue : p.status === PF.status))
+    && (!PF.following || pmFollowing(p, F))
+    && (!PF.q || `${p.who.name} ${p.who.role} ${p.who.party || ""} ${pmWhere(p)} ${p.promise} ${p.where}`.toLowerCase().includes(PF.q)));
+  const input = el("input", { type: "search", class: "filter", placeholder: "Filter by name, party, state or promise", "aria-label": "Filter promises", value: PF.q });
   input.addEventListener("input", () => {
     PF.q = input.value.trim().toLowerCase();
     const pos = input.selectionStart;
@@ -2391,45 +2454,58 @@ function pagePromises(whoId) {
     const again = document.querySelector(".pm-filters input[type=search]");
     if (again) { again.focus(); again.setSelectionRange(pos, pos); }
   });
-  const csel = el("select", { class: "filter filter-sel", "aria-label": "Country" }, el("option", { value: "" }, "Every country"),
-    countries.map((c) => el("option", { value: c, selected: PF.country === c }, pmCountry(c))));
-  csel.addEventListener("change", () => { PF.country = csel.value; render(); });
+  const option = ([v, label]) => el("option", { value: v, selected: PF.place === v }, label);
+  const psel = el("select", { class: "filter filter-sel", "aria-label": "Where" }, el("option", { value: "" }, at ? `All of ${at.includes("-") ? pmPlaceName(at) : pmThe(at)}` : "Everywhere"),
+    places.map((g) => (g.group ? el("optgroup", { label: g.group }, g.opts.map(option)) : g.opts.map(option))));
+  psel.addEventListener("change", () => { PF.place = psel.value; render(); });
+  const asel = el("select", { class: "filter filter-sel", "aria-label": "What it is for" }, el("option", { value: "" }, "Anything it is for"),
+    Object.keys(P.aims).map((a) => el("option", { value: a, selected: PF.aim === a }, pmAimLabel(a))));
+  asel.addEventListener("change", () => { PF.aim = asel.value; render(); });
   const fol = el("input", { type: "checkbox", checked: PF.following });
   fol.addEventListener("change", () => { PF.following = fol.checked; render(); });
   const w = mine ? mine[0].who : null;
+  const atName = at ? (atS ? pmPlaceName(at) : pmThe(atC)) : "";
   const feed = el("a", { href: "promises.xml", class: "small", title: "Add this address to a feed reader (Feedly, Inoreader, NetNewsWire, Thunderbird…) and every change arrives there by itself" }, "Every change as a feed (promises.xml)");
   return [
-    el("p", { class: "crumbs" }, link("#/", "Map"), " / ", link("#/efforts", "Who is working on what"), " / ", mine ? [link("#/promises", "Promises"), ` / ${w.name}`] : "Promises"),
+    el("p", { class: "crumbs" }, link("#/", "Map"), " / ", link("#/today", "Today"), " / ", mine || at ? [link("#/promises", "Promises"), ` / ${mine ? w.name : atS ? pmPlaceName(at) : pmCountry(atC)}`] : "Promises"),
     el("div", { class: "page-head" },
       el("p", { class: "eyebrow" }, "Promises about AI, checked daily"),
       mine ? [el("h1", {}, `What ${w.name} promised about AI`),
-        el("p", { class: "lede" }, `${w.role} · ${pmCountry(w.country)}. ${mine.length} promise${mine.length === 1 ? "" : "s"} tracked, each in their own quoted words, with what has happened since.`),
+        el("p", { class: "lede" }, `${w.role} · ${pmWhere(mine[0])}. ${mine.length} promise${mine.length === 1 ? "" : "s"} tracked, each in their own quoted words, with what has happened since.`),
         el("div", { class: "tk-row" }, pmFollowButton(`w:${whoId}`, w.kind === "person" ? "everything they promise" : "everything it promises"), feed)] :
+      at ? [el("h1", {}, `Promises about AI in ${atName}`),
+        el("p", { class: "lede" }, atS ? `What ${pmPlaceName(at)}’s governor, state lawmakers and state government promised to do about AI, in their own quoted words, and what has happened since.`
+          : `What the leaders, lawmakers, parties and governments of ${atName} promised to do about AI${P.states[atC] ? ", nationally and in the states" : ""}, in their own quoted words, and what has happened since.`),
+        el("p", { class: "small" }, `${pool.length} promise${pool.length === 1 ? "" : "s"} tracked here. `, link("#/promises", "Every promise"), " · ", feed)] :
       [el("h1", {}, "Did they do what they promised about AI?"),
-        el("p", { class: "lede" }, "What presidents, prime ministers, lawmakers, parties and governments have promised to do about AI, in their own quoted words, and what has happened since. Every day an AI agent checks the promises, looks for new ones, and records what changed, quoting its sources."),
+        el("p", { class: "lede" }, "What presidents, prime ministers, governors, lawmakers, parties and governments have promised to do about AI, in their own quoted words, whether each promise is for safety or for capabilities, and what has happened since. Every day an AI agent checks the promises, looks for new ones, and records what changed, quoting its sources."),
         el("p", { class: "small" }, el("span", { class: "rk-badge" }, "Checked by an AI agent"), " No person reviews each day’s check. ",
-          P.last_check ? `Last check ${fmtDate(P.last_check)} (${P.checks} so far): ${P.promises.length} promises by ${P.people} people, parties and governments. ` : "No check yet. ",
+          P.last_check ? `Last check ${fmtDate(P.last_check)} (${P.checks} so far): ${P.promises.length} promises by ${P.people} people, parties and governments, ${P.promises.filter((p) => p.who.state).length} of them in US states. ` : "No check yet. ",
           extLink(`${REPO_URL}/tree/main/promises`, "Every check is on GitHub"), ". ", feed, ".")]),
-    mine ? null : pmTiles(P),
+    mine ? null : pmTiles(P, base),
+    mine ? null : pmAims(P, pool.filter((p) => pmIn(p, PF.place))),
     pmSince(P, F),
-    el("h2", { id: "pm-list", class: "pm-list-h" }, mine ? "Their promises" : "Every promise"),
+    el("h2", { id: "pm-list", class: "pm-list-h" }, mine ? "Their promises" : PF.aim ? `Every promise ${pmAimLabel(PF.aim).toLowerCase()}` : "Every promise"),
     el("div", { class: "kind-bar", role: "group", "aria-label": "Show only" },
-      [["", "All", pool.length], ...["overdue", "in_progress", "stalled", "open", "partly_kept", "kept", "broken"].map((s) =>
-        [s, s === "overdue" ? "Overdue" : pmLabel(s), s === "overdue" ? pool.filter((p) => p.overdue).length : pool.filter((p) => p.status === s).length])]
-        .filter(([s, , n]) => !s || n).map(([s, label, n]) => el("button", { type: "button", "aria-pressed": String(PF.status === s), onclick: () => { PF.status = s; render(); } },
+      [["", "All", base.length], ...["overdue", "in_progress", "stalled", "open", "partly_kept", "kept", "broken"].map((st) =>
+        [st, st === "overdue" ? "Overdue" : pmLabel(st), st === "overdue" ? base.filter((p) => p.overdue).length : base.filter((p) => p.status === st).length])]
+        .filter(([st, , n]) => !st || n).map(([st, label, n]) => el("button", { type: "button", "aria-pressed": String(PF.status === st), onclick: () => { PF.status = st; render(); } },
           label, el("span", { class: "faint" }, ` ${n}`)))),
-    el("div", { class: "filter-row pm-filters" }, input, countries.length > 1 ? csel : null,
+    el("div", { class: "filter-row pm-filters" }, input, asel, new Set(pool.map((p) => p.place)).size > 1 ? psel : null,
       el("label", { class: "check" }, fol, "Only what I follow")),
     el("p", { class: "small faint", "aria-live": "polite" }, `${shown.length} of ${pool.length} shown`),
     shown.length ? el("div", { class: "pm-grid" }, shown.map((p) => promiseCard(p, F))) :
-      el("p", { class: "empty" }, P.promises.length ? "No promise matches." : "No promises are tracked yet. The daily agent adds them."),
+      el("p", { class: "empty" }, pool.length ? "No promise matches." : at ? `No promises about AI from ${atName} are tracked yet. The daily agent adds them.` : "No promises are tracked yet. The daily agent adds them."),
     el("details", { class: "card rk-method pm-method", id: "how" }, el("summary", {}, "How promises are checked"),
       el("ul", { class: "small" },
         el("li", {}, el("b", {}, "What counts. "), P.scope),
         el("li", {}, "Each promise is quoted in the words of whoever made it, from the official text or a news report quoting them, and restated never more strongly than they said it. ",
           "It says how we will know it was kept, and the deadline if they set one."),
+        el("li", {}, el("b", {}, "What it is for. "), "Each promise is marked by what the promised action does, as they describe it, not by who made it or whether it is a good idea: ",
+          joinWith(Object.keys(P.aims).map((a) => [el("b", {}, pmAimLabel(a)), ` (${P.aims[a].what.charAt(0).toLowerCase()}${P.aims[a].what.slice(1).replace(/\.$/, "")})`]), "; "), ". The mark is a description, not a verdict."),
+        el("li", {}, el("b", {}, "Where. "), "National leaders, lawmakers and governments, and in the United States the states too: governors, state lawmakers, attorneys general and state governments. Each state has its own page, linked from its promises."),
         el("li", {}, "A promise starts as not yet rated. Its status changes only with evidence of what was done, quoted from its source: ",
-          joinWith(Object.keys(P.statuses).filter((s) => s !== "open").map((s) => [el("b", {}, pmLabel(s)), ` (${P.statuses[s].what.toLowerCase().replace(/\.$/, "")})`]), "; "), "."),
+          joinWith(Object.keys(P.statuses).filter((st) => st !== "open").map((st) => [el("b", {}, pmLabel(st)), ` (${P.statuses[st].what.toLowerCase().replace(/\.$/, "")})`]), "; "), "."),
         el("li", {}, `A verdict (kept, partly kept or broken) needs sources from ${P.rules.verdict_sources} different sites. Opinion and commentary never count, and a promise is not broken because it is slow while its deadline is ahead.`),
         el("li", {}, "Overdue is worked out from the deadline they set and today’s date, so it needs no one to notice."),
         el("li", {}, `Every day the agent looks at each promise whose deadline is near or past, and at the ones checked longest ago, so each is looked at about once a week. A promise not checked for ${P.rules.stale_days} days says so.`),
@@ -2452,7 +2528,7 @@ function pagePromise(id) {
   return [
     el("p", { class: "crumbs" }, link("#/", "Map"), " / ", link("#/promises", "Promises"), " / ", link(`#/promises/${encodeURIComponent(p.who_id)}`, p.who.name)),
     el("div", { class: "page-head" },
-      el("div", { class: "pm-top" }, pmChip(p.status), pmOverdue(p), p.stale ? el("span", { class: "pm-st pm-open", title: `Not checked for more than ${PROMISES.rules.stale_days} days` }, "Not checked lately") : null),
+      el("div", { class: "pm-top" }, pmChip(p.status), pmAim(p.aim), pmOverdue(p), p.stale ? el("span", { class: "pm-st pm-open", title: `Not checked for more than ${PROMISES.rules.stale_days} days` }, "Not checked lately") : null),
       el("h1", { class: "pm-h1" }, p.promise),
       el("p", {}, pmWho(p)),
       el("div", { class: "tk-row" }, pmFollowButton(`p:${p.id}`, "this promise"),
@@ -2465,6 +2541,8 @@ function pagePromise(id) {
           el("dt", {}, "Promised"), el("dd", {}, `${fmtDate(p.made)}, ${p.where}`),
           el("dt", {}, "Deadline"), el("dd", {}, pmDeadline(p)),
           el("dt", {}, "How we will know"), el("dd", {}, p.measure),
+          PROMISES.aims[p.aim] ? [el("dt", {}, "What it is for"), el("dd", {}, el("b", {}, pmAimLabel(p.aim)), el("span", { class: "muted" }, `: ${PROMISES.aims[p.aim].what}`))] : null,
+          p.who.state ? [el("dt", {}, "Where"), el("dd", {}, link(`#/promises/in/${p.place.toLowerCase()}`, pmWhere(p)), el("span", { class: "muted" }, " (a state promise)"))] : null,
           el("dt", {}, "Status"), el("dd", {}, p.history.length && p.history[p.history.length - 1].first && p.status_since === p.added
             ? `${pmLabel(p.status)}, as found when first tracked on ${fmtDate(p.added)}` : `${pmLabel(p.status)} since ${fmtDate(p.status_since)}`),
           el("dt", {}, "Last checked"), el("dd", {}, `${fmtDate(p.last_checked)}${p.last_checked === PROMISES.as_of ? " (today)" : ""}`),
@@ -2484,11 +2562,125 @@ function pagePromise(id) {
     el("p", { class: "small faint" }, "Checked by an AI agent; no person reviews each day’s check. ", link("#/promises/how", "How promises are checked"), "."),
   ];
 }
+/* the promises tracked from a US state's governor, lawmakers and government, for the finder */
+function statePromises(code) {
+  const name = PROMISES ? pmStateName("US", code) : "";
+  const n = name ? PROMISES.promises.filter((p) => p.place === `US-${code}`).length : 0;
+  return n ? el("p", { class: "small" }, link(`#/promises/in/us-${code.toLowerCase()}`, `${n} promise${n === 1 ? "" : "s"} about AI by ${name}’s governor, state lawmakers and state government →`)) : null;
+}
 /* the promises on record for a representative the finder shows (matched by name) */
 function repPromises(m) {
   if (!PROMISES) return null;
   const ps = PROMISES.promises.filter((p) => p.who.kind === "person" && p.who.name.toLowerCase() === m.name.toLowerCase());
   return ps.length ? link(`#/promises/${encodeURIComponent(ps[0].who_id)}`, `${ps.length} promise${ps.length === 1 ? "" : "s"} about AI on record →`, "small") : null;
+}
+
+/* ---------- today: what changed, for people who come back every day ----------
+   Worked out from data the site already loads: the promise tracker (its changes, deadlines and what
+   this reader follows), the risk model (each risk's daily series and the news that moved it) and the
+   programs (deadlines). "Since your last visit" is the last day before today this browser opened the
+   site, kept in this browser only. Someone who has been here before and opens the bare address lands
+   here; the map is one click away. */
+const VISIT_KEY = "rfd-visits";
+const VISIT = (() => {
+  const today = todayIso(), iso = (x) => (typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : "");
+  let v = {};
+  try { v = JSON.parse(localStorage.getItem(VISIT_KEY) || "{}") || {}; } catch { v = {}; }
+  const day = iso(v.day), since = day === today ? iso(v.prev) : day;
+  try { localStorage.setItem(VISIT_KEY, JSON.stringify({ day: today, prev: since })); } catch { /* a private window keeps nothing */ }
+  return { since, returning: !!day };
+})();
+const isoShift = (iso, n) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const lowerFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+/* one change to a promise: added (with the status found that day), or a new status */
+function todayChange(p, e, firstStatus) {
+  const chips = e.kind === "added" ? [el("span", { class: "pm-st pm-open" }, "Now tracked"), firstStatus ? pmChip(firstStatus) : null]
+    : e.first ? [el("span", { class: "pm-st pm-open" }, "Now tracked"), pmChip(e.status)]
+    : e.from !== e.status ? [pmChip(e.from), el("span", { class: "faint", "aria-label": "became" }, "→"), pmChip(e.status)] : pmChip(e.status);
+  return el("li", { class: "today-row" },
+    el("div", { class: "pm-top" }, el("span", { class: "faint small" }, fmtDate(e.date)), chips, pmAim(p.aim)),
+    el("div", { class: "small" }, el("b", {}, p.who.name), el("span", { class: "muted" }, ` · ${p.who.role} · ${pmWhere(p)}`)),
+    el("div", { class: "today-main" }, link(`#/promise/${encodeURIComponent(p.id)}`, p.promise)),
+    e.headline ? el("div", { class: "small muted" }, e.headline) : null);
+}
+function todayPromises(P, F, from, when) {
+  if (!P) return null;
+  const by = Object.fromEntries(P.promises.map((p) => [p.id, p]));
+  const recent = P.changes.filter((e) => e.date > from && by[e.promise]);
+  /* a promise added with its status found the same day shows once */
+  const first = Object.fromEntries(recent.filter((e) => e.kind === "update" && e.first).map((e) => [e.promise, e.status]));
+  const rows = recent.filter((e) => !(e.kind === "update" && e.first));
+  const due = P.promises.filter((p) => !P.verdicts.includes(p.status) && p.days_left !== null && p.days_left <= 60).sort((a, b) => a.days_left - b.days_left);
+  const tally = Object.keys(P.aims).map((a) => { const mine = P.promises.filter((p) => p.aim === a); return { a, n: mine.length, kept: mine.filter((p) => p.status === "kept").length }; }).filter((t) => t.n);
+  return el("section", { class: "today-sec", "aria-labelledby": "td-pm" },
+    el("div", { class: "today-sec-head" }, el("h2", { id: "td-pm" }, "Promises about AI"), link("#/promises", `All ${P.promises.length} promises →`)),
+    tally.length ? el("p", { class: "small muted" }, "Kept so far: ", joinWith(tally.map((t) => `${t.kept} of ${t.n} ${lowerFirst(pmAimLabel(t.a))}`), " · "), ". ", link("#/promises", "Compare them")) : null,
+    pmSince(P, F),
+    rows.length ? el("ul", { class: "today-list" }, rows.slice(0, 8).map((e) => todayChange(by[e.promise], e, first[e.promise])))
+      : el("p", { class: "empty" }, `No promise changed ${when}. The agent checks every day.`),
+    rows.length > 8 ? el("p", { class: "small" }, link("#/promises", `And ${rows.length - 8} more →`)) : null,
+    due.length ? [el("h3", { class: "today-h3" }, "Deadlines to watch"), el("ul", { class: "today-list" }, due.slice(0, 5).map((p) => el("li", { class: "today-row" },
+      el("div", { class: "pm-top" }, pmOverdue(p) || el("span", { class: "pm-st pm-in_progress" }, `Due ${pmDays(p.days_left)}`), pmChip(p.status), pmAim(p.aim)),
+      el("div", { class: "today-main" }, el("b", {}, `${p.who.name}: `), link(`#/promise/${encodeURIComponent(p.id)}`, p.promise)))))] : null);
+}
+function todayRisk(R, from, when) {
+  if (!R) return null;
+  const at = (r, day) => { let v = r.series.length ? r.series[0][1] : r.today; for (const [d, x] of r.series) if (d <= day) v = x; return v; };
+  const news = R.risks.flatMap((r) => r.items.filter((it) => it.date > from).map((it) => ({ it, r }))).sort((a, b) => b.it.date.localeCompare(a.it.date));
+  return el("section", { class: "today-sec", "aria-labelledby": "td-rk" },
+    el("div", { class: "today-sec-head" }, el("h2", { id: "td-rk" }, "Risk, updated daily"), link("#/risk", "Every risk, with its sources →")),
+    el("p", { class: "small muted" }, `How likely each way this could go wrong is: each starts from a published forecast or survey and moves only with news an AI agent quotes. The change shown is ${when}.`),
+    el("div", { class: "rk-tiles today-risks" }, R.risks.map((r) => el("a", { class: "card rk-tile", href: `#/risk/${r.id}` },
+      el("span", { class: "rk-name" }, r.short || r.name),
+      el("span", { class: "rk-num" }, riskPct(r.today)),
+      el("span", { class: "small muted" }, riskPts(r.today - at(r, from))),
+      el("span", { class: "small faint" }, `by ${r.horizon}`)))),
+    news.length ? [el("h3", { class: "today-h3" }, "The news that moved them"), el("ul", { class: "today-list" }, news.slice(0, 6).map(({ it, r }) => el("li", { class: "today-row" },
+      el("div", { class: "pm-top" }, el("span", { class: "faint small" }, fmtDate(it.date)), el("span", { class: `rk-dir ${it.direction}` }, it.direction === "up" ? "▲" : "▼", ` ${it.size}`), el("span", { class: "small muted" }, r.short || r.name)),
+      el("div", { class: "today-main" }, link(`#/risk/${r.id}`, it.headline)))))]
+      : el("p", { class: "small faint" }, R.last_reading ? `No news moved a risk ${when}.` : "The daily news reader has not recorded anything yet, so every risk is still at its starting point."));
+}
+function todayAct() {
+  const t = todayIso();
+  const soon = (PROGRAMS ? PROGRAMS.programs : []).filter((p) => { const d = (p.dates || {}).deadline; return d && d >= t && d <= isoShift(t, 30); })
+    .sort((a, b) => a.dates.deadline.localeCompare(b.dates.deadline));
+  return el("section", { class: "today-sec", "aria-labelledby": "td-do" },
+    el("div", { class: "today-sec-head" }, el("h2", { id: "td-do" }, "Something to do")),
+    el("ul", { class: "today-do" },
+      el("li", { class: "card" }, link("#/tracks/pressure", "Write to your representatives →"), el("p", { class: "small muted" }, "Find who represents you from your location, see any promises they made about AI, and send a letter in one step.")),
+      soon.slice(0, 2).map((p) => el("li", { class: "card" }, extLink(p.url, p.name), el("p", { class: "small muted" }, `${progKind(p.kind)}, apply by ${fmtDate(p.dates.deadline)}. `, link("#/programs", "More programs")))),
+      el("li", { class: "card" }, link("#/plan", "Make a plan →"), el("p", { class: "small muted" }, "Say what you bring and how much time you have. Get what to read and one thing to do this week."))));
+}
+function pageToday() {
+  if (PROMISES === undefined || RISK === undefined) return [el("p", { class: "loading" }, "Loading…")];
+  const P = PROMISES, R = RISK;
+  const from = VISIT.since || isoShift(todayIso(), -7);
+  const when = VISIT.since ? `since your last visit on ${fmtDate(VISIT.since)}` : "in the last 7 days";
+  return [
+    el("p", { class: "crumbs" }, link("#/", "Map"), " / Today"),
+    el("div", { class: "page-head" },
+      el("p", { class: "eyebrow" }, new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })),
+      el("h1", {}, VISIT.since ? "What changed since you last looked" : "What changed this week"),
+      el("p", { class: "lede" }, "What politicians promised to do about AI and whether they are doing it, how likely each risk is, and something you can act on. AI agents check the news every day and quote every source: a status or a number moves only with evidence."),
+      el("p", { class: "small faint" }, `Showing what changed ${when}. Last check of promises: ${P && P.last_check ? fmtDate(P.last_check) : "none yet"}; of the risk news: ${R && R.last_reading ? fmtDate(R.last_reading) : "none yet"}.`)),
+    todayPromises(P, pmFollowed(), from, when),
+    todayRisk(R, from, when),
+    todayAct(),
+    el("p", { class: "small faint today-foot" }, "Everything here updates once a day. ", el("a", { href: "promises.xml", title: "Add this address to a feed reader and every change to a promise arrives there by itself" }, "Promise changes as a feed"),
+      ". When you come back to the site, this page opens first; ", link("#/", "the map"), " is one click away."),
+  ];
+}
+/* on the map: the latest change, and the way to today's page */
+function todayStrip() {
+  if (!PROMISES || !PROMISES.changes.length) return null;
+  const P = PROMISES;
+  const e = P.changes.find((x) => x.kind === "update") || P.changes[0];
+  const p = P.promises.find((q) => q.id === e.promise);
+  if (!p) return null;
+  return el("a", { class: "today-strip", href: "#/today" },
+    el("span", { class: "today-k" }, "Today"),
+    el("span", { class: "today-t" }, e.status ? pmChip(e.status) : null, " ", el("b", {}, p.who.name), `: ${e.headline || p.promise}`),
+    el("span", { class: "today-go" }, "What changed →"));
 }
 
 /* ---------- where new researchers are trained ----------
@@ -2606,7 +2798,7 @@ function pageEfforts() {
         FELLOWS ? scrollButton("fellowships", "Where new researchers are trained") : null,
         scrollButton("everyone", "Everyone")].filter(Boolean), " · "))),
     provenanceNote(),
-    el("p", { class: "pm-callout" }, el("b", {}, "Politicians’ promises. "), "What presidents, prime ministers, lawmakers and parties promised to do about AI, and whether they did it, checked every day: ",
+    el("p", { class: "pm-callout" }, el("b", {}, "Politicians’ promises. "), "What presidents, prime ministers, governors, lawmakers and parties promised to do about AI, for safety or for capabilities, and whether they did it, checked every day: ",
       link("#/promises", "Promises about AI →")),
 
     el("h2", { id: "frameworks" }, "The companies' own safety frameworks"),
@@ -4340,6 +4532,7 @@ function trackFinder(t, st) {
   const place = districtName(data, F.keys[0]);
   nodes.push(
     el("h3", { class: "tk-where" }, `Who represents ${place}`),
+    data.country === "us" ? statePromises(String(F.keys[0]).slice(0, 2).toUpperCase()) : null,
     data.country === "us" && !members.some((m) => m.chamber === "house") ? el("p", { class: "small" }, `The House seat for ${place} is vacant.`) : null,
     el("div", { class: "tk-compose" },
       el("div", { class: "tk-fields" },
@@ -4619,6 +4812,7 @@ function render() {
   else if (head === "contributors") nodes = pageContributors();
   else if (head === "community") nodes = pageCommunity();
   else if (head === "risk") nodes = pageRisk();
+  else if (head === "today") nodes = pageToday();
   else if (head === "promises") nodes = pagePromises(arg && arg !== "how" ? arg : "");
   else if (head === "promise") nodes = pagePromise(arg);
   else if (head === "tracks") nodes = arg ? pageTrack(arg) : pageTracks();
@@ -4631,13 +4825,13 @@ function render() {
   const nav = { "": "map", map: "map", need: "map", efforts: "efforts", org: "efforts", plan: "plan", programs: "plan", prizes: "warroom", support: "plan", futures: "understand", understand: "understand", question: "understand", lingo: "understand",
     warroom: "warroom", program: "warroom", frontier: "warroom", target: "warroom", step: "warroom", agent: "warroom", audits: "warroom",
     audit: "warroom", wargames: "warroom", wargame: "warroom", intel: "warroom", training: "warroom", record: "warroom", how: "warroom",
-    arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "community", contributors: "community", community: "community", tracks: "community", risk: "risk", promises: "efforts", promise: "efforts" }[head] || "";
+    arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "community", contributors: "community", community: "community", tracks: "community", risk: "today", today: "today", promises: "today", promise: "today" }[head] || "";
   document.querySelectorAll("nav a").forEach((a) => {
     if (a.dataset.nav === nav) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
   const titles = { "": "Report for Duty: what AI safety needs", understand: "Understand the debate · Report for Duty", lingo: "The lingo · Report for Duty",
-    map: "Report for Duty: what AI safety needs", efforts: "Who is working on what · Report for Duty",
+    map: "Report for Duty: what AI safety needs", efforts: "Who is working on what · Report for Duty", today: "Today · Report for Duty",
     plan: "Make a plan to help · Report for Duty", prizes: "Prizes · Report for Duty", futures: "How the future could go · Report for Duty", support: "Support · Report for Duty", programs: "Programs, grants and events · Report for Duty",
     warroom: "War room · Report for Duty", record: "The record · Report for Duty", how: "How it works · Report for Duty", join: "Join · Report for Duty", contribute: "Contribute · Report for Duty", contributors: "Who has helped · Report for Duty", community: "Community · Report for Duty", risk: "Risk, updated daily · Report for Duty", arena: "Debate arena · Report for Duty", visions: "Visions of a good future · Report for Duty",
     after: "When machines do most of the work · Report for Duty" };
@@ -4646,7 +4840,8 @@ function render() {
     arg === "timeline" ? "Timeline of alignment" : arg === "taxonomy" ? "A taxonomy of alignment across cultures" : "Aligned to what?") : head === "debate" && STATE.arena && STATE.arena.debates.find((x) => x.id === arg) ?
     `${arg}: ${STATE.arena.debates.find((x) => x.id === arg).ideas.map(ideaName).join(" vs ")}` : head === "vision" && visionOf(arg) ? visionOf(arg).title : head === "tracks" ? (trackOf(arg) ? trackOf(arg).title : "Tracks") :
     head === "promise" && promiseOf(arg) ? `${promiseOf(arg).who.name}: ${promiseOf(arg).promise}` :
-    head === "promises" ? (arg && PROMISES && PROMISES.promises.find((p) => p.who_id === arg) ? `What ${PROMISES.promises.find((p) => p.who_id === arg).who.name} promised about AI` : "Promises about AI, checked daily") : arg;
+    head === "promises" ? (arg && PROMISES && PROMISES.promises.find((p) => p.who_id === arg) ? `What ${PROMISES.promises.find((p) => p.who_id === arg).who.name} promised about AI` :
+      arg.startsWith("in/") && PROMISES ? `Promises about AI in ${arg.includes("-") ? pmPlaceName(arg.slice(3).toUpperCase()) : pmThe(arg.slice(3).toUpperCase())}` : "Promises about AI, checked daily") : arg;
   document.title = titles[head] || (named ? `${named} · Report for Duty` : "Report for Duty");
   const fix = document.getElementById("fix-link");
   if (fix) fix.href = fixUrl();
@@ -4752,5 +4947,7 @@ window.addEventListener("hashchange", () => {
   main.focus({ preventScroll: true });
   refresh();
 });
+/* someone who has been here before and opens the bare address lands on what changed */
+if (!location.hash && VISIT.returning) history.replaceState(null, "", "#/today");
 refresh();
 setInterval(() => { if (!STATIC) refresh(); }, 5000);

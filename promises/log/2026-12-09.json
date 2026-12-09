@@ -11,7 +11,16 @@
     "un-member-states-2024-ai-scientific-panel-and-global-dialogue",
     "int-bletchley-2023-state-of-the-science-report",
     "in-cabinet-2024-indiaai-10000-gpus",
-    "cn-government-2025-world-ai-cooperation-organization"
+    "cn-government-2025-world-ai-cooperation-organization",
+    "us-ca-newsom-2024-frontier-ai-catastrophic-risk-guardrails",
+    "us-ca-becerra-2026-frontier-ai-standards-shutdown-authority",
+    "us-tx-hinojosa-2026-data-center-approvals-moratorium",
+    "us-ga-bottoms-2026-statewide-data-center-pause",
+    "us-fl-desantis-2025-ai-bill-of-rights-and-data-centers",
+    "us-co-polis-2024-revise-colorado-ai-act",
+    "us-tn-lee-2024-elvis-act-ai-voice-protection",
+    "us-oh-acton-2026-conditional-data-center-moratorium",
+    "us-ny-hochul-2026-disable-ai-chatbot-features-for-kids"
   ],
   "new": [
     {
@@ -24,6 +33,7 @@
         "party": "Republican"
       },
       "promise": "Have the White House Special Advisor for AI and Crypto and the President's science adviser jointly prepare a legislative recommendation for a uniform federal AI policy framework that preempts state AI laws conflicting with the order's policy.",
+      "aim": "capabilities",
       "made": "2025-12-11",
       "where": "Executive Order 14365, Ensuring a National Policy Framework for Artificial Intelligence, section 8",
       "deadline": null,
@@ -46,10 +56,12 @@
         "name": "Kathy Hochul",
         "role": "Governor of New York",
         "country": "US",
+        "state": "NY",
         "kind": "person",
         "party": "Democratic"
       },
       "promise": "Through the Empire AI consortium, create and launch a state-of-the-art AI computing center in upstate New York for the state's leading research institutions.",
+      "aim": "capabilities",
       "made": "2024-01-08",
       "where": "Governor Hochul's 2024 State of the State proposal, announced by the Governor's office",
       "deadline": null,
@@ -75,6 +87,7 @@
         "kind": "party"
       },
       "promise": "Ensure the safe development and use of AI models by introducing binding regulation on the handful of companies developing the most powerful AI models.",
+      "aim": "safety",
       "made": "2024-06-13",
       "where": "Labour's 2024 general election manifesto",
       "deadline": null,
@@ -105,6 +118,7 @@
         "kind": "party"
       },
       "promise": "Ban the creation of sexually explicit deepfakes.",
+      "aim": "safety",
       "made": "2024-06-13",
       "where": "Labour's 2024 general election manifesto",
       "deadline": null,
@@ -130,6 +144,7 @@
         "kind": "person"
       },
       "promise": "Together with member states and partners, mobilise capital through InvestAI for European AI gigafactories, including a new European fund of 20 billion euros for AI gigafactories.",
+      "aim": "capabilities",
       "made": "2025-02-11",
       "where": "Launch of InvestAI at the AI Action Summit in Paris",
       "deadline": null,
@@ -160,6 +175,7 @@
         "kind": "government"
       },
       "promise": "Establish within the United Nations a multidisciplinary Independent International Scientific Panel on AI, and initiate within the United Nations a Global Dialogue on AI Governance.",
+      "aim": "safety",
       "made": "2024-09-22",
       "where": "Global Digital Compact, paragraph 56, adopted as an annex to the Pact for the Future",
       "deadline": null,
@@ -185,6 +201,7 @@
         "kind": "government"
       },
       "promise": "Support the development of an international, independent and inclusive 'State of the Science' report on the capabilities and risks of frontier AI, to be published ahead of the next AI safety summit.",
+      "aim": "safety",
       "made": "2023-11-02",
       "where": "Chair's statement on the 'State of the Science' report, AI Safety Summit, Bletchley Park",
       "deadline": "2024-05-21",
@@ -210,6 +227,7 @@
         "kind": "government"
       },
       "promise": "Under the IndiaAI Mission, build an AI compute ecosystem comprising AI compute infrastructure of 10,000 or more GPUs, built through public-private partnership.",
+      "aim": "capabilities",
       "made": "2024-03-07",
       "where": "Cabinet approval of the IndiaAI Mission, Press Information Bureau release",
       "deadline": null,
@@ -235,6 +253,7 @@
         "kind": "government"
       },
       "promise": "Establish a World AI Cooperation Organization, tentatively based in Shanghai, as China proposed at the 2025 World AI Conference.",
+      "aim": "both",
       "made": "2025-07-26",
       "where": "Premier Li Qiang's address opening the 2025 World AI Conference in Shanghai",
       "deadline": null,
@@ -253,6 +272,281 @@
           "url": "https://technode.com/2025/07/29/china-proposes-new-global-ai-cooperation-organization-headquarter-planned-in-shanghai/",
           "quote": "Chinese Premier Li Qiang announced China's plan to establish the World Artificial Intelligence Cooperation Organization, tentatively based in Shanghai.",
           "published": "2025-07-29"
+        }
+      ]
+    },
+    {
+      "id": "us-ca-newsom-2024-frontier-ai-catastrophic-risk-guardrails",
+      "who": {
+        "name": "Gavin Newsom",
+        "role": "Governor of California",
+        "country": "US",
+        "state": "CA",
+        "kind": "person",
+        "party": "Democratic"
+      },
+      "promise": "Work, thoughtfully and swiftly, toward a solution that protects Californians from potentially catastrophic risks of generative AI deployment, after vetoing SB 1047.",
+      "aim": "safety",
+      "made": "2024-09-29",
+      "where": "Office of the Governor statement on his veto of SB 1047 and new AI initiatives",
+      "deadline": null,
+      "deadline_note": null,
+      "measure": "Kept when California enacts a law that sets safety requirements on the developers of frontier AI models aimed at catastrophic risks.",
+      "needs": [
+        "rules",
+        "risk"
+      ],
+      "sources": [
+        {
+          "url": "https://www.gov.ca.gov/2024/09/29/governor-newsom-announces-new-initiatives-to-advance-safe-and-responsible-ai-protect-californians/",
+          "quote": "We have a responsibility to protect Californians from potentially catastrophic risks of GenAI deployment. We will thoughtfully — and swiftly — work toward a solution that is adaptable to this fast-moving technology and harnesses its potential to advance the public good.",
+          "published": "2024-09-29"
+        }
+      ]
+    },
+    {
+      "id": "us-ca-becerra-2026-frontier-ai-standards-shutdown-authority",
+      "who": {
+        "name": "Xavier Becerra",
+        "role": "Governor-elect of California, elected in November 2026; takes office in January 2027",
+        "country": "US",
+        "state": "CA",
+        "kind": "person",
+        "party": "Democratic"
+      },
+      "promise": "Move quickly with the Legislature, from January 2027, to put robust safety standards, independent verification, full incident reporting and real shutdown authority for frontier AI into California law.",
+      "aim": "safety",
+      "made": "2026-11-19",
+      "where": "Statement as governor-elect on Governor Newsom's AI safety framework, published by the Office of the Governor",
+      "deadline": null,
+      "deadline_note": null,
+      "measure": "Kept when California enacts a law giving the state mandatory safety standards for frontier AI developers, independent verification, full incident reporting and authority to order a shutdown.",
+      "needs": [
+        "rules",
+        "audit",
+        "offswitch"
+      ],
+      "sources": [
+        {
+          "url": "https://www.gov.ca.gov/2026/11/19/what-they-are-saying-leaders-from-across-the-country-celebrate-governor-newsoms-nation-leading-ai-framework/",
+          "quote": "California has the first frontier AI safety law in the country, but it does not yet have the strongest. That begins to change in January. I intend to move quickly with the legislature to put robust standards, independent verification, full incident reporting, and real shutdown authority into law.",
+          "published": "2026-11-19"
+        }
+      ]
+    },
+    {
+      "id": "us-tx-hinojosa-2026-data-center-approvals-moratorium",
+      "who": {
+        "name": "Gina Hinojosa",
+        "role": "Governor-elect of Texas, elected in November 2026 (Democratic nominee when she made it); takes office on 19 January 2027",
+        "country": "US",
+        "state": "TX",
+        "kind": "person",
+        "party": "Democratic"
+      },
+      "promise": "As governor, issue a moratorium on all data centre approvals in Texas until the Legislature passes laws to protect Texans.",
+      "aim": "costs",
+      "made": "2026-10-22",
+      "where": "Campaign video posted on X on 22 October 2026, quoted by the Texas Tribune",
+      "deadline": null,
+      "deadline_note": null,
+      "measure": "Kept when, as governor, she orders a halt to state approvals of new data centres that stays in place until the Legislature passes data centre protections.",
+      "needs": [
+        "rules",
+        "race"
+      ],
+      "sources": [
+        {
+          "url": "https://www.texastribune.org/2026/11/04/data-center-texas-pause-gina-hinojosa-governor-policies/",
+          "quote": "When I am governor I will issue a moratorium — a ban — on all data center approvals until laws can be passed by the legislature to protect Texans",
+          "published": "2026-11-04"
+        }
+      ]
+    },
+    {
+      "id": "us-ga-bottoms-2026-statewide-data-center-pause",
+      "who": {
+        "name": "Keisha Lance Bottoms",
+        "role": "Governor-elect of Georgia, elected in November 2026 (Democratic nominee when she made it); takes office on 11 January 2027",
+        "country": "US",
+        "state": "GA",
+        "kind": "person",
+        "party": "Democratic"
+      },
+      "promise": "As one of her first actions as governor, pursue a temporary statewide pause on new data centre construction in Georgia, using every tool available, which she has said will include an executive order.",
+      "aim": "costs",
+      "made": "2026-09-29",
+      "where": "Campaign press conference in Cobb County, reported by the Georgia Recorder on 29 September 2026; restated by her spokeswoman in November",
+      "deadline": null,
+      "deadline_note": null,
+      "measure": "Kept when, as governor, she puts a temporary statewide pause on new data centre construction or approvals in Georgia into effect.",
+      "needs": [
+        "rules",
+        "race"
+      ],
+      "sources": [
+        {
+          "url": "https://www.wabe.org/debate-over-data-centers-in-georgia-heats-up-governors-race/",
+          "quote": "Bottoms said temporarily pausing construction on data centers would be one of the first things she would pursue as governor, though she was unsure whether it could be accomplished through an executive order or if it had to be done legislatively. \"We're going to use every tool in the toolbox to make sure that that pause takes place statewide,\" she said.",
+          "published": "2026-09-29"
+        },
+        {
+          "url": "https://justthenews.com/nation/states/center-square/georgias-data-center-growth-continues-amid-proposed-pause",
+          "quote": "Bottoms says she will sign an executive order to pause new data center development but has not yet finalized the duration of the pause, spokeswoman Tanisha Cameron told The Center Square on Thursday.",
+          "published": "2026-11-19"
+        }
+      ]
+    },
+    {
+      "id": "us-fl-desantis-2025-ai-bill-of-rights-and-data-centers",
+      "who": {
+        "name": "Ron DeSantis",
+        "role": "Governor of Florida",
+        "country": "US",
+        "state": "FL",
+        "kind": "person",
+        "party": "Republican"
+      },
+      "promise": "Pass legislation establishing an Artificial Intelligence Bill of Rights for Floridians (data privacy, parental controls, consumer protections, limits on AI use of a person's name, image or likeness) and legislation on AI data centres.",
+      "aim": "safety",
+      "made": "2025-12-04",
+      "where": "Proposal announced in The Villages, Office of the Governor press release",
+      "deadline": null,
+      "deadline_note": null,
+      "measure": "Kept when Florida enacts both an AI Bill of Rights with those protections and a law protecting residents from the costs of hyperscale AI data centres.",
+      "needs": [
+        "rules",
+        "misuse"
+      ],
+      "sources": [
+        {
+          "url": "https://www.flgov.com/eog/news/press/2025/governor-ron-desantis-announces-proposal-citizen-bill-rights-artificial",
+          "quote": "\"Today, I proposed new legislation on artificial intelligence and AI data centers to protect Floridians' privacy, security, and quality of life,\" said Governor Ron DeSantis. \"Our AI proposal will establish an Artificial Intelligence Bill of Rights to define and safeguard Floridians' rights—including data privacy, parental controls, consumer protections, and restrictions on AI use of an individual's name, image or likeness without consent.\"",
+          "published": "2025-12-04"
+        }
+      ]
+    },
+    {
+      "id": "us-co-polis-2024-revise-colorado-ai-act",
+      "who": {
+        "name": "Jared Polis",
+        "role": "Governor of Colorado; made jointly with Attorney General Phil Weiser and Senate Majority Leader Robert Rodriguez",
+        "country": "US",
+        "state": "CO",
+        "kind": "person",
+        "party": "Democratic"
+      },
+      "promise": "Revise Colorado's 2024 AI Act (SB24-205) well before it was due to take effect in February 2026, to minimise unintended consequences: narrow it to the most high-risk systems, focus on developers rather than smaller deployers, and move from proactive disclosure to enforcement by the attorney general.",
+      "aim": "capabilities",
+      "made": "2024-06-13",
+      "where": "Joint letter by Governor Polis, Attorney General Phil Weiser and Senate Majority Leader Robert Rodriguez, June 2024",
+      "deadline": "2026-02-01",
+      "deadline_note": "\"well before the February 2026 deadline for implementation of the law\"",
+      "measure": "Kept when Colorado amends or replaces the 2024 AI Act along those lines before it takes effect.",
+      "needs": [
+        "rules"
+      ],
+      "sources": [
+        {
+          "url": "https://coloradosun.com/2024/06/14/colorado-ai-bill-revisions/",
+          "quote": "Starting today, in the lead up to the 2025 legislative session and well before the February 2026 deadline for implementation of the law, at the Governor and legislative leadership's direction, state and legislative leaders will engage in a process to revise the new law, and minimize unintended consequences associated with its implementation",
+          "published": "2024-06-14"
+        },
+        {
+          "url": "https://www.coloradopolitics.com/2024/06/17/colorado-governor-attorney-general-vow-to-revise-recently-enacted-ai-law/",
+          "quote": "finetuning the definition of AI systems to the \"most high-risk systems\"; focusing regulation on developers, rather than on smaller companies that deploy AI within third-party software; shifting from \"proactive disclosure\" to the \"traditional enforcement regime\" managed by the attorney general",
+          "published": "2024-06-17"
+        }
+      ]
+    },
+    {
+      "id": "us-tn-lee-2024-elvis-act-ai-voice-protection",
+      "who": {
+        "name": "Bill Lee",
+        "role": "Governor of Tennessee",
+        "country": "US",
+        "state": "TN",
+        "kind": "person",
+        "party": "Republican"
+      },
+      "promise": "Pass the ELVIS Act, updating Tennessee's Protection of Personal Rights law to protect the voices of songwriters, performers and music industry professionals from the misuse of artificial intelligence.",
+      "aim": "safety",
+      "made": "2024-01-10",
+      "where": "Announcement of the ELVIS Act at RCA Studio A, Nashville",
+      "deadline": null,
+      "deadline_note": null,
+      "measure": "Kept when Tennessee enacts a law protecting a person's voice from unauthorised imitation by AI.",
+      "needs": [
+        "misuse"
+      ],
+      "sources": [
+        {
+          "url": "https://www.yahoo.com/entertainment/gov-bill-lee-proposes-elvis-001540666.html",
+          "quote": "Lee said his bill will update state law to \"include protections for songwriters, performers, and music industry professionals' voice from the misuse of artificial intelligence.\"",
+          "published": "2024-01-12"
+        }
+      ]
+    },
+    {
+      "id": "us-oh-acton-2026-conditional-data-center-moratorium",
+      "who": {
+        "name": "Amy Acton",
+        "role": "Governor-elect of Ohio, elected in November 2026 (Democratic nominee when she made it); takes office in January 2027",
+        "country": "US",
+        "state": "OH",
+        "kind": "person",
+        "party": "Democratic"
+      },
+      "promise": "As governor, take immediate action and support a conditional moratorium on new data centres until they cover 100% of their utility costs, are built only with union labour, operate with full transparency and meet Ohio's environmental standards.",
+      "aim": "costs",
+      "made": "2026-07-27",
+      "where": "Campaign data centre plan, announced in a statement on 27 July 2026",
+      "deadline": null,
+      "deadline_note": null,
+      "measure": "Kept when Ohio puts in place, by law or executive action, a pause on new data centres that do not meet those conditions.",
+      "needs": [
+        "rules",
+        "race"
+      ],
+      "sources": [
+        {
+          "url": "https://www.tribtoday.com/news/local-news/2026/08/ramaswamy-acton-take-stances-on-data-centers/",
+          "quote": "take immediate action and support a conditional moratorium on data centers to ensure they cover 100% of their utility costs, exclusively built with union labor, operate with full transparency, adhere to Ohio's environmental standards, support the needs of local communities and bring jobs to former industrial areas that have been left behind",
+          "published": "2026-08-07"
+        },
+        {
+          "url": "https://wysu.org/ohio-news/2026-07-27/democrat-running-for-ohio-governor-calls-for-conditional-moratorium-on-new-data-centers",
+          "quote": "Costs are too high, and Ohio families and businesses need protection from data centers driving up costs. Ohio is open for business, but we are not up for sale. If you do not meet these conditions, we do not want you in Ohio",
+          "published": "2026-07-27"
+        }
+      ]
+    },
+    {
+      "id": "us-ny-hochul-2026-disable-ai-chatbot-features-for-kids",
+      "who": {
+        "name": "Kathy Hochul",
+        "role": "Governor of New York",
+        "country": "US",
+        "state": "NY",
+        "kind": "person",
+        "party": "Democratic"
+      },
+      "promise": "As part of her 2026 legislative package to protect children online, pass legislation disabling certain AI chatbot features for children on social media platforms.",
+      "aim": "safety",
+      "made": "2026-01-05",
+      "where": "Governor Hochul's 2026 State of the State proposals to protect kids online",
+      "deadline": null,
+      "deadline_note": null,
+      "measure": "Kept when New York enacts a law that disables or bans certain AI chatbot features for children.",
+      "needs": [
+        "misuse",
+        "rules"
+      ],
+      "sources": [
+        {
+          "url": "https://www.governor.ny.gov/news/protecting-our-kids-governor-hochul-announces-nation-leading-proposals-protect-kids-online",
+          "quote": "Disabling AI chatbot features: Disabling certain AI chatbot features on social media platforms for kids.",
+          "published": "2026-01-05"
         }
       ]
     }
@@ -417,6 +711,101 @@
           "url": "https://www.caixinglobal.com/2026-07-17/china-launches-shanghai-based-ai-governance-body-with-29-founding-nations-102465524.html",
           "quote": "The World Artificial Intelligence Cooperation Organization (WAICO) was formally established Thursday during the 2026 World Artificial Intelligence Conference.",
           "published": "2026-07-17"
+        }
+      ]
+    },
+    {
+      "promise": "us-ca-newsom-2024-frontier-ai-catastrophic-risk-guardrails",
+      "status": "kept",
+      "headline": "Newsom signed SB 53, the Transparency in Frontier Artificial Intelligence Act, on 29 September 2025",
+      "why": "A year after the SB 1047 veto, Newsom signed SB 53, which requires developers of frontier AI models to publish safety frameworks, report critical safety incidents to the state and protect whistleblowers. His office says it builds on the report of the expert group he convened after the veto.",
+      "sources": [
+        {
+          "url": "https://www.gov.ca.gov/2025/09/29/governor-newsom-signs-sb-53-advancing-californias-world-leading-artificial-intelligence-industry/",
+          "quote": "Governor Newsom today signed into law Senate Bill 53, the Transparency in Frontier Artificial Intelligence Act (TFAIA), authored by Senator Scott Wiener (D-San Francisco)",
+          "published": "2025-09-29"
+        },
+        {
+          "url": "https://statescoop.com/newsom-california-sb-53/",
+          "quote": "Newsom's signature comes nearly a year after he vetoed a more aggressive AI safety bill, SB 1047, over fears it would drive talent and investment elsewhere.",
+          "published": "2025-09-29"
+        }
+      ]
+    },
+    {
+      "promise": "us-fl-desantis-2025-ai-bill-of-rights-and-data-centers",
+      "status": "partly_kept",
+      "headline": "The data centre bill (SB 484) became law on 7 May 2026; the AI Bill of Rights passed the Senate but the House did not take it up",
+      "why": "DeSantis signed SB 484, which requires large AI data centres to pay their own utility costs rather than pass them on to other customers. The AI Bill of Rights passed the Florida Senate in March 2026, but House Speaker Daniel Perez did not bring it to the floor, and it was not passed in the regular session or the later special session.",
+      "sources": [
+        {
+          "url": "https://wusf.org/text/politics-issues/2026-05-07/desantis-signs-bill-adding-regulations-for-hyper-scale-ai-data-centers",
+          "quote": "While the data center bill passed through the Legislature, another bill containing the harsher requirements on AI companies, known as the AI Bill of Rights, was thwarted in the House.",
+          "published": "2026-05-07"
+        },
+        {
+          "url": "https://patch.com/florida/across-fl/desantis-ai-bill-rights-clears-senate-house-wont-touch-it",
+          "quote": "The Florida Senate overwhelmingly approved the DeSantis-backed \"AI Bill of Rights\" on Wednesday — but it won't matter because the Trump-aligned speaker won't bring the bill to the House floor.",
+          "published": "2026-03-05"
+        },
+        {
+          "url": "https://www.route-fifty.com/artificial-intelligence/2026/05/florida-has-new-law-regulating-ai-data-centers/413417/",
+          "quote": "AI data centers will be required to pay for their own utilities and not shift the costs to customers now that SB 484 is law.",
+          "published": "2026-05-08"
+        }
+      ]
+    },
+    {
+      "promise": "us-co-polis-2024-revise-colorado-ai-act",
+      "status": "kept",
+      "headline": "Polis signed SB26-189 on 14 May 2026, repealing and replacing the 2024 AI Act before it took effect",
+      "why": "SB26-189 replaces the 2024 law's duties for high-risk AI systems with a narrower framework for automated decision-making technology, enforced by the attorney general, from 1 January 2027. It came after the February 2026 date named in the letter, but the 2024 law's start had been postponed and it never took effect.",
+      "sources": [
+        {
+          "url": "https://www.hklaw.com/en/insights/publications/2026/05/colorado-governor-signs-sb-189",
+          "quote": "SB 189 repeals and reenacts SB 205 with meaningful changes to scope, definitions, obligations and enforcement. The revised law takes effect January 1, 2027.",
+          "published": "2026-05-18"
+        },
+        {
+          "url": "https://www.skadden.com/insights/publications/2026/06/colorado-repeals-and-replaces-its-ai-act",
+          "quote": "Colorado has repealed its landmark Artificial Intelligence Act (CAIA) before it took effect",
+          "published": "2026-06-09"
+        }
+      ]
+    },
+    {
+      "promise": "us-tn-lee-2024-elvis-act-ai-voice-protection",
+      "status": "kept",
+      "headline": "Lee signed the ELVIS Act into law on 21 March 2024",
+      "why": "The ELVIS Act adds a person's voice to the rights protected by Tennessee's Protection of Personal Rights law, covering unauthorised AI imitations of voices and likenesses. Governor Lee signed it in Nashville on 21 March 2024.",
+      "sources": [
+        {
+          "url": "https://www.rollingstone.com/music/music-news/elvis-act-tennessee-signed-ai-impersonation-1234992395",
+          "quote": "Tennessee Gov. Bill Lee signed the ELVIS Act into law on Thursday in an effort to protect musicians from unauthorized artificial intelligence deep fakes and voice clones.",
+          "published": "2024-03-21"
+        },
+        {
+          "url": "https://komonews.com/news/entertainment/inside-a-honky-tonk-tennessee-governor-signs-elvis-act-to-protect-music-industry-from-ai-nashville-artificial-intelligence-gov-bill-lee",
+          "quote": "Gov. Bill Lee signed the ELVIS Act into law Thursday. The governor signed the bill inside a Nashville honky tonk.",
+          "published": "2024-03-21"
+        }
+      ]
+    },
+    {
+      "promise": "us-ny-hochul-2026-disable-ai-chatbot-features-for-kids",
+      "status": "kept",
+      "headline": "Hochul signed a law on 28 October 2026 barring a list of AI chatbot features for users under 18",
+      "why": "The law (S.9051B/A.10379C) bars companies from offering listed AI chatbot features, such as bots that pretend to be human or encourage self-harm, to anyone under 18 or to any user whose age has not been confirmed. It covers chatbots generally, not only those on social media platforms.",
+      "sources": [
+        {
+          "url": "https://www.governor.ny.gov/news/governor-hochul-signs-nation-leading-legislation-protect-kids-ai-chatbots-and-ensure-baby",
+          "quote": "Governor Kathy Hochul today signed two bills to protect New York's kids from the growing risks of artificial intelligence chatbots and internet-connected baby monitors in their homes, nurseries and playrooms.",
+          "published": "2026-10-28"
+        },
+        {
+          "url": "https://fortune.com/2026/10/28/new-york-state-kathy-hochul-bans-ai-chatbots-romantic-baby-monitors/",
+          "quote": "The first law bars companies from offering a list of chatbot features to anyone under 18, or to any user whose age the company hasn't confirmed.",
+          "published": "2026-10-28"
         }
       ]
     }

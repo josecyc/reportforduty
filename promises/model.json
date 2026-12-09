@@ -1,5 +1,5 @@
 {
-  "_about": "The promise tracker (rfd/promises.py): what politicians, parties and governments have promised to do about AI, each promise in their own quoted words, and whether they did it. Nothing here is edited by hand day to day: each day's check (promises/log/<YYYY-MM-DD>.json, written by the daily agent following promises/AGENT.md and judged on GitHub like every other result) adds promises and records what happened to them, quoting its sources. A promise's status is the last status its evidence set; 'overdue' is worked out from its deadline. A maintainer corrects a mistake by editing the day's file that made it.",
+  "_about": "The promise tracker (rfd/promises.py): what politicians, parties and governments have promised to do about AI, each promise in their own quoted words, whether it is for AI safety, for AI capabilities or both, and whether they did it: national governments and, in the United States, states too. Nothing here is edited by hand day to day: each day's check (promises/log/<YYYY-MM-DD>.json, written by the daily agent following promises/AGENT.md and judged on GitHub like every other result) adds promises and records what happened to them, quoting its sources. A promise's status is the last status its evidence set; 'overdue' is worked out from its deadline. A maintainer corrects a mistake by editing the day's file that made it.",
   "start": "2026-12-09",
   "scope": "Promises about artificial intelligence made in public by elected officials, ministers, heads of state or government, candidates for those offices, political parties (in a manifesto or platform) and governments: to pass or repeal a law, to fund, build or regulate something, to sign or keep an international agreement, or to act by a date. Not predictions, hopes or opinions, and not promises by companies (those are in the record of efforts).",
   "statuses": {
@@ -12,18 +12,37 @@
   },
   "verdicts": ["partly_kept", "kept", "broken"],
   "kinds": {"person": "A person", "party": "A party", "government": "A government"},
+  "aims": {
+    "safety": {"label": "For safety", "what": "Makes AI safer or holds it to account: rules and limits on AI and the companies building it, testing before release, oversight, liability, protection from misuse and harm, agreements between countries about its risks."},
+    "capabilities": {"label": "For capabilities", "what": "Makes AI more powerful, cheaper or more widely used: computing power and data centres, money to build or adopt AI, or clearing rules out of its way."},
+    "both": {"label": "For both", "what": "Does both in one commitment, such as a body that both promotes AI and governs it."},
+    "costs": {"label": "On AI's costs", "what": "About what AI's build-out costs the people around it rather than how safe or capable AI is: data centres' power bills, water, land and tax breaks, and pauses on new data centres for those reasons."}
+  },
   "countries": {
     "US": "United States", "GB": "United Kingdom", "EU": "European Union", "CA": "Canada", "FR": "France", "DE": "Germany",
     "IT": "Italy", "ES": "Spain", "NL": "Netherlands", "IE": "Ireland", "SE": "Sweden", "DK": "Denmark", "FI": "Finland",
-    "PL": "Poland", "CH": "Switzerland", "NO": "Norway", "AT": "Austria", "BE": "Belgium", "PT": "Portugal",
-    "CN": "China", "JP": "Japan", "KR": "South Korea", "IN": "India", "SG": "Singapore", "TW": "Taiwan", "AU": "Australia",
-    "NZ": "New Zealand", "IL": "Israel", "AE": "United Arab Emirates", "SA": "Saudi Arabia", "BR": "Brazil", "MX": "Mexico",
-    "AR": "Argentina", "CL": "Chile", "CO": "Colombia", "ZA": "South Africa", "NG": "Nigeria", "KE": "Kenya", "RW": "Rwanda",
-    "UA": "Ukraine", "TR": "Turkey", "ID": "Indonesia", "MY": "Malaysia", "PH": "Philippines", "VN": "Vietnam", "TH": "Thailand",
-    "PK": "Pakistan", "EG": "Egypt", "RU": "Russia", "UN": "United Nations", "INT": "International"
+    "PL": "Poland", "CH": "Switzerland", "NO": "Norway", "AT": "Austria", "BE": "Belgium", "PT": "Portugal", "CN": "China",
+    "JP": "Japan", "KR": "South Korea", "IN": "India", "SG": "Singapore", "TW": "Taiwan", "AU": "Australia", "NZ": "New Zealand",
+    "IL": "Israel", "AE": "United Arab Emirates", "SA": "Saudi Arabia", "BR": "Brazil", "MX": "Mexico", "AR": "Argentina",
+    "CL": "Chile", "CO": "Colombia", "ZA": "South Africa", "NG": "Nigeria", "KE": "Kenya", "RW": "Rwanda", "UA": "Ukraine",
+    "TR": "Turkey", "ID": "Indonesia", "MY": "Malaysia", "PH": "Philippines", "VN": "Vietnam", "TH": "Thailand", "PK": "Pakistan",
+    "EG": "Egypt", "RU": "Russia", "UN": "United Nations", "INT": "International"
+  },
+  "states": {
+    "US": {
+      "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado", "CT": "Connecticut",
+      "DE": "Delaware", "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana",
+      "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana", "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts",
+      "MI": "Michigan", "MN": "Minnesota", "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada",
+      "NH": "New Hampshire", "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York", "NC": "North Carolina", "ND": "North Dakota",
+      "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina",
+      "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington",
+      "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming", "DC": "District of Columbia", "PR": "Puerto Rico"
+    }
   },
   "rules": {
     "max_new_per_day": 10,
+    "max_new_first_day": 40,
     "max_updates_per_day": 15,
     "max_checked_per_day": 300,
     "update_source_age_days": 30,
