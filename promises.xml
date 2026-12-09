@@ -9,128 +9,258 @@
   <author><name>Report for Duty</name></author>
   <entry>
     <id>tag:reportforduty.si,2026:promise/us-hochul-2024-empire-ai-computing-center/2026-12-09</id>
-    <title>In progress: Kathy Hochul: Interim Empire AI supercomputers run at the University at Buffalo; ground was broken on the permanent center on 19 November 2026</title>
+    <title>In progress: Kathy Hochul (New York): Interim Empire AI supercomputers run at the University at Buffalo; ground was broken on the permanent center on 19 November 2026</title>
     <link href="https://reportforduty.si/#/promise/us-hochul-2024-empire-ai-computing-center"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>The promise: Through the Empire AI consortium, create and launch a state-of-the-art AI computing center in upstate New York for the state&#x27;s leading research institutions. In progress (when first tracked). The state launched Empire AI Alpha in 2024, and Empire AI Beta, a 40 million dollar supercomputer, became fully operational at the University at Buffalo in August 2026. On 19 November 2026 the Governor broke ground on the permanent full-scale facility, Empire AI Gamma, which is not yet built.</summary>
+    <category term="capabilities" label="For capabilities"/>
+    <summary>For capabilities. The promise: Through the Empire AI consortium, create and launch a state-of-the-art AI computing center in upstate New York for the state&#x27;s leading research institutions. In progress (when first tracked). The state launched Empire AI Alpha in 2024, and Empire AI Beta, a 40 million dollar supercomputer, became fully operational at the University at Buffalo in August 2026. On 19 November 2026 the Governor broke ground on the permanent full-scale facility, Empire AI Gamma, which is not yet built.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/eu-von-der-leyen-2025-investai-ai-gigafactories/2026-12-09</id>
     <title>In progress: Ursula von der Leyen: EuroHPC opened the tender to select AI gigafactory consortia on 30 July 2026; selection is expected in early 2027</title>
     <link href="https://reportforduty.si/#/promise/eu-von-der-leyen-2025-investai-ai-gigafactories"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>The promise: Together with member states and partners, mobilise capital through InvestAI for European AI gigafactories, including a new European fund of 20 billion euros for AI gigafactories. In progress (when first tracked). The EuroHPC Joint Undertaking launched a call for tenders for up to seven AI gigafactories, with submissions due on 12 November 2026. The selected gigafactories are expected to begin operations within 18 months of their selection in early 2027, so none is operating yet.</summary>
+    <category term="capabilities" label="For capabilities"/>
+    <summary>For capabilities. The promise: Together with member states and partners, mobilise capital through InvestAI for European AI gigafactories, including a new European fund of 20 billion euros for AI gigafactories. In progress (when first tracked). The EuroHPC Joint Undertaking launched a call for tenders for up to seven AI gigafactories, with submissions due on 12 November 2026. The selected gigafactories are expected to begin operations within 18 months of their selection in early 2027, so none is operating yet.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/gb-labour-2024-frontier-ai-binding-regulation/2026-12-09</id>
     <title>Stalled: Labour Party: No frontier AI bill has been introduced, and the May 2026 King&#x27;s Speech did not include one</title>
     <link href="https://reportforduty.si/#/promise/gb-labour-2024-frontier-ai-binding-regulation"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>The promise: Ensure the safe development and use of AI models by introducing binding regulation on the handful of companies developing the most powerful AI models. Stalled (when first tracked). The July 2024 King&#x27;s Speech said the government would seek legislation placing requirements on developers of the most powerful AI models, but no bill followed and the May 2026 King&#x27;s Speech left it out. On 6 December 2026 Business Secretary Jonathan Reynolds suggested that forcing regulation on AI firms by law would risk the UK losing access to advanced models.</summary>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. The promise: Ensure the safe development and use of AI models by introducing binding regulation on the handful of companies developing the most powerful AI models. Stalled (when first tracked). The July 2024 King&#x27;s Speech said the government would seek legislation placing requirements on developers of the most powerful AI models, but no bill followed and the May 2026 King&#x27;s Speech left it out. On 6 December 2026 Business Secretary Jonathan Reynolds suggested that forcing regulation on AI firms by law would risk the UK losing access to advanced models.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-fl-desantis-2025-ai-bill-of-rights-and-data-centers/2026-12-09</id>
+    <title>Partly kept: Ron DeSantis (Florida): The data centre bill (SB 484) became law on 7 May 2026; the AI Bill of Rights passed the Senate but the House did not take it up</title>
+    <link href="https://reportforduty.si/#/promise/us-fl-desantis-2025-ai-bill-of-rights-and-data-centers"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. The promise: Pass legislation establishing an Artificial Intelligence Bill of Rights for Floridians (data privacy, parental controls, consumer protections, limits on AI use of a person&#x27;s name, image or likeness) and legislation on AI data centres. Partly kept (when first tracked). DeSantis signed SB 484, which requires large AI data centres to pay their own utility costs rather than pass them on to other customers. The AI Bill of Rights passed the Florida Senate in March 2026, but House Speaker Daniel Perez did not bring it to the floor, and it was not passed in the regular session or the later special session.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-tn-lee-2024-elvis-act-ai-voice-protection/2026-12-09</id>
+    <title>Kept: Bill Lee (Tennessee): Lee signed the ELVIS Act into law on 21 March 2024</title>
+    <link href="https://reportforduty.si/#/promise/us-tn-lee-2024-elvis-act-ai-voice-protection"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. The promise: Pass the ELVIS Act, updating Tennessee&#x27;s Protection of Personal Rights law to protect the voices of songwriters, performers and music industry professionals from the misuse of artificial intelligence. Kept (when first tracked). The ELVIS Act adds a person&#x27;s voice to the rights protected by Tennessee&#x27;s Protection of Personal Rights law, covering unauthorised AI imitations of voices and likenesses. Governor Lee signed it in Nashville on 21 March 2024.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/us-trump-2025-ai-preemption-legislative-recommendation/2026-12-09</id>
     <title>Kept: Donald Trump: The White House published legislative recommendations for a national AI policy framework on 20 March 2026</title>
     <link href="https://reportforduty.si/#/promise/us-trump-2025-ai-preemption-legislative-recommendation"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>The promise: Have the White House Special Advisor for AI and Crypto and the President&#x27;s science adviser jointly prepare a legislative recommendation for a uniform federal AI policy framework that preempts state AI laws conflicting with the order&#x27;s policy. Kept (when first tracked). On 20 March 2026 the White House issued a national legislative framework for AI, a non-binding set of recommendations to Congress that asks for a uniform national standard and calls for preempting state AI laws, which is what section 8 of the order called for. Congress has to act for it to become law.</summary>
+    <category term="capabilities" label="For capabilities"/>
+    <summary>For capabilities. The promise: Have the White House Special Advisor for AI and Crypto and the President&#x27;s science adviser jointly prepare a legislative recommendation for a uniform federal AI policy framework that preempts state AI laws conflicting with the order&#x27;s policy. Kept (when first tracked). On 20 March 2026 the White House issued a national legislative framework for AI, a non-binding set of recommendations to Congress that asks for a uniform national standard and calls for preempting state AI laws, which is what section 8 of the order called for. Congress has to act for it to become law.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-ca-newsom-2024-frontier-ai-catastrophic-risk-guardrails/2026-12-09</id>
+    <title>Kept: Gavin Newsom (California): Newsom signed SB 53, the Transparency in Frontier Artificial Intelligence Act, on 29 September 2025</title>
+    <link href="https://reportforduty.si/#/promise/us-ca-newsom-2024-frontier-ai-catastrophic-risk-guardrails"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. The promise: Work, thoughtfully and swiftly, toward a solution that protects Californians from potentially catastrophic risks of generative AI deployment, after vetoing SB 1047. Kept (when first tracked). A year after the SB 1047 veto, Newsom signed SB 53, which requires developers of frontier AI models to publish safety frameworks, report critical safety incidents to the state and protect whistleblowers. His office says it builds on the report of the expert group he convened after the veto.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/cn-government-2025-world-ai-cooperation-organization/2026-12-09</id>
     <title>Kept: Government of China: Twenty-nine countries signed the agreement establishing the World AI Cooperation Organization in Shanghai on 16 July 2026</title>
     <link href="https://reportforduty.si/#/promise/cn-government-2025-world-ai-cooperation-organization"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>The promise: Establish a World AI Cooperation Organization, tentatively based in Shanghai, as China proposed at the 2025 World AI Conference. Kept (when first tracked). Foreign Minister Wang Yi signed the founding agreement for China in Shanghai on 16 July 2026, with representatives of 29 countries becoming founding members. The organization is an intergovernmental body headquartered in Shanghai.</summary>
+    <category term="both" label="For both"/>
+    <summary>For both. The promise: Establish a World AI Cooperation Organization, tentatively based in Shanghai, as China proposed at the 2025 World AI Conference. Kept (when first tracked). Foreign Minister Wang Yi signed the founding agreement for China in Shanghai on 16 July 2026, with representatives of 29 countries becoming founding members. The organization is an intergovernmental body headquartered in Shanghai.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/in-cabinet-2024-indiaai-10000-gpus/2026-12-09</id>
     <title>Kept: Government of India: More than 17,000 GPUs were installed under the IndiaAI Mission by June 2025, and 22,787 had been allocated to users by February 2026</title>
     <link href="https://reportforduty.si/#/promise/in-cabinet-2024-indiaai-10000-gpus"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>The promise: Under the IndiaAI Mission, build an AI compute ecosystem comprising AI compute infrastructure of 10,000 or more GPUs, built through public-private partnership. Kept (when first tracked). IndiaAI&#x27;s chief executive said in June 2025 that 17,300 GPUs had been installed under the mission. By February 2026, 22,787 GPUs had been allocated through the IndiaAI Compute Portal, and the government says more than 38,000 have been onboarded, above the 10,000 promised.</summary>
+    <category term="capabilities" label="For capabilities"/>
+    <summary>For capabilities. The promise: Under the IndiaAI Mission, build an AI compute ecosystem comprising AI compute infrastructure of 10,000 or more GPUs, built through public-private partnership. Kept (when first tracked). IndiaAI&#x27;s chief executive said in June 2025 that 17,300 GPUs had been installed under the mission. By February 2026, 22,787 GPUs had been allocated through the IndiaAI Compute Portal, and the government says more than 38,000 have been onboarded, above the 10,000 promised.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/int-bletchley-2023-state-of-the-science-report/2026-12-09</id>
     <title>Kept: Governments at the AI Safety Summit 2023: The interim International Scientific Report on the Safety of Advanced AI was published on 17 May 2024, before the AI Seoul Summit</title>
     <link href="https://reportforduty.si/#/promise/int-bletchley-2023-state-of-the-science-report"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>The promise: Support the development of an international, independent and inclusive &#x27;State of the Science&#x27; report on the capabilities and risks of frontier AI, to be published ahead of the next AI safety summit. Kept (when first tracked). The report commissioned at Bletchley Park, chaired by Yoshua Bengio, was published in its first, interim form on 17 May 2024, the week before the AI Seoul Summit opened on 21 May 2024.</summary>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. The promise: Support the development of an international, independent and inclusive &#x27;State of the Science&#x27; report on the capabilities and risks of frontier AI, to be published ahead of the next AI safety summit. Kept (when first tracked). The report commissioned at Bletchley Park, chaired by Yoshua Bengio, was published in its first, interim form on 17 May 2024, the week before the AI Seoul Summit opened on 21 May 2024.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-co-polis-2024-revise-colorado-ai-act/2026-12-09</id>
+    <title>Kept: Jared Polis (Colorado): Polis signed SB26-189 on 14 May 2026, repealing and replacing the 2024 AI Act before it took effect</title>
+    <link href="https://reportforduty.si/#/promise/us-co-polis-2024-revise-colorado-ai-act"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="capabilities" label="For capabilities"/>
+    <summary>For capabilities. The promise: Revise Colorado&#x27;s 2024 AI Act (SB24-205) well before it was due to take effect in February 2026, to minimise unintended consequences: narrow it to the most high-risk systems, focus on developers rather than smaller deployers, and move from proactive disclosure to enforcement by the attorney general. Kept (when first tracked). SB26-189 replaces the 2024 law&#x27;s duties for high-risk AI systems with a narrower framework for automated decision-making technology, enforced by the attorney general, from 1 January 2027. It came after the February 2026 date named in the letter, but the 2024 law&#x27;s start had been postponed and it never took effect.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-ny-hochul-2026-disable-ai-chatbot-features-for-kids/2026-12-09</id>
+    <title>Kept: Kathy Hochul (New York): Hochul signed a law on 28 October 2026 barring a list of AI chatbot features for users under 18</title>
+    <link href="https://reportforduty.si/#/promise/us-ny-hochul-2026-disable-ai-chatbot-features-for-kids"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. The promise: As part of her 2026 legislative package to protect children online, pass legislation disabling certain AI chatbot features for children on social media platforms. Kept (when first tracked). The law (S.9051B/A.10379C) bars companies from offering listed AI chatbot features, such as bots that pretend to be human or encourage self-harm, to anyone under 18 or to any user whose age has not been confirmed. It covers chatbots generally, not only those on social media platforms.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/gb-labour-2024-ban-sexually-explicit-deepfakes/2026-12-09</id>
     <title>Kept: Labour Party: Offence of creating or requesting a sexually explicit deepfake of an adult without consent came into force on 6 February 2026</title>
     <link href="https://reportforduty.si/#/promise/gb-labour-2024-ban-sexually-explicit-deepfakes"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>The promise: Ban the creation of sexually explicit deepfakes. Kept (when first tracked). Section 138 of the Data (Use and Access) Act 2025 added offences of creating, or requesting the creation of, a purported intimate image of an adult without consent to the Sexual Offences Act 2003. Regulations made on 15 January 2026 brought it into force on 6 February 2026.</summary>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. The promise: Ban the creation of sexually explicit deepfakes. Kept (when first tracked). Section 138 of the Data (Use and Access) Act 2025 added offences of creating, or requesting the creation of, a purported intimate image of an adult without consent to the Sexual Offences Act 2003. Regulations made on 15 January 2026 brought it into force on 6 February 2026.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/un-member-states-2024-ai-scientific-panel-and-global-dialogue/2026-12-09</id>
     <title>Kept: UN member states: The UN set up the AI scientific panel and Global Dialogue in August 2025; the first Dialogue met in Geneva in July 2026</title>
     <link href="https://reportforduty.si/#/promise/un-member-states-2024-ai-scientific-panel-and-global-dialogue"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>The promise: Establish within the United Nations a multidisciplinary Independent International Scientific Panel on AI, and initiate within the United Nations a Global Dialogue on AI Governance. Kept (when first tracked). General Assembly resolution A/RES/79/325 of 26 August 2025 established both bodies. The Assembly appointed the panel&#x27;s 40 members in February 2026 by a vote of 117 to 2, with the United States and Paraguay voting no; the panel published a preliminary report on 1 July 2026, and the first Global Dialogue was held in Geneva on 6-7 July 2026.</summary>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. The promise: Establish within the United Nations a multidisciplinary Independent International Scientific Panel on AI, and initiate within the United Nations a Global Dialogue on AI Governance. Kept (when first tracked). General Assembly resolution A/RES/79/325 of 26 August 2025 established both bodies. The Assembly appointed the panel&#x27;s 40 members in February 2026 by a vote of 117 to 2, with the United States and Paraguay voting no; the panel published a preliminary report on 1 July 2026, and the first Global Dialogue was held in Geneva on 6-7 July 2026.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-oh-acton-2026-conditional-data-center-moratorium/added</id>
+    <title>Now tracked: Amy Acton (Ohio): As governor, take immediate action and support a conditional moratorium on new data centres until they cover 100% of their utility costs, are built only with union labour, operate with full transparency and meet Ohio&#x27;s environmental standards.</title>
+    <link href="https://reportforduty.si/#/promise/us-oh-acton-2026-conditional-data-center-moratorium"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="costs" label="On AI&#x27;s costs"/>
+    <summary>On AI&#x27;s costs. As governor, take immediate action and support a conditional moratorium on new data centres until they cover 100% of their utility costs, are built only with union labour, operate with full transparency and meet Ohio&#x27;s environmental standards. (Campaign data centre plan, announced in a statement on 27 July 2026, 2026-07-27). Kept when: Kept when Ohio puts in place, by law or executive action, a pause on new data centres that do not meet those conditions.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-tx-hinojosa-2026-data-center-approvals-moratorium/added</id>
+    <title>Now tracked: Gina Hinojosa (Texas): As governor, issue a moratorium on all data centre approvals in Texas until the Legislature passes laws to protect Texans.</title>
+    <link href="https://reportforduty.si/#/promise/us-tx-hinojosa-2026-data-center-approvals-moratorium"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="costs" label="On AI&#x27;s costs"/>
+    <summary>On AI&#x27;s costs. As governor, issue a moratorium on all data centre approvals in Texas until the Legislature passes laws to protect Texans. (Campaign video posted on X on 22 October 2026, quoted by the Texas Tribune, 2026-10-22). Kept when: Kept when, as governor, she orders a halt to state approvals of new data centres that stays in place until the Legislature passes data centre protections.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-ga-bottoms-2026-statewide-data-center-pause/added</id>
+    <title>Now tracked: Keisha Lance Bottoms (Georgia): As one of her first actions as governor, pursue a temporary statewide pause on new data centre construction in Georgia, using every tool available, which she has said will include an executive order.</title>
+    <link href="https://reportforduty.si/#/promise/us-ga-bottoms-2026-statewide-data-center-pause"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="costs" label="On AI&#x27;s costs"/>
+    <summary>On AI&#x27;s costs. As one of her first actions as governor, pursue a temporary statewide pause on new data centre construction in Georgia, using every tool available, which she has said will include an executive order. (Campaign press conference in Cobb County, reported by the Georgia Recorder on 29 September 2026; restated by her spokeswoman in November, 2026-09-29). Kept when: Kept when, as governor, she puts a temporary statewide pause on new data centre construction or approvals in Georgia into effect.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-ca-becerra-2026-frontier-ai-standards-shutdown-authority/added</id>
+    <title>Now tracked: Xavier Becerra (California): Move quickly with the Legislature, from January 2027, to put robust safety standards, independent verification, full incident reporting and real shutdown authority for frontier AI into California law.</title>
+    <link href="https://reportforduty.si/#/promise/us-ca-becerra-2026-frontier-ai-standards-shutdown-authority"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. Move quickly with the Legislature, from January 2027, to put robust safety standards, independent verification, full incident reporting and real shutdown authority for frontier AI into California law. (Statement as governor-elect on Governor Newsom&#x27;s AI safety framework, published by the Office of the Governor, 2026-11-19). Kept when: Kept when California enacts a law giving the state mandatory safety standards for frontier AI developers, independent verification, full incident reporting and authority to order a shutdown.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/us-hochul-2024-empire-ai-computing-center/added</id>
-    <title>Now tracked: Kathy Hochul: Through the Empire AI consortium, create and launch a state-of-the-art AI computing center in upstate New York for the state&#x27;s leading research institutions.</title>
+    <title>Now tracked: Kathy Hochul (New York): Through the Empire AI consortium, create and launch a state-of-the-art AI computing center in upstate New York for the state&#x27;s leading research institutions.</title>
     <link href="https://reportforduty.si/#/promise/us-hochul-2024-empire-ai-computing-center"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>Through the Empire AI consortium, create and launch a state-of-the-art AI computing center in upstate New York for the state&#x27;s leading research institutions. (Governor Hochul&#x27;s 2024 State of the State proposal, announced by the Governor&#x27;s office, 2024-01-08). Kept when: Kept when the Empire AI computing center in upstate New York is built and in use by researchers at the consortium&#x27;s institutions.</summary>
+    <category term="capabilities" label="For capabilities"/>
+    <summary>For capabilities. Through the Empire AI consortium, create and launch a state-of-the-art AI computing center in upstate New York for the state&#x27;s leading research institutions. (Governor Hochul&#x27;s 2024 State of the State proposal, announced by the Governor&#x27;s office, 2024-01-08). Kept when: Kept when the Empire AI computing center in upstate New York is built and in use by researchers at the consortium&#x27;s institutions.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/eu-von-der-leyen-2025-investai-ai-gigafactories/added</id>
     <title>Now tracked: Ursula von der Leyen: Together with member states and partners, mobilise capital through InvestAI for European AI gigafactories, including a new European fund of 20 billion euros for AI gigafactories.</title>
     <link href="https://reportforduty.si/#/promise/eu-von-der-leyen-2025-investai-ai-gigafactories"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>Together with member states and partners, mobilise capital through InvestAI for European AI gigafactories, including a new European fund of 20 billion euros for AI gigafactories. (Launch of InvestAI at the AI Action Summit in Paris, 2025-02-11). Kept when: Kept when AI gigafactories financed through InvestAI are built and operating in the EU.</summary>
+    <category term="capabilities" label="For capabilities"/>
+    <summary>For capabilities. Together with member states and partners, mobilise capital through InvestAI for European AI gigafactories, including a new European fund of 20 billion euros for AI gigafactories. (Launch of InvestAI at the AI Action Summit in Paris, 2025-02-11). Kept when: Kept when AI gigafactories financed through InvestAI are built and operating in the EU.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/gb-labour-2024-frontier-ai-binding-regulation/added</id>
     <title>Now tracked: Labour Party: Ensure the safe development and use of AI models by introducing binding regulation on the handful of companies developing the most powerful AI models.</title>
     <link href="https://reportforduty.si/#/promise/gb-labour-2024-frontier-ai-binding-regulation"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>Ensure the safe development and use of AI models by introducing binding regulation on the handful of companies developing the most powerful AI models. (Labour&#x27;s 2024 general election manifesto, 2024-06-13). Kept when: Kept when a UK law that places binding requirements on the companies developing the most powerful AI models is passed.</summary>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. Ensure the safe development and use of AI models by introducing binding regulation on the handful of companies developing the most powerful AI models. (Labour&#x27;s 2024 general election manifesto, 2024-06-13). Kept when: Kept when a UK law that places binding requirements on the companies developing the most powerful AI models is passed.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-fl-desantis-2025-ai-bill-of-rights-and-data-centers/added</id>
+    <title>Now tracked: Ron DeSantis (Florida): Pass legislation establishing an Artificial Intelligence Bill of Rights for Floridians (data privacy, parental controls, consumer protections, limits on AI use of a person&#x27;s name, image or likeness) and legislation on AI data centres.</title>
+    <link href="https://reportforduty.si/#/promise/us-fl-desantis-2025-ai-bill-of-rights-and-data-centers"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. Pass legislation establishing an Artificial Intelligence Bill of Rights for Floridians (data privacy, parental controls, consumer protections, limits on AI use of a person&#x27;s name, image or likeness) and legislation on AI data centres. (Proposal announced in The Villages, Office of the Governor press release, 2025-12-04). Kept when: Kept when Florida enacts both an AI Bill of Rights with those protections and a law protecting residents from the costs of hyperscale AI data centres.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-tn-lee-2024-elvis-act-ai-voice-protection/added</id>
+    <title>Now tracked: Bill Lee (Tennessee): Pass the ELVIS Act, updating Tennessee&#x27;s Protection of Personal Rights law to protect the voices of songwriters, performers and music industry professionals from the misuse of artificial intelligence.</title>
+    <link href="https://reportforduty.si/#/promise/us-tn-lee-2024-elvis-act-ai-voice-protection"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. Pass the ELVIS Act, updating Tennessee&#x27;s Protection of Personal Rights law to protect the voices of songwriters, performers and music industry professionals from the misuse of artificial intelligence. (Announcement of the ELVIS Act at RCA Studio A, Nashville, 2024-01-10). Kept when: Kept when Tennessee enacts a law protecting a person&#x27;s voice from unauthorised imitation by AI.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/us-trump-2025-ai-preemption-legislative-recommendation/added</id>
     <title>Now tracked: Donald Trump: Have the White House Special Advisor for AI and Crypto and the President&#x27;s science adviser jointly prepare a legislative recommendation for a uniform federal AI policy framework that preempts state AI laws conflicting with the order&#x27;s policy.</title>
     <link href="https://reportforduty.si/#/promise/us-trump-2025-ai-preemption-legislative-recommendation"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>Have the White House Special Advisor for AI and Crypto and the President&#x27;s science adviser jointly prepare a legislative recommendation for a uniform federal AI policy framework that preempts state AI laws conflicting with the order&#x27;s policy. (Executive Order 14365, Ensuring a National Policy Framework for Artificial Intelligence, section 8, 2025-12-11). Kept when: Kept when the White House publishes a legislative recommendation for a uniform federal AI policy framework that preempts conflicting state AI laws.</summary>
+    <category term="capabilities" label="For capabilities"/>
+    <summary>For capabilities. Have the White House Special Advisor for AI and Crypto and the President&#x27;s science adviser jointly prepare a legislative recommendation for a uniform federal AI policy framework that preempts state AI laws conflicting with the order&#x27;s policy. (Executive Order 14365, Ensuring a National Policy Framework for Artificial Intelligence, section 8, 2025-12-11). Kept when: Kept when the White House publishes a legislative recommendation for a uniform federal AI policy framework that preempts conflicting state AI laws.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-ca-newsom-2024-frontier-ai-catastrophic-risk-guardrails/added</id>
+    <title>Now tracked: Gavin Newsom (California): Work, thoughtfully and swiftly, toward a solution that protects Californians from potentially catastrophic risks of generative AI deployment, after vetoing SB 1047.</title>
+    <link href="https://reportforduty.si/#/promise/us-ca-newsom-2024-frontier-ai-catastrophic-risk-guardrails"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. Work, thoughtfully and swiftly, toward a solution that protects Californians from potentially catastrophic risks of generative AI deployment, after vetoing SB 1047. (Office of the Governor statement on his veto of SB 1047 and new AI initiatives, 2024-09-29). Kept when: Kept when California enacts a law that sets safety requirements on the developers of frontier AI models aimed at catastrophic risks.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/cn-government-2025-world-ai-cooperation-organization/added</id>
     <title>Now tracked: Government of China: Establish a World AI Cooperation Organization, tentatively based in Shanghai, as China proposed at the 2025 World AI Conference.</title>
     <link href="https://reportforduty.si/#/promise/cn-government-2025-world-ai-cooperation-organization"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>Establish a World AI Cooperation Organization, tentatively based in Shanghai, as China proposed at the 2025 World AI Conference. (Premier Li Qiang&#x27;s address opening the 2025 World AI Conference in Shanghai, 2025-07-26). Kept when: Kept when an intergovernmental World AI Cooperation Organization is formally established.</summary>
+    <category term="both" label="For both"/>
+    <summary>For both. Establish a World AI Cooperation Organization, tentatively based in Shanghai, as China proposed at the 2025 World AI Conference. (Premier Li Qiang&#x27;s address opening the 2025 World AI Conference in Shanghai, 2025-07-26). Kept when: Kept when an intergovernmental World AI Cooperation Organization is formally established.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/in-cabinet-2024-indiaai-10000-gpus/added</id>
     <title>Now tracked: Government of India: Under the IndiaAI Mission, build an AI compute ecosystem comprising AI compute infrastructure of 10,000 or more GPUs, built through public-private partnership.</title>
     <link href="https://reportforduty.si/#/promise/in-cabinet-2024-indiaai-10000-gpus"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>Under the IndiaAI Mission, build an AI compute ecosystem comprising AI compute infrastructure of 10,000 or more GPUs, built through public-private partnership. (Cabinet approval of the IndiaAI Mission, Press Information Bureau release, 2024-03-07). Kept when: Kept when AI compute infrastructure of 10,000 or more GPUs is in place and available to users under the IndiaAI Mission.</summary>
+    <category term="capabilities" label="For capabilities"/>
+    <summary>For capabilities. Under the IndiaAI Mission, build an AI compute ecosystem comprising AI compute infrastructure of 10,000 or more GPUs, built through public-private partnership. (Cabinet approval of the IndiaAI Mission, Press Information Bureau release, 2024-03-07). Kept when: Kept when AI compute infrastructure of 10,000 or more GPUs is in place and available to users under the IndiaAI Mission.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/int-bletchley-2023-state-of-the-science-report/added</id>
     <title>Now tracked: Governments at the AI Safety Summit 2023: Support the development of an international, independent and inclusive &#x27;State of the Science&#x27; report on the capabilities and risks of frontier AI, to be published ahead of the next AI safety summit.</title>
     <link href="https://reportforduty.si/#/promise/int-bletchley-2023-state-of-the-science-report"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>Support the development of an international, independent and inclusive &#x27;State of the Science&#x27; report on the capabilities and risks of frontier AI, to be published ahead of the next AI safety summit. (Chair&#x27;s statement on the &#x27;State of the Science&#x27; report, AI Safety Summit, Bletchley Park, 2023-11-02). Kept when: Kept when the report is published before the next AI safety summit.</summary>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. Support the development of an international, independent and inclusive &#x27;State of the Science&#x27; report on the capabilities and risks of frontier AI, to be published ahead of the next AI safety summit. (Chair&#x27;s statement on the &#x27;State of the Science&#x27; report, AI Safety Summit, Bletchley Park, 2023-11-02). Kept when: Kept when the report is published before the next AI safety summit.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-co-polis-2024-revise-colorado-ai-act/added</id>
+    <title>Now tracked: Jared Polis (Colorado): Revise Colorado&#x27;s 2024 AI Act (SB24-205) well before it was due to take effect in February 2026, to minimise unintended consequences: narrow it to the most high-risk systems, focus on developers rather than smaller deployers, and move from proactive disclosure to enforcement by the attorney general.</title>
+    <link href="https://reportforduty.si/#/promise/us-co-polis-2024-revise-colorado-ai-act"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="capabilities" label="For capabilities"/>
+    <summary>For capabilities. Revise Colorado&#x27;s 2024 AI Act (SB24-205) well before it was due to take effect in February 2026, to minimise unintended consequences: narrow it to the most high-risk systems, focus on developers rather than smaller deployers, and move from proactive disclosure to enforcement by the attorney general. (Joint letter by Governor Polis, Attorney General Phil Weiser and Senate Majority Leader Robert Rodriguez, June 2024, 2024-06-13). Kept when: Kept when Colorado amends or replaces the 2024 AI Act along those lines before it takes effect.</summary>
+  </entry>
+  <entry>
+    <id>tag:reportforduty.si,2026:promise/us-ny-hochul-2026-disable-ai-chatbot-features-for-kids/added</id>
+    <title>Now tracked: Kathy Hochul (New York): As part of her 2026 legislative package to protect children online, pass legislation disabling certain AI chatbot features for children on social media platforms.</title>
+    <link href="https://reportforduty.si/#/promise/us-ny-hochul-2026-disable-ai-chatbot-features-for-kids"/>
+    <updated>2026-12-09T12:00:00Z</updated>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. As part of her 2026 legislative package to protect children online, pass legislation disabling certain AI chatbot features for children on social media platforms. (Governor Hochul&#x27;s 2026 State of the State proposals to protect kids online, 2026-01-05). Kept when: Kept when New York enacts a law that disables or bans certain AI chatbot features for children.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/gb-labour-2024-ban-sexually-explicit-deepfakes/added</id>
     <title>Now tracked: Labour Party: Ban the creation of sexually explicit deepfakes.</title>
     <link href="https://reportforduty.si/#/promise/gb-labour-2024-ban-sexually-explicit-deepfakes"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>Ban the creation of sexually explicit deepfakes. (Labour&#x27;s 2024 general election manifesto, 2024-06-13). Kept when: Kept when creating sexually explicit deepfakes without consent is a criminal offence in force.</summary>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. Ban the creation of sexually explicit deepfakes. (Labour&#x27;s 2024 general election manifesto, 2024-06-13). Kept when: Kept when creating sexually explicit deepfakes without consent is a criminal offence in force.</summary>
   </entry>
   <entry>
     <id>tag:reportforduty.si,2026:promise/un-member-states-2024-ai-scientific-panel-and-global-dialogue/added</id>
     <title>Now tracked: UN member states: Establish within the United Nations a multidisciplinary Independent International Scientific Panel on AI, and initiate within the United Nations a Global Dialogue on AI Governance.</title>
     <link href="https://reportforduty.si/#/promise/un-member-states-2024-ai-scientific-panel-and-global-dialogue"/>
     <updated>2026-12-09T12:00:00Z</updated>
-    <summary>Establish within the United Nations a multidisciplinary Independent International Scientific Panel on AI, and initiate within the United Nations a Global Dialogue on AI Governance. (Global Digital Compact, paragraph 56, adopted as an annex to the Pact for the Future, 2024-09-22). Kept when: Kept when the UN has set up the scientific panel and convened the Global Dialogue on AI Governance.</summary>
+    <category term="safety" label="For safety"/>
+    <summary>For safety. Establish within the United Nations a multidisciplinary Independent International Scientific Panel on AI, and initiate within the United Nations a Global Dialogue on AI Governance. (Global Digital Compact, paragraph 56, adopted as an annex to the Pact for the Future, 2024-09-22). Kept when: Kept when the UN has set up the scientific panel and convened the Global Dialogue on AI Governance.</summary>
   </entry>
 </feed>
