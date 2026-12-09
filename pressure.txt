@@ -37,7 +37,9 @@ STEPS
    or an official web form). Never guess an email address.
 3. For each representative, look up what they have said or done about AI: bills, votes, statements,
    committee seats, from official records or established news organizations, with a link for each.
-   If you find nothing, say so. Never state a position you cannot link to.
+   If you find nothing, say so. Never state a position you cannot link to. Promises about AI that
+   politicians made, and what has happened to them, are tracked at https://reportforduty.si/promises.json
+   (each with its quoted source; open the source before you rely on it). A letter may ask them to keep one.
 4. Draft one letter for each representative, 120 to 250 words, plain text:
    - first, that they are a constituent, with their town and postal code;
    - one ask, stated plainly;
