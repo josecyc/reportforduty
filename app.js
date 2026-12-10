@@ -39,6 +39,7 @@ let RISK = undefined;     /* risk.json: the daily risk model, computed for today
 let FELLOWS = undefined;  /* site/fellowships.json: what AI safety fellowships offer, by theme and need (tools/fellowships.py) */
 let TRACKS = undefined;   /* site/tracks.json: step-by-step things to do, with points (pageTrack) */
 let PROMISES = undefined; /* promises.json: politicians' promises about AI and their status, as of today (rfd/promises.py) */
+let TIMELINES = undefined; /* timelines.json: when people say AI will match top experts, and the forecasts' milestones (rfd/timelines.py) */
 let lastOk = 0;
 /* A public snapshot is served as static files (mode.json says so): no desk, so missions, prizes
    and submissions point to running your own desk instead. */
@@ -1242,7 +1243,7 @@ function pageUnderstand() {
       el("p", { class: "onpage" }, "On this page: ",
         joinWith([scrollButton("steps", "The case in seven steps"), scrollButton("frame", "What it would take"),
           scrollButton("disagree", "Where people disagree"), scrollButton("read", "What to read"), link("#/book", "The book: Aligned to what?"),
-          link("#/futures", "How the future could go"), link("#/after", "When machines do most of the work"),
+          link("#/timelines", "When they say it will happen"), link("#/futures", "How the future could go"), link("#/after", "When machines do most of the work"),
           link("#/lingo", `The lingo (${nTerms} terms)`)], " · "))),
     el("h2", { id: "steps" }, "The case in seven steps"),
     el("p", { class: "muted" }, "Each step depends on the ones before it. Many people accept some steps and reject others; the step someone rejects is usually their crux."),
@@ -1317,7 +1318,8 @@ function pageQuestion(id) {
     el("div", { class: "page-head" },
       el("p", { class: "eyebrow" }, dim.group === "expect" ? "What they expect" : "What they want"),
       el("h1", { class: "h1-need" }, dim.question),
-      dim.note ? el("p", { class: "muted" }, dim.note) : null),
+      dim.note ? el("p", { class: "muted" }, dim.note) : null,
+      id === "arrival" ? el("p", {}, link("#/timelines", "See everyone’s dates on one timeline, and how they have moved →")) : null),
     dist(id, { names: true, link: false }),
     dim.points.map((pt) => {
       const who = placed.filter((r) => r.value === pt.value);
@@ -2665,6 +2667,7 @@ function pageToday() {
       el("p", { class: "small faint" }, `Showing what changed ${when}. Last check of promises: ${P && P.last_check ? fmtDate(P.last_check) : "none yet"}; of the risk news: ${R && R.last_reading ? fmtDate(R.last_reading) : "none yet"}.`)),
     todayPromises(P, pmFollowed(), from, when),
     todayRisk(R, from, when),
+    todayTimelines(TIMELINES),
     todayAct(),
     el("p", { class: "small faint today-foot" }, "Everything here updates once a day. ", el("a", { href: "promises.xml", title: "Add this address to a feed reader and every change to a promise arrives there by itself" }, "Promise changes as a feed"),
       ". When you come back to the site, this page opens first; ", link("#/", "the map"), " is one click away."),
@@ -2681,6 +2684,179 @@ function todayStrip() {
     el("span", { class: "today-k" }, "Today"),
     el("span", { class: "today-t" }, e.status ? pmChip(e.status) : null, " ", el("b", {}, p.who.name), `: ${e.headline || p.promise}`),
     el("span", { class: "today-go" }, "What changed →"));
+}
+
+/* ---------- when they say it will happen (#/timelines): timelines.json, built by rfd/timelines.py ----------
+   Each person's own words on when AI will match top human experts (from the Futuras map of views),
+   read as years on one axis; what the published forecasts say happens by when; and Situational
+   Awareness's dated predictions checked against what has happened since. */
+const TL_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const tlYM = (y) => { const yr = Math.floor(y); return `${TL_MONTHS[Math.min(11, Math.floor((y - yr) * 12 + 1e-6))]} ${yr}`; };
+const tlEnd = (y) => (y - Math.floor(y) > 0.95 ? `the end of ${Math.floor(y)}` : tlYM(y));
+const tlTip = (r) => `${r.short}, ${fmtDate(r.date)}: ${r.years.read}${r.status === "conditional" && r.condition ? ` Condition: ${r.condition}` : ""}`;
+const TL_STATUS = { happened: ["Happened", "pm-kept"], late: ["Happened, late", "pm-partly_kept"], partly: ["Partly", "pm-in_progress"], not_yet: ["Not by its date", "pm-broken"],
+  too_early: ["Not due yet", "pm-open"], unclear: ["No reliable figure", "pm-stalled"] };
+const tlChip = (s) => { const [t, c] = TL_STATUS[s] || TL_STATUS.unclear; return el("span", { class: `pm-st ${c}` }, t); };
+const tlDueYear = (due) => { const [y, m] = String(due).split("-").map(Number); return m ? y + m / 12 - 0.01 : y + 0.99; };
+
+function tlChart(T) {
+  const crowd = (T.community || []).find((c) => typeof c.year === "number");
+  const rows = T.people.map((p) => {
+    const c = p.current, gone = p.now_declines;
+    return {
+      label: p.short, muted: !!gone,
+      tag: gone ? `now declines to say (${fmtDate(gone.date)})` : c.status === "conditional" ? "if a condition holds" : c.years.read_by === "scale" ? "not yet read as years" : null,
+      tip: `${p.name}. Latest: ${tlTip(c)}${p.earlier.length ? ` Before that: ${p.earlier.map((e) => `${fmtDate(e.date)}, ${e.years.read}`).join("; ")}` : ""}`,
+      cur: Object.assign({}, c.years, { tip: tlTip(c) }),
+      earlier: p.earlier.map((e) => ({ key: e.years.key, tip: tlTip(e) })),
+    };
+  });
+  return whenChart({
+    title: "When will AI match top human experts? Each person’s latest answer",
+    sub: "Soonest first. Each person defines the milestone in their own words; hover or tap a mark to read them. Hollow dots are what they said before.",
+    rows, today: T.today, from: 2024, to: 2052,
+    refs: crowd ? [{ year: crowd.year, name: `${crowd.community} forecasters` }] : [],
+    legend: [{ cls: "lg-dot", name: "A date they gave" }, { cls: "lg-range", name: "The range their words allow" }, { cls: "lg-fade", name: "Left open" },
+      { cls: "lg-old", name: "Earlier statements" }, { cls: "lg-today", name: "Today" }].concat(crowd ? [{ cls: "lg-ref", name: `${crowd.community} forecasters’ median (${crowd.asOf})` }] : []),
+    note: ["From the Futuras map of views, as of ", fmtDate(T.views_as_of), ", which places each person by a passage from their own statement. Turning their words into years is this site’s reading (“a few short years” is read as two to four, for example); every reading is in ",
+      extLink(`${REPO_URL}/blob/main/timelines/arrival.json`, "timelines/arrival.json"), "."],
+    table: { head: ["Who", "Said", "Their words", "Read as", "Before that"],
+      rows: T.people.map((p) => [p.name, fmtDate(p.current.date), p.current.detail || p.current.summary, p.current.years.read,
+        p.earlier.map((e) => `${fmtDate(e.date)}: ${e.detail || e.summary}`).join("; ") || "–"]) },
+  });
+}
+
+function tlDue(T, max) {
+  const soon = T.due.filter((x) => x.latest && !x.passed);
+  const gone = T.due.filter((x) => x.passed).sort((a, b) => b.deadline - a.deadline);
+  const row = (x) => el("li", { class: "today-row" },
+    el("div", { class: "pm-top" },
+      x.passed ? el("span", { class: "pm-st pm-stalled" }, `Date passed: ${tlEnd(x.deadline)}`) : el("span", { class: "pm-st pm-in_progress" }, `By ${tlEnd(x.deadline)}`),
+      x.status ? tlChip(x.status) : null,
+      !x.latest ? el("span", { class: "small faint" }, "since replaced by a later statement") : null),
+    el("div", { class: "today-main" }, el("b", {}, `${x.who}: `), x.detail),
+    el("div", { class: "small faint" }, `Said ${fmtDate(x.said)} · `, extLink(x.url, x.title || "source")));
+  if (max) return soon.length ? el("ul", { class: "today-list" }, soon.slice(0, max).map(row)) : null;
+  return [
+    soon.length ? el("ul", { class: "today-list" }, soon.map(row)) : el("p", { class: "empty" }, "No dated prediction falls due before the end of next year."),
+    gone.length ? [el("h3", { class: "today-h3" }, "Passed in the last two years"), el("ul", { class: "today-list" }, gone.map(row))] : null];
+}
+
+function tlForecasts(T) {
+  const now = Math.floor(T.today);
+  const items = T.forecasts.flatMap((f) => f.claims.filter((c) => typeof c.year === "number").map((c) => ({ y: c.year, label: c.label, who: f.name, when: c.when, detail: c.detail, src: c.source })));
+  for (const c of T.community || []) if (typeof c.year === "number") items.push({ y: c.year, label: "General AI announced (community median)", who: `${c.community} forecasters`, when: c.snapshot, detail: `${c.question} As of ${c.asOf}.`, src: c.source });
+  items.sort((a, b) => a.y - b.y);
+  const years = [];
+  for (const it of items) { const y = Math.floor(it.y); if (!years.length || years[years.length - 1][0] !== y) years.push([y, []]); years[years.length - 1][1].push(it); }
+  if (!years.some(([y]) => y === now)) { const i = years.findIndex(([y]) => y > now); years.splice(i < 0 ? years.length : i, 0, [now, []]); }
+  const undated = T.forecasts.flatMap((f) => f.claims.filter((c) => typeof c.year !== "number").map((c) => ({ c, f })));
+  return [
+    el("ol", { class: "tl-years" }, years.map(([y, xs]) => el("li", { class: `tl-year${y < now ? " is-past" : y === now ? " is-now" : ""}` },
+      el("span", { class: "tl-y" }, String(y), y === now ? el("span", { class: "tl-now" }, "now") : null),
+      xs.length ? el("ul", { class: "tl-items" }, xs.map((it) => el("li", {},
+        el("div", {}, el("b", {}, it.label), el("span", { class: "muted" }, ` · ${it.who}`), el("span", { class: "faint small" }, ` · ${it.when}`)),
+        el("div", { class: "small muted" }, it.detail, " ", extLink(it.src.url, "Source"))))) : el("p", { class: "small faint" }, "No forecast milestone this year.")))),
+    undated.length ? el("p", { class: "small muted" }, "Without a date: ", joinWith(undated.map(({ c, f }) => [el("b", {}, c.label), ` (${f.name}, ${c.when.toLowerCase()})`]), "; "), ".") : null,
+    el("div", { class: "tl-cards" }, T.forecasts.map((f) => el("article", { class: "card" },
+      el("h3", {}, extLink(f.url, f.name)),
+      el("p", { class: "small faint" }, `${f.publication} · ${f.published}`),
+      f.arrival ? el("p", { class: "small" }, el("b", {}, `${f.arrival.term}: `), f.arrival.when) : f.arrivalNote ? el("p", { class: "small" }, f.arrivalNote) : null,
+      f.updates && f.updates.length ? el("p", { class: "small muted" }, el("b", {}, `Since (${f.updates[f.updates.length - 1].date}): `), f.updates[f.updates.length - 1].summary, " ", extLink(f.updates[f.updates.length - 1].source.url, "Source"))
+        : f.updateNote ? el("p", { class: "small faint" }, f.updateNote) : null,
+      f.gradings && f.gradings.length ? el("details", { class: "tl-grades" }, el("summary", { class: "small" }, `How others have graded it (${f.gradings.length})`),
+        el("ul", { class: "small" }, f.gradings.map((g) => el("li", {}, el("b", {}, `${g.by}${g.kind === "self" ? " (the authors themselves)" : ""}, ${g.date}: `), g.finding, " ", extLink(g.source.url, "Source")))))
+        : f.gradingNote ? el("p", { class: "small faint" }, f.gradingNote) : null))),
+    el("p", { class: "small faint" }, `From the Futuras record of published forecasts, as of ${fmtDate(T.forecasts_as_of)}. Every line links to its source; gradings are reported as their authors published them, with no verdict of this site’s own.`),
+  ];
+}
+
+function tlSA(T) {
+  const S = T.sa;
+  if (!S) return null;
+  const preds = S.predictions.slice().sort((a, b) => tlDueYear(a.due) - tlDueYear(b.due));
+  const n = S.counts || {};
+  const passedDue = preds.filter((p) => tlDueYear(p.due) < T.today);
+  return el("section", { class: "today-sec", id: "sa", "aria-labelledby": "tl-sa" },
+    el("div", { class: "today-sec-head" }, el("h2", { id: "tl-sa" }, "Situational Awareness, checked against what happened"), extLink(S.source.url, "Read the essay")),
+    el("p", {}, `${S.source.author}’s essay series (${fmtDate(S.source.date)}) put dates on what it expected: the size and cost of the largest training clusters, the money and power behind them, when AI would automate AI research, and when governments would step in. ${passedDue.length} of its ${preds.length} dated predictions have come due. Each status below compares what the essay said with published figures; it is not a judgment of the essay as a whole.`),
+    el("p", { class: "small" }, joinWith(Object.keys(TL_STATUS).filter((k) => n[k]).map((k) => [tlChip(k), ` ${n[k]}`]), "  ")),
+    el("ul", { class: "today-list" }, preds.map((p) => el("li", { class: "today-row" },
+      el("div", { class: "pm-top" }, el("span", { class: "small faint" }, `Due ${p.due}`), tlChip(p.status)),
+      el("div", { class: "today-main" }, p.claim),
+      el("blockquote", { class: "small" }, p.evidence, " ", extLink(p.url, "In the essay")),
+      (p.reality || []).length ? el("ul", { class: "tl-reality small" }, p.reality.map((r) => el("li", {},
+        el("span", { class: "faint" }, `${fmtDate(r.date)} · `), r.summary, " ", extLink(r.url, r.publisher || "Source")))) : null))),
+    (S.premises || []).length ? [el("h3", { class: "today-h3" }, "The trends its timeline rests on"),
+      el("ul", { class: "today-list" }, S.premises.map((p) => el("li", { class: "today-row" },
+        el("div", { class: "today-main" }, p.claim),
+        el("div", { class: "small" }, el("b", {}, "The essay: "), `${p.range ? `${p.range[0].toLocaleString()} to ${p.range[1].toLocaleString()}${p.value !== null && p.value !== undefined ? `, best guess ${p.value.toLocaleString()}` : ""}` : p.value.toLocaleString()} ${p.unit}. `, extLink(p.url, "Passage")),
+        p.current_estimate ? el("div", { class: "small" }, el("b", {}, `Latest published estimate (${fmtDate(p.current_estimate.date)}): `), `${p.current_estimate.value} ${p.current_estimate.unit}. ${p.current_estimate.summary} `, extLink(p.current_estimate.url, "Source")) : null)))] : null,
+    (S.since || []).length ? [el("h3", { class: "today-h3" }, "What the author has said since"),
+      el("ul", { class: "today-list" }, S.since.map((x) => el("li", { class: "today-row" },
+        el("div", { class: "small faint" }, `${fmtDate(x.date)} · ${x.kind}`), el("div", { class: "today-main" }, x.summary),
+        x.note ? el("div", { class: "small muted" }, x.note) : null,
+        el("div", { class: "small" }, extLink(x.url, x.title), x.reported ? [" · reported by ", extLink(x.reported.url, x.reported.publisher)] : null))))] : null,
+    (S.gradings || []).length ? [el("h3", { class: "today-h3" }, "How others have graded it"),
+      el("ul", { class: "today-list" }, S.gradings.map((g) => el("li", { class: "today-row" },
+        el("div", { class: "small faint" }, `${g.by} · ${fmtDate(g.date)}`), el("div", { class: "today-main" }, g.finding), el("div", { class: "small" }, extLink(g.url, g.title)))))] : null,
+    el("p", { class: "small faint" }, S.access_note ? `What was read: ${S.access_note}` : ""));
+}
+
+/* Situational Awareness's timeline argument, formalized in Lean (lean/ReportForDuty/Views/SituationalAwareness.lean).
+   Each line names the theorem it rests on; tests/test_timelines.py fails if a name here is not proved there. */
+const TL_LEAN_FILE = "lean/ReportForDuty/Views/SituationalAwareness.lean";
+const TL_LEAN = [
+  ["trend_short_of_jump", "The trend lines the essay cites (about 0.5 orders of magnitude a year from compute and 0.5 from better algorithms) give 4 orders of magnitude by 2027. That is half an order short of the smallest size it gives for the GPT-2 to GPT-4 jump, so its best guess of about 5 assumes faster growth than the trends."],
+  ["unhobbling_needed_at_low_end", "At the low end of the essay’s own range for 2027 (3 orders of magnitude), the date depends on “unhobbling” (turning chatbots into agents) being worth 1.5 to 3 orders of magnitude. The essay never puts a number on unhobbling."],
+  ["bridge_is_needed", "No amount of compute gets you to “able to do an AI researcher’s job” without one premise: that another jump of the same size buys the same gain in ability again (from a “smart high-schooler” upward). You can accept every number in the essay and still reject the date. That premise is where to argue."],
+  ["measured_clears_smallest_jump", "At the rates measured since (Epoch AI: training compute up about 5x a year, and the compute needed for a given result halving about every 8 months), the four years to 2027 give about 40,000x. That clears the smallest past jump (about 31,600x) and falls short of the essay’s best guess of about 100,000x. Epoch’s own uncertainty runs from under 4,100x to over 660,000x, about the same spread as the essay’s range, so the data so far neither confirms nor rules out the scaleup."],
+  ["tenfold_needs_small_bottleneck", "Compressing a decade of algorithmic progress into a year takes a tenfold speedup. By Amdahl’s law, that is impossible if more than a tenth of research waits on compute for experiments, however many automated researchers there are."],
+];
+function tlLean() {
+  return el("section", { class: "today-sec", id: "lean", "aria-labelledby": "tl-lean" },
+    el("div", { class: "today-sec-head" }, el("h2", { id: "tl-lean" }, "What a proof checker can and cannot say about a forecast"), extLink(`${REPO_URL}/blob/main/${TL_LEAN_FILE}`, "The Lean file")),
+    el("p", {}, "A forecast is an argument: premises, some arithmetic, a conclusion. Lean, a proof checker, can confirm that the conclusion follows from the premises, and show which premises carry it. It cannot say whether the premises are true; only the world can, which is what the dates above are for. Situational Awareness’s timeline is written out in Lean with each figure taken from the essay, quoted beside it. What the checked proofs show:"),
+    el("ul", { class: "today-list" }, TL_LEAN.map(([name, text]) => el("li", { class: "today-row" },
+      el("div", { class: "today-main" }, text),
+      el("div", { class: "small faint" }, "Proved as ", el("code", {}, name))))),
+    el("p", { class: "small muted" }, "Other worldviews can be written out the same way: each person’s premises as hypotheses, their dated conclusion as a theorem. Lean then shows where two people part ways: which premise one accepts and the other denies. That works for arguments with structure and numbers, like this essay or AI 2027’s models. It does not work for a bare date with no argument behind it."));
+}
+
+function pageTimelines() {
+  if (TIMELINES === undefined) return [el("p", { class: "loading" }, "Loading…")];
+  if (TIMELINES === null) return [el("div", { class: "page-head" }, el("h1", {}, "The timeline is not available right now"), el("p", {}, link("#/understand", "Back to Understand")))];
+  const T = TIMELINES;
+  const soon = T.due.filter((x) => x.latest && !x.passed).length;
+  return [
+    el("p", { class: "crumbs" }, link("#/understand", "Understand"), " / When they say it will happen"),
+    el("div", { class: "page-head" },
+      el("p", { class: "eyebrow" }, "Predictions, on the record"),
+      el("h1", {}, "When they say it will happen"),
+      el("p", { class: "lede" }, "When the people building and studying AI say it will match top human experts, and what the big published forecasts say comes next, on one timeline. Every mark is someone’s own words, linked to where they said it, so as the dates arrive anyone can check."),
+      el("p", { class: "onpage" }, "On this page: ", joinWith([scrollButton("tl-who", "Each person’s answer"), scrollButton("tl-due", `Coming due (${soon})`),
+        scrollButton("tl-fc", "The big forecasts, year by year"), T.sa ? scrollButton("sa", "Situational Awareness, checked") : null, scrollButton("lean", "What Lean can check"), link("#/question/arrival", "Every placement, in their words")].filter(Boolean), " · "))),
+    el("section", { id: "tl-who" }, tlChart(T),
+      T.declined.length ? el("p", { class: "small muted" }, "Decline to give a date: ", joinWith(T.declined.map((d) => [el("b", {}, d.name), ` (${fmtDate(d.latest.date)})`]), "; "), ".") : null),
+    el("section", { class: "today-sec", "aria-labelledby": "tl-due" },
+      el("div", { class: "today-sec-head" }, el("h2", { id: "tl-due" }, "Coming due")),
+      el("p", { class: "small muted" }, "Dates in someone’s words that fall before the end of next year, and those that passed in the last two years. A passed date is a fact about the calendar, not a verdict: most people define the milestone differently, and some gave odds, not promises."),
+      tlDue(T)),
+    el("section", { class: "today-sec", "aria-labelledby": "tl-fc" },
+      el("div", { class: "today-sec-head" }, el("h2", { id: "tl-fc" }, "The big forecasts, year by year")),
+      el("p", { class: "small muted" }, "The milestones that five published forecasts put dates on, with a forecasting community’s median for comparison. A scenario’s dates are its story, not always its authors’ best guess; each line says which."),
+      tlForecasts(T)),
+    tlSA(T),
+    tlLean(),
+  ];
+}
+/* on today's page: what falls due soon */
+function todayTimelines(T) {
+  if (!T || !T.due.some((x) => x.latest && !x.passed)) return null;
+  return el("section", { class: "today-sec", "aria-labelledby": "td-tl" },
+    el("div", { class: "today-sec-head" }, el("h2", { id: "td-tl" }, "Predictions coming due"), link("#/timelines", "When they say it will happen →")),
+    el("p", { class: "small muted" }, "What people said would happen by a date before the end of next year."),
+    tlDue(T, 4));
 }
 
 /* ---------- where new researchers are trained ----------
@@ -4813,6 +4989,7 @@ function render() {
   else if (head === "community") nodes = pageCommunity();
   else if (head === "risk") nodes = pageRisk();
   else if (head === "today") nodes = pageToday();
+  else if (head === "timelines") nodes = pageTimelines();
   else if (head === "promises") nodes = pagePromises(arg && arg !== "how" ? arg : "");
   else if (head === "promise") nodes = pagePromise(arg);
   else if (head === "tracks") nodes = arg ? pageTrack(arg) : pageTracks();
@@ -4822,7 +4999,7 @@ function render() {
   if (head !== "lingo") markTerms(main);
   updatePlanbar(head);
   window.scrollTo(0, y);
-  const nav = { "": "map", map: "map", need: "map", efforts: "efforts", org: "efforts", plan: "plan", programs: "plan", prizes: "warroom", support: "plan", futures: "understand", understand: "understand", question: "understand", lingo: "understand",
+  const nav = { "": "map", map: "map", need: "map", efforts: "efforts", org: "efforts", plan: "plan", programs: "plan", prizes: "warroom", support: "plan", futures: "understand", understand: "understand", question: "understand", lingo: "understand", timelines: "understand",
     warroom: "warroom", program: "warroom", frontier: "warroom", target: "warroom", step: "warroom", agent: "warroom", audits: "warroom",
     audit: "warroom", wargames: "warroom", wargame: "warroom", intel: "warroom", training: "warroom", record: "warroom", how: "warroom",
     arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "community", contributors: "community", community: "community", tracks: "community", risk: "today", today: "today", promises: "today", promise: "today" }[head] || "";
@@ -4834,7 +5011,7 @@ function render() {
     map: "Report for Duty: what AI safety needs", efforts: "Who is working on what · Report for Duty", today: "Today · Report for Duty",
     plan: "Make a plan to help · Report for Duty", prizes: "Prizes · Report for Duty", futures: "How the future could go · Report for Duty", support: "Support · Report for Duty", programs: "Programs, grants and events · Report for Duty",
     warroom: "War room · Report for Duty", record: "The record · Report for Duty", how: "How it works · Report for Duty", join: "Join · Report for Duty", contribute: "Contribute · Report for Duty", contributors: "Who has helped · Report for Duty", community: "Community · Report for Duty", risk: "Risk, updated daily · Report for Duty", arena: "Debate arena · Report for Duty", visions: "Visions of a good future · Report for Duty",
-    after: "When machines do most of the work · Report for Duty" };
+    after: "When machines do most of the work · Report for Duty", timelines: "When they say it will happen · Report for Duty" };
   const named = head === "need" && MAP && MAP.needs[arg] ? MAP.needs[arg].title : head === "question" && dimOf(arg) ? dimOf(arg).short :
     head === "org" && orgById(arg) ? orgById(arg).name : head === "book" ? (arg && BOOK && bookChapter(arg) ? bookChapter(arg).title :
     arg === "timeline" ? "Timeline of alignment" : arg === "taxonomy" ? "A taxonomy of alignment across cultures" : "Aligned to what?") : head === "debate" && STATE.arena && STATE.arena.debates.find((x) => x.id === arg) ?
@@ -4910,6 +5087,10 @@ async function refresh() {
       const k3 = await fetch("promises.json", { cache: "no-store" });
       PROMISES = k3.ok ? await k3.json() : null;
     }
+    if (TIMELINES === undefined) {
+      const k4 = await fetch("timelines.json", { cache: "no-store" });
+      TIMELINES = k4.ok ? await k4.json() : null;
+    }
     const route = current();
     if (route.startsWith("step/") && stepCache.get(decodeURIComponent(route.slice(5))) !== null) {
       await loadStep(decodeURIComponent(route.slice(5)));
@@ -4934,7 +5115,7 @@ async function refresh() {
 function scrollToAnchor() {
   const [head, arg] = current().split("/");
   const id = head === "understand" && arg ? arg : head === "map" && arg ? `ax-${arg}` : head === "visions" && arg ? `vm-${arg}` :
-    head === "efforts" && arg ? arg : head === "risk" && arg ? `risk-${arg}` : head === "community" && arg ? arg : head === "promises" && arg === "how" ? "how" : null;
+    head === "efforts" && arg ? arg : head === "risk" && arg ? `risk-${arg}` : head === "community" && arg ? arg : head === "promises" && arg === "how" ? "how" : head === "timelines" && arg ? arg : null;
   const t = id ? document.getElementById(id) : null;
   if (t && t.tagName === "DETAILS") t.open = true;
   if (t) t.scrollIntoView({ block: "start" });

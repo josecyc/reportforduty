@@ -213,3 +213,51 @@ function lineChart({ title, sub, series, refs = [], fmt, note, width, label }) {
   return chartFigure({ title, sub, legend: series.map((s) => ({ cls: s.cls, name: s.name })), body: el("div", { class: "lc-wrap" }, plot), note,
     table: { head, rows } });
 }
+
+/* When people say something will happen: one row per person on one axis of years. A dot is a single
+   date in their latest words, a bar the range their words allow (fading out where they leave the far
+   end open), hollow dots their earlier statements, joined by a thin line to show how far they moved.
+   A dashed line marks today; refs are dotted reference lines with a label. Dates past `to` sit in a
+   "later" band at the right edge with their year written beside them.
+   rows: [{label, href, tag, tip, muted, cur: {from, to, at, open, kind, key, tip}, earlier: [{key, tip}]}]
+   refs: [{year, name, tip}]; today, from, to: decimal years. */
+function whenChart({ title, sub, rows, refs = [], today, from, to, note, table, legend }) {
+  const band = 8;   /* percent of the track kept for dates past `to` */
+  const X = (y) => (y > to ? 100 - band / 2 : ((100 - band) * (Math.max(from, y) - from)) / (to - from));
+  const pct = (v) => `${v.toFixed(2)}%`;
+  const ticks = [];
+  for (let y = Math.ceil(from / 5) * 5; y <= to; y += 5) ticks.push(y);
+  const overlay = (axis) => [
+    today >= from && today <= to ? el("span", { class: "when-today", style: `left:${pct(X(today))}` }, axis ? el("span", { class: "when-today-k" }, "Today") : null) : null,
+    refs.map((r) => el("span", { class: "when-ref", style: `left:${pct(X(r.year))}` }, axis ? el("span", { class: "when-ref-k" }, r.name) : null)),
+    el("span", { class: "when-later" })];
+  const mark = (cls, left, tip, extra = {}) => el("span", Object.assign({ class: cls, style: `left:${pct(left)}`, title: tip, tabindex: "0", role: "img", "aria-label": tip }, extra));
+  const row = (r) => {
+    const c = r.cur;
+    const keys = [...r.earlier.map((e) => e.key), c.key].filter((k) => k !== undefined && k !== null);
+    const lo = Math.min(...keys), hi = Math.max(...keys);
+    const a = c.from !== undefined && c.from !== null ? X(c.from) : null;
+    const b = c.to !== undefined && c.to !== null ? X(c.to) : null;
+    const past = (y) => (y > to ? el("span", { class: "when-far", style: `left:${pct(X(y))}` }, c.kind === "never" ? "not foreseeable" : String(Math.floor(y))) : null);
+    return el("div", { class: `when-row${r.muted ? " is-muted" : ""}`, title: r.tip },
+      el("span", { class: "when-label" }, r.href ? el("a", { href: r.href }, r.label) : r.label, r.tag ? el("span", { class: "when-tag" }, r.tag) : null),
+      el("span", { class: "when-track" },
+        overlay(false),
+        keys.length > 1 && hi > lo ? el("span", { class: "when-path", style: `left:${pct(X(lo))};width:${pct(X(hi) - X(lo))}` }) : null,
+        a !== null && b !== null && b > a ? el("span", { class: "when-range", style: `left:${pct(a)};width:${pct(b - a)}` }) : null,
+        c.open ? el("span", { class: "when-fade", style: `left:${pct(b ?? a ?? X(c.key))}` }) : null,
+        r.earlier.map((e) => mark("when-old", X(e.key), e.tip)),
+        c.at !== undefined && c.at !== null ? mark("when-dot c-1", X(c.at), c.tip)
+          : c.kind === "never" ? mark("when-dot when-never", X(to + 1), c.tip)
+          : mark("when-hit", X(c.key), c.tip),
+        past(c.kind === "never" ? to + 1 : c.at ?? c.to ?? c.from ?? 0)));
+  };
+  const body = el("div", { class: "when" },
+    el("div", { class: "when-row when-axis", "aria-hidden": "true" },
+      el("span", { class: "when-label" }),
+      el("span", { class: "when-track" }, overlay(true),
+        ticks.map((y) => el("span", { class: "when-tick", style: `left:${pct(X(y))}` }, String(y))),
+        el("span", { class: "when-tick when-tick-later", style: `left:${pct(100 - band / 2)}` }, "Later"))),
+    rows.map(row));
+  return chartFigure({ title, sub, legend, body, note, table, cls: "when-chart" });
+}
