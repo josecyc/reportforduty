@@ -15,4 +15,4 @@ rev = "v4.37.0-rc1"
 
 [[lean_lib]]
 name = "ReportForDuty"
-globs = ["ReportForDuty", "ReportForDuty.Defs.+", "ReportForDuty.Statements.+", "ReportForDuty.Steps.+"]
+globs = ["ReportForDuty", "ReportForDuty.Defs.+", "ReportForDuty.Statements.+", "ReportForDuty.Steps.+", "ReportForDuty.Views.+"]

@@ -64,6 +64,7 @@ By hand: `python3 tools/rfd.py setup --handle you --no-lean`, then `python3 tool
 | `#/support` | Support the project: what money pays for, the rules for sponsors, and the sponsor list. Off until a sponsorship account is set in `site/support.json`. |
 | `#/org/<id>` | One organization: its framework, what it is doing (each item linked to its source and to the needs it serves), commitments, ratings, and what a reader should know. |
 | `#/question/<id>` | One Futuras question: every person's current placement with the passage it was coded from. |
+| `#/timelines` | When they say it will happen: every person on the Futuras map who has said when AI will match top human experts, drawn on one axis of years from their own words (with their earlier statements, so you can see who moved and how far), the Metaculus forecasters' median, what falls due before the end of next year, the milestones of five published forecasts year by year with how others have graded them, Situational Awareness's dated predictions checked against what happened, and what a Lean formalization of its timeline argument shows. |
 | `#/lingo` | Every term on the map in one sentence, filterable. |
 | `#/warroom` | The theaters, who is deployed, the operations log, honors. |
 
@@ -108,6 +109,8 @@ treaty regimes, then the frontier. `--theater` picks one.
 | `site/futures.json`, `rfd/media.py`, `tools/media.py` | The futures gallery: scenarios, curated works, calls for makers, the brief; submissions and the reviewer's command line. |
 | `rfd/prizes.py`, `tools/prizes.py` | Prize pledges: validation, review, winners derived from the judges' records, claim codes; the reviewer's command line. |
 | `site/support.json` | Sponsorship channels (empty until set up), what money pays for, sponsor rules, sponsors. |
+| `timelines/`, `rfd/timelines.py` | The timeline page: `from-futuras.json` (copied from a Futuras checkout by `python3 -m rfd.timelines --refresh`), `arrival.json` (each statement's words read as years, with the rules), `situational-awareness.json` (the essay's dated predictions, its trend premises and what has happened, each with its passage). `python3 -m rfd.timelines` lists what falls due and checks the files. |
+| `lean/ReportForDuty/Views/` | Forecasts written out as arguments in Lean: `SituationalAwareness.lean` proves what follows from the essay's own figures (and which premise carries the 2027 date). Build with `cd lean && lake build ReportForDuty.Views.SituationalAwareness`. |
 | `promises/`, `rfd/promises.py` | The promise tracker: `model.json` (scope, statuses, aims, countries, US states, rules) and one file a day in `log/`, written by the daily agent (`promises/AGENT.md`), judged on GitHub like other results; `python3 -m rfd.promises` lists every promise and the day's agenda, `tools/promises_check.py` runs the judge on a day's file. |
 | `site/programs.json` | 101 programs with who they suit, format, pay and current dates; status is computed from today's date in the browser. |
 | `site/efforts.json` | The record of efforts: 79 organizations, their efforts, laws and agreements, outside ratings, each with a source. |

@@ -1,0 +1,1215 @@
+{
+ "_about": "Copied from a Futuras checkout by `python3 -m rfd.timelines --refresh`; do not edit by hand. See rfd/timelines.py.",
+ "views_as_of": "2026-11-25",
+ "forecasts_as_of": "2026-12-10",
+ "question": {
+  "id": "arrival",
+  "question": "When will AI do most cognitive work at the level of top human experts?",
+  "short": "Arrival",
+  "note": "Each person's own milestone is used when it is close to this; the placement says which.",
+  "points": [
+   {
+    "value": 1,
+    "label": "By the end of 2027",
+    "short": "By 2027"
+   },
+   {
+    "value": 2,
+    "label": "2028 to 2030",
+    "short": "2028–30"
+   },
+   {
+    "value": 3,
+    "label": "2031 to 2040",
+    "short": "2031–40"
+   },
+   {
+    "value": 4,
+    "label": "After 2040, or not on any foreseeable timeline",
+    "short": "After 2040"
+   }
+  ]
+ },
+ "arrival": [
+  {
+   "statement": "aschenbrenner-2024-sa",
+   "person": "aschenbrenner",
+   "name": "Leopold Aschenbrenner",
+   "short": "Aschenbrenner",
+   "role": "Former OpenAI Superalignment researcher; author of Situational Awareness; founder of the Situational Awareness LP fund",
+   "date": "2024-06",
+   "status": "stated",
+   "value": 1,
+   "detail": "by 2027",
+   "condition": "",
+   "summary": "Expects AGI by 2027, meaning systems able to automate basically all cognitive jobs that could be done remotely.",
+   "evidence": "We are on course for AGI by 2027. These AI systems will basically be able to automate basically all cognitive jobs (think: all jobs that could be done remotely).",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/",
+   "title": "Situational Awareness: The Decade Ahead",
+   "publisher": "situational-awareness.ai",
+   "kind": "essay"
+  },
+  {
+   "statement": "ball-2025-policy",
+   "person": "ball",
+   "name": "Dean W. Ball",
+   "short": "Ball",
+   "role": "Head of Strategic Futures at OpenAI and nonresident senior fellow at the Foundation for American Innovation (per his Hyperdimensional About page, checked 2026-11-25); senior policy advisor for AI and emerging technology at the White House OSTP in 2025",
+   "date": "2025-09-18",
+   "status": "stated",
+   "value": 3,
+   "detail": "sometime between 2029 and 2035",
+   "condition": "",
+   "summary": "Guesses that transformative AI, meaning systems with long-horizon agency and continual learning, will first be built between 2029 and 2035, though he is substantially uncertain.",
+   "evidence": "My own guess is that they will be built for the first time sometime between 2029 and 2035, but I have substantial uncertainty about this.",
+   "url": "https://www.hyperdimensional.co/p/how-i-approach-ai-policy",
+   "title": "How I Approach AI Policy",
+   "publisher": "Hyperdimensional",
+   "kind": "post"
+  },
+  {
+   "statement": "ball-2025-tegmark",
+   "person": "ball",
+   "name": "Dean W. Ball",
+   "short": "Ball",
+   "role": "Head of Strategic Futures at OpenAI and nonresident senior fellow at the Foundation for American Innovation (per his Hyperdimensional About page, checked 2026-11-25); senior policy advisor for AI and emerging technology at the White House OSTP in 2025",
+   "date": "2025-11-21",
+   "status": "stated",
+   "value": 2,
+   "detail": "by roughly 2030",
+   "condition": "",
+   "summary": "Expects, by roughly 2030, an AI that has largely solved mathematics, compressed scientific progress, accelerated AI research and outperforms any human at legal reasoning and coding.",
+   "evidence": "I can imagine such a system existing. In fact, my guess is that such a system will exist by roughly 2030 without posing the kinds of risks that Max is worried about.",
+   "url": "https://lironshapira.substack.com/p/max-tegmark-vs-dean-ball-debate-ban-superintelligence",
+   "title": "Max Tegmark vs. Dean Ball: Should We BAN Superintelligence?",
+   "publisher": "Doom Debates (Liron Shapira)",
+   "kind": "interview"
+  },
+  {
+   "statement": "bengio-2022-futurology",
+   "person": "bengio",
+   "name": "Yoshua Bengio",
+   "short": "Bengio",
+   "role": "Professor at Université de Montréal; co-president and scientific director of LawZero; founder of Mila; chair of the International AI Safety Report",
+   "date": "2022-01-24",
+   "status": "declined",
+   "value": null,
+   "detail": "",
+   "condition": "",
+   "summary": "Responding to headlines that date superhuman AI, says there is no consensus on the pace of AI progress and no scientific basis for such predictions.",
+   "evidence": "Not only is there no consensus among AI researchers about the future pace of AI advances, but there is also no scientific basis for making such predictions.",
+   "url": "https://yoshuabengio.org/en/blog/superintelligence-futurology-vs-science",
+   "title": "Superintelligence: Futurology vs. Science",
+   "publisher": "yoshuabengio.org",
+   "kind": "post"
+  },
+  {
+   "statement": "bengio-2023-faq",
+   "person": "bengio",
+   "name": "Yoshua Bengio",
+   "short": "Bengio",
+   "role": "Professor at Université de Montréal; co-president and scientific director of LawZero; founder of Mila; chair of the International AI Safety Report",
+   "date": "2023-06-24",
+   "status": "stated",
+   "value": 3,
+   "detail": "95% confidence interval: 5 to 20 years (from June 2023)",
+   "condition": "",
+   "summary": "Puts superhuman intelligence 5 to 20 years away (95% interval). In the same post he says ChatGPT and GPT-4 cut his earlier horizon of 20 to 100 years.",
+   "evidence": "My current estimate places a 95% confidence interval for the time horizon of superhuman intelligence at 5 to 20 years.",
+   "url": "https://yoshuabengio.org/en/blog/faq-catastrophic-ai-risks",
+   "title": "FAQ on Catastrophic AI Risks",
+   "publisher": "yoshuabengio.org",
+   "kind": "post"
+  },
+  {
+   "statement": "bengio-2025-ted",
+   "person": "bengio",
+   "name": "Yoshua Bengio",
+   "short": "Bengio",
+   "role": "Professor at Université de Montréal; co-president and scientific director of LawZero; founder of Mila; chair of the International AI Safety Report",
+   "date": "2025-04-08",
+   "status": "stated",
+   "value": 2,
+   "detail": "about five years to reach human level (from April 2025)",
+   "condition": "",
+   "summary": "Extrapolating the trend in the length of tasks AI can complete, says AI would take about five years to reach human level in planning and agency, while stressing uncertainty.",
+   "evidence": "If you look at the curve that I showed, it would take about five years to reach human level. Of course, we don't really know what the future looks like, but we still have a bit of time.",
+   "url": "https://www.ted.com/talks/yoshua_bengio_the_catastrophic_risks_of_ai_and_a_safer_path",
+   "title": "The catastrophic risks of AI — and a safer path",
+   "publisher": "TED (TED2025)",
+   "kind": "talk"
+  },
+  {
+   "statement": "cotra-2020-bio-anchors",
+   "person": "cotra",
+   "name": "Ajeya Cotra",
+   "short": "Cotra",
+   "role": "Member of technical staff at METR and editor of the Planned Obsolescence newsletter; formerly AI timelines researcher and technical AI safety grantmaker at Open Philanthropy (now Coefficient Giving)",
+   "date": "2020-09-18",
+   "status": "stated",
+   "value": 4,
+   "detail": "median ~2050 for transformative AI; ~15% by 2036",
+   "condition": "",
+   "summary": "Her 2020 bio anchors estimate put the median for transformative AI, which she says she then pictured as AI doing almost all remote-work tasks, at about 2050, close to her own view then.",
+   "evidence": "A median of ~2050 for transformative AI (30 years from posting, 28 years from now).",
+   "url": "https://www.lesswrong.com/posts/AfH2oPHCApdKicM4m/two-year-update-on-my-personal-ai-timelines",
+   "title": "Draft report on AI timelines (Forecasting transformative AI with biological anchors)",
+   "publisher": "LessWrong / Alignment Forum (announcement post; the report sits in a Google Drive folder)",
+   "kind": "paper"
+  },
+  {
+   "statement": "cotra-2022-two-year-update",
+   "person": "cotra",
+   "name": "Ajeya Cotra",
+   "short": "Cotra",
+   "role": "Member of technical staff at METR and editor of the Planned Obsolescence newsletter; formerly AI timelines researcher and technical AI safety grantmaker at Open Philanthropy (now Coefficient Giving)",
+   "date": "2022-08-02",
+   "status": "stated",
+   "value": 3,
+   "detail": "median ~2040; ~15% by 2030; ~35% by 2036",
+   "condition": "",
+   "summary": "She moved her median for transformative AI from about 2050 to about 2040, now using a lower bar: AI that automates most ML research and engineering, which she expects to bring scientist-level AI soon after.",
+   "evidence": "A median of ~2040 (a decrease of ~10 years from 2050).",
+   "url": "https://www.lesswrong.com/posts/AfH2oPHCApdKicM4m/two-year-update-on-my-personal-ai-timelines",
+   "title": "Two-year update on my personal AI timelines",
+   "publisher": "LessWrong / Alignment Forum",
+   "kind": "post"
+  },
+  {
+   "statement": "cotra-2026-80k-crunch-time",
+   "person": "cotra",
+   "name": "Ajeya Cotra",
+   "short": "Cotra",
+   "role": "Member of technical staff at METR and editor of the Planned Obsolescence newsletter; formerly AI timelines researcher and technical AI safety grantmaker at Open Philanthropy (now Coefficient Giving)",
+   "date": "2026-02-17",
+   "status": "stated",
+   "value": 3,
+   "detail": "probably early 2030s (top-human-expert-dominating AI)",
+   "condition": "",
+   "summary": "Her modal expectation is top-human-expert-dominating AI, meaning AI better than any human expert at tasks done remotely on a computer, probably in the early 2030s.",
+   "evidence": "I think that probably in the early 2030s we are going to see what Ryan Greenblatt calls top-human-expert-dominating AI, which is an AI system that can do tasks that you can do remotely from a computer better than any human expert.",
+   "url": "https://80000hours.org/podcast/episodes/ajeya-cotra-transformative-ai-crunch-time/",
+   "title": "#235 - Ajeya Cotra on whether it's crazy that every AI company's safety plan is 'use AI to make AI safe'",
+   "publisher": "80,000 Hours Podcast (official transcript on 80000hours.org)",
+   "kind": "interview"
+  },
+  {
+   "statement": "cotra-2026-ai-accelerating-ai-research",
+   "person": "cotra",
+   "name": "Ajeya Cotra",
+   "short": "Cotra",
+   "role": "Member of technical staff at METR and editor of the Planned Obsolescence newsletter; formerly AI timelines researcher and technical AI safety grantmaker at Open Philanthropy (now Coefficient Giving)",
+   "date": "2026-11-06",
+   "status": "declined",
+   "value": null,
+   "detail": "",
+   "condition": "",
+   "summary": "Will not give bottom-line timeline forecasts because she may have seen relevant confidential information, but says a METR report on AI speeding up research at Anthropic led her to make a big update.",
+   "evidence": "Because I may have seen other confidential information that might be relevant to timelines and takeoff speeds, I will only discuss implications of public evidence rather than sharing precise bottom line forecasts.",
+   "url": "https://www.planned-obsolescence.org/p/ai-is-dramatically-accelerating-ai",
+   "title": "AI is dramatically accelerating AI research right now",
+   "publisher": "Planned Obsolescence (Substack)",
+   "kind": "post"
+  },
+  {
+   "statement": "dario-2024-molg",
+   "person": "dario",
+   "name": "Dario Amodei",
+   "short": "Amodei",
+   "role": "Co-founder and CEO of Anthropic",
+   "date": "2024-10-11",
+   "status": "stated",
+   "value": 1,
+   "detail": "as early as 2026",
+   "condition": "",
+   "summary": "Powerful AI, which he defines as smarter than a Nobel Prize winner across most fields, could arrive as soon as 2026, though it might take much longer.",
+   "evidence": "I think it could come as early as 2026, though there are also ways it could take much longer.",
+   "url": "https://darioamodei.com/essay/machines-of-loving-grace",
+   "title": "Machines of Loving Grace",
+   "publisher": "darioamodei.com",
+   "kind": "essay"
+  },
+  {
+   "statement": "dario-2025-deepseek",
+   "person": "dario",
+   "name": "Dario Amodei",
+   "short": "Amodei",
+   "role": "Co-founder and CEO of Anthropic",
+   "date": "2025-01",
+   "status": "stated",
+   "value": 1,
+   "detail": "most likely to happen in 2026-2027",
+   "condition": "",
+   "summary": "AI smarter than almost all humans at almost all things is most likely to arrive in 2026 or 2027.",
+   "evidence": "Making AI that is smarter than almost all humans at almost all things will require millions of chips, tens of billions of dollars (at least), and is most likely to happen in 2026-2027.",
+   "url": "https://darioamodei.com/post/on-deepseek-and-export-controls",
+   "title": "On DeepSeek and Export Controls",
+   "publisher": "darioamodei.com",
+   "kind": "essay"
+  },
+  {
+   "statement": "dario-2026-adolescence",
+   "person": "dario",
+   "name": "Dario Amodei",
+   "short": "Amodei",
+   "role": "Co-founder and CEO of Anthropic",
+   "date": "2026-01-26",
+   "status": "stated",
+   "value": 1,
+   "detail": "as little as 1–2 years away",
+   "condition": "",
+   "summary": "Repeats that powerful AI could be as little as one to two years away, while allowing that it could take considerably longer.",
+   "evidence": "As I wrote in Machines of Loving Grace, powerful AI could be as little as 1–2 years away, although it could also be considerably further out.",
+   "url": "https://darioamodei.com/essay/the-adolescence-of-technology",
+   "title": "The Adolescence of Technology",
+   "publisher": "darioamodei.com",
+   "kind": "essay"
+  },
+  {
+   "statement": "dario-2026-nyt-douthat",
+   "person": "dario",
+   "name": "Dario Amodei",
+   "short": "Amodei",
+   "role": "Co-founder and CEO of Anthropic",
+   "date": "2026-02-12",
+   "status": "stated",
+   "value": 1,
+   "detail": "in one or two years, and maybe it’ll be five",
+   "condition": "",
+   "summary": "Thinks a country of geniuses in a data center may arrive within one or two years, possibly five, with its spread through the economy somewhat slower.",
+   "evidence": "So I’m very bullish about the direction of the A.I. itself. I think we might have that country of geniuses in a data center in one or two years, and maybe it’ll be five, but it could happen very fast.",
+   "url": "https://web.archive.org/web/20260311145930/https://www.nytimes.com/2026/02/12/opinion/artificial-intelligence-anthropic-amodei.html",
+   "title": "Anthropic's Chief on A.I.: 'We Don't Know if the Models Are Conscious' (Interesting Times with Ross Douthat)",
+   "publisher": "The New York Times",
+   "kind": "interview"
+  },
+  {
+   "statement": "dario-2026-policy-exponential",
+   "person": "dario",
+   "name": "Dario Amodei",
+   "short": "Amodei",
+   "role": "Co-founder and CEO of Anthropic",
+   "date": "2026-06-10",
+   "status": "conditional",
+   "value": 1,
+   "detail": "a year or two",
+   "condition": "If AI scaling laws continue for a year or two longer",
+   "summary": "If scaling laws hold for another year or two, he says powerful AI, a country of geniuses in a datacenter, is likely.",
+   "evidence": "If these scaling laws continue for only a year or two longer, we are likely to get what I’ve called Powerful AI, or “a country of geniuses in a datacenter”.",
+   "url": "https://darioamodei.com/post/policy-on-the-ai-exponential",
+   "title": "Policy on the AI Exponential",
+   "publisher": "darioamodei.com",
+   "kind": "essay"
+  },
+  {
+   "statement": "hassabis-2025-lex475",
+   "person": "hassabis",
+   "name": "Demis Hassabis",
+   "short": "Hassabis",
+   "role": "Chair of Google DeepMind and Chief Scientist of Alphabet since August 2026 (previously CEO of Google DeepMind); CEO of Isomorphic Labs",
+   "date": "2025-07-23",
+   "status": "stated",
+   "value": 2,
+   "detail": "50% chance by 2030",
+   "condition": "",
+   "summary": "Puts a roughly even chance on AGI, which he defines as matching all the cognitive functions of the human brain, arriving within five years, by about 2030.",
+   "evidence": "My estimate is sort of 50% chance by in the next five years, so by 2030 let's say. So I think there's a good chance that that could happen.",
+   "url": "https://lexfridman.com/demis-hassabis-2-transcript/",
+   "title": "Demis Hassabis: Future of AI, Simulating Reality, Physics and Video Games (Lex Fridman Podcast #475)",
+   "publisher": "lexfridman.com",
+   "kind": "interview"
+  },
+  {
+   "statement": "hassabis-2026-stanford-gsb",
+   "person": "hassabis",
+   "name": "Demis Hassabis",
+   "short": "Hassabis",
+   "role": "Chair of Google DeepMind and Chief Scientist of Alphabet since August 2026 (previously CEO of Google DeepMind); CEO of Isomorphic Labs",
+   "date": "2026-06-18",
+   "status": "stated",
+   "value": 2,
+   "detail": "maybe like 20, 30 [2030] plus or minus a year",
+   "condition": "",
+   "summary": "Says AGI, the next fully general form of AI, is only a few years away, around 2030 give or take a year.",
+   "evidence": "I believe that we're only a few years away from that, maybe like 20, 30 plus or minus a year, which is astounding to think really.",
+   "url": "https://www.gsb.stanford.edu/insights/demis-hassabis-thinks-were-foothills-singularity",
+   "title": "Demis Hassabis Thinks We're in the 'Foothills of the Singularity' (conversation with Jonathan Levin, Stanford GSB, full transcript)",
+   "publisher": "Stanford Graduate School of Business",
+   "kind": "interview"
+  },
+  {
+   "statement": "hassabis-2026-frontier-framework",
+   "person": "hassabis",
+   "name": "Demis Hassabis",
+   "short": "Hassabis",
+   "role": "Chair of Google DeepMind and Chief Scientist of Alphabet since August 2026 (previously CEO of Google DeepMind); CEO of Isomorphic Labs",
+   "date": "2026-07-14",
+   "status": "stated",
+   "value": 2,
+   "detail": "probably only a few short years away",
+   "condition": "",
+   "summary": "Says AGI, defined as a system with all the cognitive capabilities of the brain, is probably only a few short years away.",
+   "evidence": "Artificial General Intelligence (AGI), a system that exhibits all the cognitive capabilities the brain has, is probably only a few short years away.",
+   "url": "https://x.com/demishassabis/status/2076957440109625718",
+   "title": "A Framework for Frontier AI and the Dawning of a New Age",
+   "publisher": "X (article by @demishassabis)",
+   "kind": "essay"
+  },
+  {
+   "statement": "hinton-2023-x-timeline",
+   "person": "hinton",
+   "name": "Geoffrey Hinton",
+   "short": "Hinton",
+   "role": "Professor emeritus at the University of Toronto; 2024 Nobel laureate in physics; left Google in 2023 to speak about AI risk",
+   "date": "2023-05-03",
+   "status": "stated",
+   "value": 3,
+   "detail": "5 to 20 years (from May 2023), 'without much confidence'",
+   "condition": "",
+   "summary": "Answering a question that cited his earlier 30-to-50-year estimate, predicts AI smarter than humans in 5 to 20 years, with little confidence.",
+   "evidence": "I now predict 5 to 20 years but without much confidence. We live in very uncertain times. It's possible that I am totally wrong about digital intelligence overtaking us.",
+   "url": "https://x.com/geoffreyhinton/status/1653687894534504451",
+   "title": "Reply on X to a question about when AI will be smarter than humans",
+   "publisher": "X (@geoffreyhinton)",
+   "kind": "post"
+  },
+  {
+   "statement": "hinton-2024-nobel-interview",
+   "person": "hinton",
+   "name": "Geoffrey Hinton",
+   "short": "Hinton",
+   "role": "Professor emeritus at the University of Toronto; 2024 Nobel laureate in physics; left Google in 2023 to speak about AI risk",
+   "date": "2024-12-06",
+   "status": "stated",
+   "value": 3,
+   "detail": "50% chance within 5 to 20 years, updated to 4 to 19 years (from December 2024)",
+   "condition": "",
+   "summary": "Gives a 50% chance that AI smarter than humans arrives within 5 to 20 years, then says that was his guess a year ago and his guess now is 4 to 19 years.",
+   "evidence": "My guess is in between five and 20 years from now, there’s a good chance, a 50% chance, we’ll get AI smarter than us.",
+   "url": "https://www.nobelprize.org/prizes/physics/2024/hinton/1925103-interview-transcript/",
+   "title": "Transcript from an interview with Geoffrey Hinton (Nobel Week)",
+   "publisher": "NobelPrize.org",
+   "kind": "interview"
+  },
+  {
+   "statement": "hinton-2025-cbs",
+   "person": "hinton",
+   "name": "Geoffrey Hinton",
+   "short": "Hinton",
+   "role": "Professor emeritus at the University of Toronto; 2024 Nobel laureate in physics; left Google in 2023 to speak about AI risk",
+   "date": "2025-04-26",
+   "status": "stated",
+   "value": 3,
+   "detail": "'a good chance it'll be here in 10 years or less' (from April 2025)",
+   "condition": "",
+   "summary": "Says AI that surpasses human intelligence in every domain has a good chance of arriving within 10 years or less, shorter than the 5 to 20 years he gave a year earlier.",
+   "evidence": "A year ago, he believed it would be five to 20 years before the arrival of AI that can surpass human intelligence in every domain. Now, he says “there’s a good chance it’ll be here in 10 years or less.”",
+   "url": "https://www.yahoo.com/news/godfather-ai-says-hes-glad-110151161.html",
+   "title": "'Godfather of AI' says he's 'glad' to be 77 because the tech probably won't take over the world in his lifetime",
+   "publisher": "Business Insider (Yahoo News copy), reporting his CBS News interview",
+   "kind": "interview"
+  },
+  {
+   "statement": "kokotajlo-2025-ai2027",
+   "person": "kokotajlo",
+   "name": "Daniel Kokotajlo",
+   "short": "Kokotajlo",
+   "role": "Executive Director of the AI Futures Project; former governance researcher at OpenAI",
+   "date": "2025-04-03",
+   "status": "stated",
+   "value": 2,
+   "detail": "2027 modal; medians ranged from 2028 to 2032",
+   "condition": "",
+   "summary": "The authors present 2027 as their single most likely year for AGI, with their individual median AGI dates falling between 2028 and 2032.",
+   "evidence": "Specifically, our medians ranged from 2028 to 2032. When AI 2027 was first published we explained this in Footnote 1 as above, but to make our views more clear we have added a clarification to the foreword text.",
+   "url": "https://ai-2027.com/footnotes",
+   "title": "AI 2027",
+   "publisher": "ai-2027.com (AI Futures Project)",
+   "kind": "scenario"
+  },
+  {
+   "statement": "kokotajlo-2026-clarifying-timelines",
+   "person": "kokotajlo",
+   "name": "Daniel Kokotajlo",
+   "short": "Kokotajlo",
+   "role": "Executive Director of the AI Futures Project; former governance researcher at OpenAI",
+   "date": "2026-01-27",
+   "status": "stated",
+   "value": 2,
+   "detail": "around 2030 (Nov 2025); Dec 2030 (2030.95) as of Jan 2026",
+   "condition": "",
+   "summary": "His AGI median, 2028 when AI 2027 came out, had moved to around 2030 by late 2025 and to December 2030 by January 2026.",
+   "evidence": "Nov 2025: 2030. “Yep! Things seem to be going somewhat slower than the AI 2027 scenario. Our timelines were longer than 2027 when we published and now they are a bit longer still; ‘around 2030, lots of uncertainty though’ is what I say these days.”",
+   "url": "https://blog.aifutures.org/p/clarifying-how-our-ai-timelines-forecasts",
+   "title": "Clarifying how our AI timelines forecasts have changed since AI 2027",
+   "publisher": "AI Futures Project blog (blog.aifutures.org)",
+   "kind": "post"
+  },
+  {
+   "statement": "kokotajlo-2026-q35-timelines-update",
+   "person": "kokotajlo",
+   "name": "Daniel Kokotajlo",
+   "short": "Kokotajlo",
+   "role": "Executive Director of the AI Futures Project; former governance researcher at OpenAI",
+   "date": "2026-11-10",
+   "status": "stated",
+   "value": 1,
+   "detail": "Sep 2027 (from late 2028)",
+   "condition": "",
+   "summary": "After METR's estimate of AI-driven acceleration, his median for TED-AI (AI better than top human experts at virtually all tasks) moved to September 2027.",
+   "evidence": "Median AGI (TED-AI) forecasts by AI 2027 authors over time, updated from the August 2026 version in our blog post. The Nov 2026 points are the TED-AI medians from \"Overall forecasts\" above, after METR's estimate of ~1.7x AI-attributable acceleration: Daniel Sep 2027 (from late 2028)",
+   "url": "https://blog.aifutures.org/p/q35-timelines-update-looks-like-the",
+   "title": "Q3.5 Timelines Update: Looks Like the Intelligence Explosion Will Happen in 2027 After All",
+   "publisher": "AI Futures Project blog (blog.aifutures.org)",
+   "kind": "post"
+  },
+  {
+   "statement": "kurzweil-2024-observer-interview",
+   "person": "kurzweil",
+   "name": "Ray Kurzweil",
+   "short": "Kurzweil",
+   "role": "Futurist and inventor; Principal Researcher and AI Visionary at Google (as of 2024); author of The Singularity Is Nearer (2024)",
+   "date": "2024-06-29",
+   "status": "stated",
+   "value": 2,
+   "detail": "2029",
+   "condition": "",
+   "summary": "Expects human-level AI, matching the most skilled humans in a domain, to be reached in most respects by 2029, with AGI at the same time; allows a few years' lag in a few top skills.",
+   "evidence": "Human-level intelligence generally means AI that has reached the ability of the most skilled humans in a particular domain and by 2029 that will be achieved in most respects.",
+   "url": "https://uk.finance.yahoo.com/news/ai-scientist-ray-kurzweil-going-150002858.html",
+   "title": "AI scientist Ray Kurzweil: 'We are going to expand intelligence a millionfold by 2045'",
+   "publisher": "The Observer (read via Yahoo syndication; theguardian.com returned 403)",
+   "kind": "interview"
+  },
+  {
+   "statement": "kurzweil-2026-moonshots",
+   "person": "kurzweil",
+   "name": "Ray Kurzweil",
+   "short": "Kurzweil",
+   "role": "Futurist and inventor; Principal Researcher and AI Visionary at Google (as of 2024); author of The Singularity Is Nearer (2024)",
+   "date": "2026-06-04",
+   "status": "stated",
+   "value": 2,
+   "detail": "opened around 2026 and runs through 2029",
+   "condition": "",
+   "summary": "As reported by the host, reaffirms AGI by 2029, expecting a three-year window from about 2026 in which people disagree over whether AGI has arrived; still dates the Singularity to 2045.",
+   "evidence": "He also acknowledged something the AI community loves to fight about: “People would have slightly different definitions of AGI. So there’d be a three-year period where people would predict AGI is here.” That window, he says, opened around 2026 and runs through 2029.",
+   "url": "https://metatrends.substack.com/p/this-week-on-moonshots-ray-kurzweil",
+   "title": "This Week on Moonshots: Ray Kurzweil",
+   "publisher": "Metatrends (Peter H. Diamandis)",
+   "kind": "interview"
+  },
+  {
+   "statement": "lecun-2025-aiforgood",
+   "person": "lecun",
+   "name": "Yann LeCun",
+   "short": "LeCun",
+   "role": "Executive chairman of AMI Labs (Advanced Machine Intelligence) and NYU professor; Meta's chief AI scientist until he left at the end of 2025",
+   "date": "2025-07-08",
+   "status": "stated",
+   "value": 3,
+   "detail": "possibly within the next decade; no less than five years to be on a good path; could be 10 or more, probably more",
+   "condition": "",
+   "summary": "Expects systems matching or surpassing humans in nearly all domains possibly within a decade, but says ten years or more is more likely than less.",
+   "evidence": "that may arrive fairly soon, possibly within the next decade. The absolute shortest time I can imagine for at least being on a good path to reaching human-level intelligence is no less than five years. It could be 10, it could be more. It's probably more",
+   "url": "https://dig.watch/event/ai-for-good-global-summit-2025/steering-the-future-of-ai/",
+   "title": "Steering the future of AI (AI for Good Global Summit 2025, in conversation with Nicholas Thompson)",
+   "publisher": "Digital Watch Observatory (session transcript)",
+   "kind": "talk"
+  },
+  {
+   "statement": "lecun-2026-brown-lecture",
+   "person": "lecun",
+   "name": "Yann LeCun",
+   "short": "LeCun",
+   "role": "Executive chairman of AMI Labs (Advanced Machine Intelligence) and NYU professor; Meta's chief AI scientist until he left at the end of 2025",
+   "date": "2026-04-01",
+   "status": "stated",
+   "value": 3,
+   "detail": "at the very best, on a good path but not yet at human intelligence within five years",
+   "condition": "",
+   "summary": "Says that at the very best, in five years we may know we are on the right path to human-level intelligence, not have it, and it is likely much harder than expected.",
+   "evidence": "“At the very best, we might be convinced that we're on a good path towards human intelligence — but not yet at human intelligence — within five years,” he said. “But it's going to take a while, and it's almost certainly much harder than we think,",
+   "url": "https://www.brown.edu/news/2026-04-01/yann-lecun-artificial-intelligence-pioneer",
+   "title": "In lecture at Brown, Yann LeCun discusses a new approach to AI",
+   "publisher": "Brown University",
+   "kind": "talk"
+  },
+  {
+   "statement": "marcus-2023-senate",
+   "person": "marcus",
+   "name": "Gary Marcus",
+   "short": "Marcus",
+   "role": "Cognitive scientist, Professor Emeritus at NYU; author of Taming Silicon Valley (2024) and the Marcus on AI newsletter",
+   "date": "2023-05-16",
+   "status": "stated",
+   "value": 4,
+   "detail": "maybe let's say it's 50 years",
+   "condition": "",
+   "summary": "Marcus told senators AGI is not close and, offhand, put it at maybe 50 years away, adding it would then have profound effects on labor.",
+   "evidence": "But when we get to AGI, or artificial general intelligence, maybe let's say it's 50 years, that really is going to have, I think, profound effects on labor.",
+   "url": "https://www.govinfo.gov/content/pkg/CHRG-118shrg52706/html/CHRG-118shrg52706.htm",
+   "title": "Oversight of A.I.: Rules for Artificial Intelligence (Senate Judiciary Subcommittee hearing, S. Hrg. 118-037)",
+   "publisher": "govinfo.gov (U.S. Government Publishing Office)",
+   "kind": "testimony"
+  },
+  {
+   "statement": "marcus-2026-two-hassabis",
+   "person": "marcus",
+   "name": "Gary Marcus",
+   "short": "Marcus",
+   "role": "Cognitive scientist, Professor Emeritus at NYU; author of Taming Silicon Valley (2024) and the Marcus on AI newsletter",
+   "date": "2026-06-05",
+   "status": "stated",
+   "value": 3,
+   "detail": "not this decade; sides with Hassabis's January 2026 estimate of 5 to 10 years",
+   "condition": "",
+   "summary": "Marcus says AGI, which he defines with Hassabis as matching all human cognitive capabilities, will not come this decade, and backs Hassabis's earlier 5-to-10-year estimate.",
+   "evidence": "I am 100% with the more conservative Sir Demis Hassabis #2. We won’t see AGI this decade, and we not even close, exactly for the reasons that he laid out.",
+   "url": "https://garymarcus.substack.com/p/sir-demis-hassabis-vs-sir-demis-hassabis",
+   "title": "Sir Demis Hassabis vs Sir Demis Hassabis",
+   "publisher": "garymarcus.substack.com (Marcus on AI)",
+   "kind": "post"
+  },
+  {
+   "statement": "mechanize-2025-dwarkesh",
+   "person": "mechanize",
+   "name": "Erdil, Besiroglu & Barnett (Mechanize)",
+   "short": "Mechanize",
+   "role": "Co-founders of Mechanize, Inc. (Matthew Barnett, Tamay Besiroglu, Ege Erdil; founder names checked against the April 17, 2025 launch announcement byline); formerly at Epoch AI",
+   "date": "2025-04-17",
+   "status": "stated",
+   "value": 4,
+   "detail": "around 2045 (Erdil); Besiroglu: shade that by five years or by 20%",
+   "condition": "",
+   "summary": "Asked when a drop-in replacement for all remote work arrives, Erdil says around 2045; Besiroglu, slightly more bullish, says to shade that by about five years. Barnett was not on the episode.",
+   "evidence": "When do you expect a drop-in remote worker replacement? Ege Erdil 00:02:05 Maybe for me, that would be around 2045.",
+   "url": "https://www.dwarkesh.com/p/ege-tamay",
+   "title": "AGI is still 30 years away — Ege Erdil & Tamay Besiroglu",
+   "publisher": "dwarkesh.com (Dwarkesh Podcast)",
+   "kind": "interview"
+  },
+  {
+   "statement": "musk-2024-tangen",
+   "person": "musk",
+   "name": "Elon Musk",
+   "short": "Musk",
+   "role": "CEO of SpaceX and Tesla; founder of xAI (now part of SpaceX); co-founder of OpenAI",
+   "date": "2024-04-08",
+   "status": "stated",
+   "value": 1,
+   "detail": "probably next year, within two years (said April 2024)",
+   "condition": "",
+   "summary": "Expects AGI, which he defines as AI smarter than the smartest human, probably in 2025 and within two years.",
+   "evidence": "\"If you define AGI (artificial general intelligence) as smarter than the smartest human, I think it's probably next year, within two years,\" Musk said when asked about the timeline for development of AGI.",
+   "url": "https://sg.news.yahoo.com/teslas-musk-predicts-ai-smarter-171052220.html",
+   "title": "Interview with Nicolai Tangen (Norges Bank Investment Management), streamed on X",
+   "publisher": "Reuters, syndicated on Yahoo News",
+   "kind": "interview"
+  },
+  {
+   "statement": "musk-2026-dwarkesh",
+   "person": "musk",
+   "name": "Elon Musk",
+   "short": "Musk",
+   "role": "CEO of SpaceX and Tesla; founder of xAI (now part of SpaceX); co-founder of OpenAI",
+   "date": "2026-02-05",
+   "status": "stated",
+   "value": 1,
+   "detail": "by the end of this year (2026)",
+   "condition": "",
+   "summary": "Expects digital human emulation, meaning AI that can do anything a human with a computer can do, to be solved by the end of 2026.",
+   "evidence": "Well, I’d be surprised by the end of this year if digital human emulation has not been solved. I guess that’s what we sort of mean by the MacroHard project. Can you do anything that a human with access to a computer could do?",
+   "url": "https://www.dwarkesh.com/p/elon-musk",
+   "title": "Elon Musk — \"In 36 months, the cheapest place to put AI will be space\"",
+   "publisher": "Dwarkesh Podcast (interview by Dwarkesh Patel and John Collison)",
+   "kind": "interview"
+  },
+  {
+   "statement": "narayanan-kapoor-2025-common-ground",
+   "person": "narayanan-kapoor",
+   "name": "Arvind Narayanan & Sayash Kapoor",
+   "short": "Narayanan & Kapoor",
+   "role": "Computer scientists; co-authors of AI Snake Oil and AI as Normal Technology",
+   "date": "2025-11-12",
+   "status": "stated",
+   "value": 4,
+   "detail": "",
+   "condition": "",
+   "summary": "Do not expect strong AGI, meaning AI that matches top humans at learning, adapting and virtually all tasks, anytime soon; place the endpoint of a gradual route there beyond what can reasonably be foreseen.",
+   "evidence": "On the other hand, a more gradual route to “strong AGI” could be one in which the framework remains helpful, though the endpoint of this route is something they consider outside the horizon that can be reasonably foreseen and planned for.",
+   "url": "https://asteriskmag.substack.com/p/common-ground-between-ai-2027-and",
+   "title": "Common Ground between AI 2027 & AI as Normal Technology",
+   "publisher": "Asterisk Magazine",
+   "kind": "essay"
+  },
+  {
+   "statement": "kokotajlo-2025-ai2027",
+   "person": "scott",
+   "name": "Scott Alexander",
+   "short": "Alexander",
+   "role": "Psychiatrist and author of the blog Astral Codex Ten; co-author (lead writer) of AI 2027",
+   "date": "2025-04-03",
+   "status": "stated",
+   "value": 2,
+   "detail": "2027 modal; medians ranged from 2028 to 2032",
+   "condition": "",
+   "summary": "As a co-author: the group's most likely AGI year is 2027 and members' medians span 2028 to 2032. Scott wrote the same day that his own median fell in the late 2020s or early 2030s.",
+   "evidence": "Specifically, our medians ranged from 2028 to 2032. When AI 2027 was first published we explained this in Footnote 1 as above, but to make our views more clear we have added a clarification to the foreword text.",
+   "url": "https://ai-2027.com/footnotes",
+   "title": "AI 2027",
+   "publisher": "ai-2027.com (AI Futures Project)",
+   "kind": "scenario"
+  },
+  {
+   "statement": "scott-2026-my-ai-opinions",
+   "person": "scott",
+   "name": "Scott Alexander",
+   "short": "Alexander",
+   "role": "Psychiatrist and author of the blog Astral Codex Ten; co-author (lead writer) of AI 2027",
+   "date": "2026-06-11",
+   "status": "stated",
+   "value": 3,
+   "detail": "25% by 2027, 50% by 2034, 75% by 2045",
+   "condition": "",
+   "summary": "Defining AGI as AI able to do 90% of knowledge-work jobs, he puts his median at 2034, with 25% by 2027.",
+   "evidence": "Define AGI as AI intelligent enough to do 90% of knowledge work jobs. I think there’s a 25% chance of AGI by 2027, a 50% chance by 2034, and a 75% chance by 2045.",
+   "url": "https://www.astralcodexten.com/p/my-ai-opinions",
+   "title": "My AI Opinions",
+   "publisher": "Astral Codex Ten",
+   "kind": "post"
+  },
+  {
+   "statement": "suleyman-2026-ft-automation",
+   "person": "suleyman",
+   "name": "Mustafa Suleyman",
+   "short": "Suleyman",
+   "role": "CEO of Microsoft AI; co-founder of DeepMind and Inflection AI",
+   "date": "2026-02-11",
+   "status": "stated",
+   "value": 1,
+   "detail": "within the next 12 to 18 months (from February 2026)",
+   "condition": "",
+   "summary": "Expects human-level performance on most professional tasks, with most computer-based white-collar tasks (law, accounting, project management, marketing) fully automated within 12 to 18 months.",
+   "evidence": "So white-collar work, where you're sitting down at a computer, either being a lawyer or an accountant or a project manager or a marketing person — most of those tasks will be fully automated by an AI within the next 12 to 18 months.",
+   "url": "https://www.businessinsider.com/microsoft-ai-ceo-mustafa-suleyman-white-collar-tasks-automation-prediction-2026-2",
+   "title": "Financial Times interview on white-collar automation (quoted by Business Insider)",
+   "publisher": "Financial Times (quoted by Business Insider)",
+   "kind": "interview"
+  },
+  {
+   "statement": "sutton-2024-perspective",
+   "person": "sutton",
+   "name": "Richard Sutton",
+   "short": "Sutton",
+   "role": "Founder and research scientist at Oak Lab; professor of computing science at the University of Alberta; chief scientific advisor at Amii; co-recipient of the 2024 ACM Turing Award",
+   "date": "2024-09-25",
+   "status": "stated",
+   "value": 3,
+   "detail": "50% probability of human-level AI by 2040",
+   "condition": "",
+   "summary": "Gives even odds of human-level AI by 2040, on the basis that brain-scale computing will cost about 1000 dollars around 2030.",
+   "evidence": "I estimate a 50% probability of human-level AI by 2040",
+   "url": "http://incompleteideas.net/Talks/aperspectiveonintelligence.pdf",
+   "title": "A Perspective on Intelligence",
+   "publisher": "incompleteideas.net",
+   "kind": "talk"
+  },
+  {
+   "statement": "yudkowsky-2025-ifab-resources",
+   "person": "yudkowsky",
+   "name": "Eliezer Yudkowsky",
+   "short": "Yudkowsky",
+   "role": "Co-founder of the Machine Intelligence Research Institute (MIRI); co-author, with Nate Soares, of If Anyone Builds It, Everyone Dies (2025)",
+   "date": "2025-09",
+   "status": "declined",
+   "value": null,
+   "detail": "",
+   "condition": "",
+   "summary": "The authors say they cannot predict when dangerous smarter-than-human AI will arrive; it might be a decade or might be sooner, and nobody knows.",
+   "evidence": "There are easy calls and hard calls. We do not pretend to be able to make hard calls, such as exactly when the dangerous sort of AI will be produced.",
+   "url": "https://ifanyonebuildsit.com/intro/when-is-this-worrisome-sort-of-ai-going-to-be-developed",
+   "title": "If Anyone Builds It, Everyone Dies: online resources (chapter Q&A and extended discussions)",
+   "publisher": "ifanyonebuildsit.com",
+   "kind": "essay"
+  }
+ ],
+ "forecasts": [
+  {
+   "id": "ai2027",
+   "name": "AI 2027",
+   "publication": "Kokotajlo, Alexander, Lifland, Larsen, Dean · AI Futures Project",
+   "published": "April 2025",
+   "url": "https://ai-2027.com/",
+   "arrival": {
+    "term": "Superhuman coder",
+    "year": 2027.2,
+    "when": "March 2027 (the scenario's date; its authors' medians were later)",
+    "source": {
+     "title": "AI 2027",
+     "url": "https://ai-2027.com/"
+    }
+   },
+   "claims": [
+    {
+     "label": "Superhuman coder",
+     "year": 2027.2,
+     "when": "March 2027",
+     "detail": "In the scenario, a leading US lab has an AI that outperforms its best engineers at coding, run in very large numbers.",
+     "source": {
+      "title": "AI 2027",
+      "url": "https://ai-2027.com/"
+     }
+    },
+    {
+     "label": "Superhuman AI researcher",
+     "year": 2027.7,
+     "when": "August to September 2027",
+     "detail": "In the scenario, the lab's next system is better than its human researchers at AI research and is found to be misaligned.",
+     "source": {
+      "title": "AI 2027",
+      "url": "https://ai-2027.com/"
+     }
+    },
+    {
+     "label": "Superintelligence",
+     "year": 2027.95,
+     "when": "Late 2027",
+     "detail": "In the scenario's race ending, a superintelligent successor is deployed under competitive pressure.",
+     "source": {
+      "title": "AI 2027",
+      "url": "https://ai-2027.com/"
+     }
+    }
+   ],
+   "risk": {
+    "text": "Loss of control to a misaligned AI, driven by a race between the US and China.",
+    "source": {
+     "title": "AI 2027",
+     "url": "https://ai-2027.com/"
+    }
+   },
+   "gradings": [
+    {
+     "kind": "self",
+     "by": "AI Futures Project (the authors)",
+     "date": "12 February 2026, with a July 2026 note",
+     "finding": "Progress on the scenario's quantitative metrics ran at roughly 65% of the predicted pace through 2025 (58–66% across the aggregates shown); a July 2026 note puts it nearer 75%. Most qualitative predictions were judged on pace.",
+     "source": {
+      "title": "Grading AI 2027's 2025 Predictions",
+      "url": "https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions"
+     }
+    },
+    {
+     "kind": "independent",
+     "by": "AI 2027 Tracker (Johannes Haus)",
+     "date": "Updated 23 November 2026",
+     "finding": "Tracks 66 predictions from the scenario: 15 confirmed, 1 ahead of schedule, 8 on track, 3 behind, 24 emerging, 15 not yet testable.",
+     "source": {
+      "title": "AI 2027 Tracker: prediction list",
+      "url": "https://ai2027-tracker.com/predictions/"
+     }
+    },
+    {
+     "kind": "contributor",
+     "by": "Dan Schwarz, FutureSearch (co-authors of the scenario's timelines forecast)",
+     "date": "8 April 2026",
+     "finding": "Finds parts of the scenario starting to come true, notably tension between government and labs and AI hacking capability. Notes the authors pushed their timelines later during 2025 and earlier again in early 2026; the author moved his own superhuman-coder estimate from 2032 to 2031.",
+     "source": {
+      "title": "AI 2027 Update: A One Year Timeline Check",
+      "url": "https://futuresearch.ai/blog/ai-2027-one-year-later/"
+     }
+    }
+   ],
+   "updates": [
+    {
+     "date": "At publication",
+     "summary": "The scenario's dates were earlier than its lead author's own median: Kokotajlo put his at 2028 in early 2025.",
+     "source": {
+      "title": "Clarifying how our AI timelines forecasts have changed since AI 2027",
+      "url": "https://www.lesswrong.com/posts/qPco9BX5kmKCDzzW9/clarifying-how-our-ai-timelines-forecasts-have-changed-since"
+     }
+    },
+    {
+     "date": "12 November 2025",
+     "summary": "In a joint essay with the authors of AI as Normal Technology, three AI 2027 authors agree that AI behaves as a normal technology before strong AGI and, only barely, that strong AGI probably will not arrive before 2029. They still consider a 2027 scenario plausible, though faster than their medians.",
+     "source": {
+      "title": "Common Ground between AI 2027 & AI as Normal Technology (Asterisk)",
+      "url": "https://asteriskmag.substack.com/cp/178724559"
+     }
+    },
+    {
+     "date": "31 December 2025",
+     "summary": "A rebuilt timelines and takeoff model put full coding automation roughly three to five years later than the project's previous model did. Individual authors' overall views moved by different amounts.",
+     "source": {
+      "title": "AI Futures Model announcement",
+      "url": "https://www.alignmentforum.org/posts/YABG5JmztGGPwNFq2"
+     }
+    },
+    {
+     "date": "April 2026",
+     "summary": "Timelines shortened again: Kokotajlo's median for an automated coder moved from late 2029 to mid 2028.",
+     "source": {
+      "title": "Q1 2026 Timelines Update",
+      "url": "https://www.lesswrong.com/posts/XLLjqMxETva3ABtsK/q1-2026-timelines-update"
+     }
+    },
+    {
+     "date": "10 November 2026",
+     "summary": "All of the project's forecasters now expect a superhuman AI researcher at some point in 2027, absent a deliberate slowdown.",
+     "source": {
+      "title": "Q3.5 Timelines Update",
+      "url": "https://blog.aifutures.org/p/q35-timelines-update-looks-like-the"
+     }
+    }
+   ]
+  },
+  {
+   "id": "leopold",
+   "name": "Leopold Aschenbrenner",
+   "publication": "Situational Awareness: The Decade Ahead",
+   "published": "June 2024",
+   "url": "https://situational-awareness.ai/",
+   "arrival": {
+    "term": "AGI",
+    "year": 2027,
+    "when": "By 2027",
+    "source": {
+     "title": "Situational Awareness",
+     "url": "https://situational-awareness.ai/"
+    }
+   },
+   "claims": [
+    {
+     "label": "AGI",
+     "year": 2027,
+     "when": "By 2027",
+     "detail": "The essay calls AI able to do the work of an AI researcher or engineer by 2027 strikingly plausible.",
+     "source": {
+      "title": "Situational Awareness",
+      "url": "https://situational-awareness.ai/"
+     }
+    },
+    {
+     "label": "US government AGI project",
+     "year": 2027.9,
+     "when": "By 2027/28",
+     "detail": "The essay expects the US national-security state to take over frontier AI development in a formal project.",
+     "source": {
+      "title": "Situational Awareness",
+      "url": "https://situational-awareness.ai/"
+     }
+    },
+    {
+     "label": "Superintelligence",
+     "year": 2030,
+     "when": "By 2030",
+     "detail": "The essay's main case goes from AGI to superintelligence in perhaps less than a year, giving a decisive strategic advantage to whoever leads.",
+     "source": {
+      "title": "Situational Awareness",
+      "url": "https://situational-awareness.ai/"
+     }
+    }
+   ],
+   "risk": {
+    "text": "Poor security at the labs, losing the lead to China, and failing to control misaligned superintelligence.",
+    "source": {
+     "title": "Situational Awareness",
+     "url": "https://situational-awareness.ai/"
+    }
+   },
+   "gradings": [
+    {
+     "kind": "independent",
+     "by": "Edison (EA Forum)",
+     "date": "June 2026",
+     "finding": "Of eight major claims: three on track (model capability, compute scaling, capital spending), one wrong (open source fading), two open (AGI by 2027, a US government project) and two too early to grade.",
+     "source": {
+      "title": "Situational Awareness: a two-year scorecard",
+      "url": "https://forum.effectivealtruism.org/posts/awAbNh3AnDwKjQtXR/situational-awareness-a-two-year-scorecard"
+     }
+    },
+    {
+     "kind": "independent",
+     "by": "Jamie Harris (EA Forum; the author says Claude did the substantive analysis)",
+     "date": "March 2026",
+     "finding": "A claim-by-claim check of the essay against evidence available in March 2026.",
+     "source": {
+      "title": "How did Leo do? Evaluating Situational Awareness",
+      "url": "https://forum.effectivealtruism.org/posts/RuwF8FCfpsLeZRgur/how-did-leo-do-evaluating-situational-awareness-s"
+     }
+    },
+    {
+     "kind": "independent",
+     "by": "Daniel Reeves (AGI Friday)",
+     "date": "October 2025",
+     "finding": "A group read-through one year on: the claim that AI would outpace college graduates holds for homework and exams but is ambiguous beyond them; base-model scaling looked weaker and reasoning models stronger than the essay expected; agentic computer use was the main gap.",
+     "source": {
+      "title": "Retrospective Book Review: Situational Awareness",
+      "url": "https://agifriday.substack.com/p/aschenbrenner"
+     }
+    },
+    {
+     "kind": "independent",
+     "by": "Nathan Delisle (LessWrong)",
+     "date": "June 2025",
+     "finding": "Checked the essay's numbers against public data through June 2025 and found they mostly check out: investment, chip production and power demand on track, the largest training cluster about half an order of magnitude behind, AI revenue growing more slowly than doubling every six months.",
+     "source": {
+      "title": "Situational Awareness: A One-Year Retrospective",
+      "url": "https://www.lesswrong.com/posts/EGGruXRxGQx6RQt8x/situational-awareness-a-one-year-retrospective"
+     }
+    }
+   ],
+   "updates": [
+    {
+     "date": "23 November 2026",
+     "summary": "Interviewed by The New Yorker, he said the essay was wrong in a number of respects, but that whenever it was wrong, things had moved faster than he expected; he expects AI in 2027 to accelerate two to five times faster than anything seen so far.",
+     "source": {
+      "title": "After a Record Loss, Leopold Aschenbrenner Is Still Betting Everything on A.I. (The New Yorker, Stephen Witt)",
+      "url": "https://www.newyorker.com/magazine/2026/11/30/after-a-record-loss-leopold-aschenbrenner-is-still-betting-everything-on-ai"
+     }
+    },
+    {
+     "date": "24 November 2026",
+     "summary": "His fund's letter to investors, obtained by Business Insider, says full superintelligence arrives in 2028 (the essay said by about 2030) and projects that AI automates half of the research work at the leading labs by June 2027 and 95% by November 2027.",
+     "source": {
+      "title": "After a 65% loss, Aschenbrenner bets on Anthropic and against Nvidia (The Next Web, reporting Business Insider and CTech)",
+      "url": "https://thenextweb.com/news/aschenbrenner-investor-letter-65-percent-loss-superintelligence-2028"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dario",
+   "name": "Dario Amodei",
+   "publication": "Machines of Loving Grace",
+   "published": "October 2024",
+   "url": "https://darioamodei.com/machines-of-loving-grace",
+   "arrival": {
+    "term": "Powerful AI",
+    "year": 2026,
+    "when": "As early as 2026",
+    "source": {
+     "title": "Machines of Loving Grace",
+     "url": "https://darioamodei.com/machines-of-loving-grace"
+    }
+   },
+   "claims": [
+    {
+     "label": "Powerful AI (earliest)",
+     "year": 2026,
+     "when": "As early as 2026",
+     "detail": "The essay says powerful AI could arrive as early as 2026 but might take much longer, and sets timing aside.",
+     "source": {
+      "title": "Machines of Loving Grace",
+      "url": "https://darioamodei.com/machines-of-loving-grace"
+     }
+    },
+    {
+     "label": "Compressed century in biology",
+     "year": 2034,
+     "when": "5–10 years after powerful AI (placed from the earliest date)",
+     "detail": "AI could compress 50–100 years of progress in biology and medicine into 5–10 years. The essay lists a doubling of lifespan to about 150 among the outcomes we might expect.",
+     "source": {
+      "title": "Machines of Loving Grace",
+      "url": "https://darioamodei.com/machines-of-loving-grace"
+     }
+    }
+   ],
+   "risk": {
+    "text": "The essay sets risk aside on purpose to describe the upside. His January 2026 essay is the companion piece on the dangers.",
+    "source": {
+     "title": "The Adolescence of Technology",
+     "url": "https://darioamodei.com/essay/the-adolescence-of-technology"
+    }
+   },
+   "gradings": [],
+   "gradingNote": "No systematic, human-written grading of the essay found as of this page's date. Its main claims are conditional on powerful AI arriving, so most are not yet testable.",
+   "updates": [
+    {
+     "date": "January 2026",
+     "summary": "A follow-up essay on the risks says powerful AI could be as little as one to two years away, though it could be considerably further out. Counted from January 2026, that is later than the original 'as early as 2026'.",
+     "source": {
+      "title": "The Adolescence of Technology",
+      "url": "https://darioamodei.com/essay/the-adolescence-of-technology"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kurzweil",
+   "name": "Ray Kurzweil",
+   "publication": "The Singularity Is Nearer",
+   "published": "June 2024",
+   "url": "https://thesingularityisnearer.com/",
+   "arrival": {
+    "term": "Human-level AI",
+    "year": 2029,
+    "when": "2029",
+    "source": {
+     "title": "Kurzweil interview by Zoë Corbyn on The Singularity Is Nearer (The Observer, syndicated)",
+     "url": "https://uk.finance.yahoo.com/news/ai-scientist-ray-kurzweil-going-150002858.html"
+    }
+   },
+   "claims": [
+    {
+     "label": "Human-level AI",
+     "year": 2029,
+     "when": "2029",
+     "detail": "Kurzweil has predicted human-level AI by 2029 since 1999 and reaffirmed the date in 2024.",
+     "source": {
+      "title": "Kurzweil interview by Zoë Corbyn on The Singularity Is Nearer (The Observer, syndicated)",
+      "url": "https://uk.finance.yahoo.com/news/ai-scientist-ray-kurzweil-going-150002858.html"
+     }
+    },
+    {
+     "label": "Longevity escape velocity",
+     "year": 2032,
+     "when": "2029–2035",
+     "detail": "People who are diligent about their health reach the point where medicine adds more than a year of life expectancy per year.",
+     "source": {
+      "title": "Kurzweil's summary of the book (Next Big Idea Club)",
+      "url": "https://nextbigideaclub.com/magazine/merging-ai-mean-humanity-according-futurist-ray-kurzweil-bookbite/50146/"
+     }
+    },
+    {
+     "label": "The Singularity",
+     "year": 2045,
+     "when": "2045",
+     "detail": "Humans merge with AI and expand their intelligence a millionfold.",
+     "source": {
+      "title": "Kurzweil interview by Zoë Corbyn on The Singularity Is Nearer (The Observer, syndicated)",
+      "url": "https://uk.finance.yahoo.com/news/ai-scientist-ray-kurzweil-going-150002858.html"
+     }
+    }
+   ],
+   "risk": {
+    "text": "The book has a chapter on perils, and its introduction says survival is in question if those challenges are not met.",
+    "source": {
+     "title": "The Singularity Is Nearer, publisher's sample",
+     "url": "https://cdn.penguin.co.uk/dam-assets/books/9781847928290/9781847928290-sample.pdf"
+    }
+   },
+   "gradings": [
+    {
+     "kind": "self",
+     "by": "Ray Kurzweil",
+     "date": "October 2010",
+     "finding": "Counted 115 of the 147 predictions for 2009 in his 1999 book as entirely correct and 12 as essentially correct, the source of the often-quoted 86% accuracy figure.",
+     "source": {
+      "title": "Kurzweil Defends His Predictions Again: Was He 86% Correct? (Singularity Hub)",
+      "url": "https://singularityhub.com/2011/01/04/kurzweil-defends-his-predictions-again-was-he-86-correct/"
+     }
+    },
+    {
+     "kind": "independent",
+     "by": "Stuart Armstrong and volunteer assessors (LessWrong)",
+     "date": "2013",
+     "finding": "Nine assessors scored 42% of his 2009 predictions true or weakly true and 46% false or weakly false; Youtopia volunteers scored 30% true and 57% false. Armstrong's summary puts accuracy no higher than 50%.",
+     "source": {
+      "title": "Assessing Kurzweil: the results",
+      "url": "https://www.lesswrong.com/posts/kbA6T3xpxtko36GgP/assessing-kurzweil-the-results"
+     }
+    },
+    {
+     "kind": "independent",
+     "by": "Stuart Armstrong and 34 volunteer assessors (LessWrong)",
+     "date": "May 2020",
+     "finding": "Of 105 predictions he made in 1999 about 2019, more than half were judged strongly wrong, a worse record than for 2009.",
+     "source": {
+      "title": "Assessing Kurzweil predictions about 2019: the results",
+      "url": "https://www.lesswrong.com/posts/NcGBmDEe5qXB7dFBF/assessing-kurzweil-predictions-about-2019-the-results"
+     }
+    }
+   ],
+   "updates": [
+    {
+     "date": "June 2024",
+     "summary": "Said his 2029 and 2045 dates have not changed.",
+     "source": {
+      "title": "Kurzweil interview by Zoë Corbyn on The Singularity Is Nearer (The Observer, syndicated)",
+      "url": "https://uk.finance.yahoo.com/news/ai-scientist-ray-kurzweil-going-150002858.html"
+     }
+    }
+   ]
+  },
+  {
+   "id": "normaltech",
+   "name": "Narayanan & Kapoor",
+   "publication": "AI as Normal Technology",
+   "published": "April 2025",
+   "url": "https://knightcolumbia.org/research/ai-as-normal-technology",
+   "arrivalNote": "Gives no date. Argues that transformative effects unfold over decades and rejects superintelligence as the right frame.",
+   "claims": [
+    {
+     "label": "Diffusion takes decades",
+     "when": "Over decades",
+     "detail": "AI's transformative economic and social effects arrive slowly, limited by how fast organisations, laws and norms adapt, as with electricity and the internet.",
+     "source": {
+      "title": "AI as Normal Technology",
+      "url": "https://knightcolumbia.org/research/ai-as-normal-technology"
+     }
+    },
+    {
+     "label": "People stay in control",
+     "when": "Foreseeable future",
+     "detail": "Control stays mainly with people and organisations, and overseeing AI becomes a growing share of what people do at work.",
+     "source": {
+      "title": "AI as Normal Technology",
+      "url": "https://knightcolumbia.org/research/ai-as-normal-technology"
+     }
+    }
+   ],
+   "risk": {
+    "text": "Systemic harms such as inequality, concentration of power, job losses and democratic backsliding, and drastic interventions premised on uncontrollable superintelligence.",
+    "source": {
+     "title": "AI as Normal Technology",
+     "url": "https://knightcolumbia.org/research/ai-as-normal-technology"
+    }
+   },
+   "gradings": [
+    {
+     "kind": "self",
+     "by": "Arvind Narayanan and Sayash Kapoor",
+     "date": "14 September 2026",
+     "finding": "The authors say the essay has held up extremely well as an explanation of slow economic impacts, and that their expectation that liability and brand risk would suffice on safety was wrong.",
+     "source": {
+      "title": "The AI as Normal Technology view",
+      "url": "https://www.normaltech.ai/p/the-ai-as-normal-technology-view"
+     }
+    }
+   ],
+   "updates": [
+    {
+     "date": "12 November 2025",
+     "summary": "In a joint essay with three AI 2027 authors, both camps agree that AI behaves as a normal technology before strong AGI (the AI 2027 authors add it may stop being normal somewhat earlier), that strong AGI probably will not arrive before 2029, and that alignment is unsolved. They disagree on whether it arrives within the next decade.",
+     "source": {
+      "title": "Common Ground between AI 2027 & AI as Normal Technology (Asterisk)",
+      "url": "https://asteriskmag.substack.com/cp/178724559"
+     }
+    },
+    {
+     "date": "14 September 2026",
+     "summary": "What the authors call their first major update on safety: they missed risks from internal deployment, say regulating developers matters more than they had said, and agree safety is not currently on track.",
+     "source": {
+      "title": "The AI as Normal Technology view",
+      "url": "https://www.normaltech.ai/p/the-ai-as-normal-technology-view"
+     }
+    }
+   ]
+  }
+ ],
+ "community": [
+  {
+   "community": "Metaculus",
+   "question": "When will the first general AI system be devised, tested, and publicly announced?",
+   "snapshot": "Community median: late November 2031 (1,421 forecasters)",
+   "year": 2031.9,
+   "asOf": "22 November 2026",
+   "source": {
+    "title": "Metaculus question 5121",
+    "url": "https://www.metaculus.com/questions/5121/date-of-artificial-general-intelligence/"
+   }
+  }
+ ]
+}

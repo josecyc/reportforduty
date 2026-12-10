@@ -1151,3 +1151,69 @@ button.pm-aim-row.pm-aim-row-costs { border-left-color: var(--ink-3); }
   .today-strip { flex-wrap: wrap; gap: 4px 10px; }
   .today-t { white-space: normal; flex-basis: 100%; order: 3; }
 }
+
+/* ---------- when they say it will happen (#/timelines; whenChart in charts.js) ---------- */
+.when { display: grid; }
+.when-row { display: grid; grid-template-columns: minmax(6.5rem, 10rem) minmax(0, 1fr); gap: 0 12px; align-items: center; min-height: 28px; border-radius: 6px; }
+.when-row:not(.when-axis):hover { background: var(--panel-2); }
+.when-label { font-size: 0.86rem; line-height: 1.2; padding: 3px 0; min-width: 0; overflow-wrap: anywhere; }
+.when-tag { display: block; font-size: 0.7rem; color: var(--ink-3); }
+.when-track { position: relative; align-self: stretch; min-height: 28px; }
+.when-axis { min-height: 40px; }
+.when-axis .when-track { min-height: 40px; border-bottom: 1px solid var(--ink-3); }
+.when-tick { position: absolute; bottom: 3px; transform: translateX(-50%); font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.when-tick::after { content: ""; position: absolute; left: 50%; bottom: -4px; height: 4px; border-left: 1px solid var(--ink-3); }
+.when-today, .when-ref { position: absolute; top: 0; bottom: 0; width: 0; }
+.when-today { border-left: 1.5px dashed var(--ink-2); }
+.when-ref { border-left: 1.5px dotted var(--c2); }
+.when-today-k, .when-ref-k { position: absolute; top: 2px; font-size: 11px; white-space: nowrap; }
+.when-today-k { right: 4px; color: var(--ink-2); font-weight: 600; }
+.when-ref-k { left: 4px; color: var(--ink-2); }
+.when-later { position: absolute; right: 0; top: 0; bottom: 0; width: 8%; border-left: 1px dotted var(--line); background: repeating-linear-gradient(135deg, var(--line-2) 0 2px, transparent 2px 6px); }
+.when-path { position: absolute; top: 50%; height: 0; border-top: 1px solid var(--ink-3); opacity: 0.55; }
+.when-range, .when-fade { position: absolute; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px; }
+.when-range { background: color-mix(in srgb, var(--c1) 45%, transparent); }
+.when-fade { width: 9%; border-radius: 0 3px 3px 0; background: linear-gradient(to right, color-mix(in srgb, var(--c1) 45%, transparent), transparent); }
+.when-dot, .when-old, .when-hit { position: absolute; top: 50%; border-radius: 50%; }
+.when-dot { width: 10px; height: 10px; margin: -5px 0 0 -5px; box-shadow: 0 0 0 2px var(--panel); }
+.when-never { background: var(--ink-3); }
+.when-old { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border: 1.5px solid var(--ink-3); background: var(--panel); box-sizing: border-box; }
+.when-hit { width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+.when-dot:focus-visible, .when-old:focus-visible, .when-hit:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.when-far { position: absolute; top: 50%; transform: translate(calc(-100% - 8px), -50%); font-size: 10px; color: var(--ink-3); white-space: nowrap; }
+.when-row.is-muted .when-range { background: color-mix(in srgb, var(--c-muted) 70%, transparent); }
+.when-row.is-muted .when-fade { background: linear-gradient(to right, var(--c-muted), transparent); }
+.when-row.is-muted .when-dot { background: var(--c-muted); }
+.when-row.is-muted .when-label { color: var(--ink-2); }
+.swatch.lg-dot { border-radius: 50%; background: var(--c1); width: 10px; height: 10px; }
+.swatch.lg-range { height: 6px; width: 18px; background: color-mix(in srgb, var(--c1) 45%, transparent); }
+.swatch.lg-fade { height: 6px; width: 18px; background: linear-gradient(to right, color-mix(in srgb, var(--c1) 45%, transparent), transparent); }
+.swatch.lg-old { border-radius: 50%; width: 9px; height: 9px; border: 1.5px solid var(--ink-3); background: var(--panel); box-sizing: border-box; }
+.swatch.lg-today { width: 0; height: 13px; border-radius: 0; border-left: 1.5px dashed var(--ink-2); }
+.swatch.lg-ref { width: 0; height: 13px; border-radius: 0; border-left: 1.5px dotted var(--c2); }
+.tl-years { list-style: none; margin: 0.8rem 0; padding: 0; border-left: 2px solid var(--line); }
+.tl-year { position: relative; display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0 12px; padding: 0.5rem 0 0.5rem 14px; }
+.tl-year::before { content: ""; position: absolute; left: -6px; top: 0.85rem; width: 10px; height: 10px; border-radius: 50%; background: var(--panel); border: 2px solid var(--ink-3); box-sizing: border-box; }
+.tl-year.is-past::before { background: var(--ink-3); }
+.tl-year.is-now::before { background: var(--accent); border-color: var(--accent); }
+.tl-y { font-family: var(--serif); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tl-year.is-past .tl-y { color: var(--ink-3); }
+.tl-now { display: block; font-family: var(--sans); font-size: 0.7rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+.tl-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.tl-year > p { margin: 0.15rem 0 0; }
+.tl-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; margin: 1rem 0; }
+.tl-cards .card h3 { margin: 0 0 0.2rem; font-size: 1rem; }
+.tl-cards .card p { margin: 0.35rem 0; }
+.tl-grades ul { padding-left: 1.1rem; margin: 0.4rem 0 0; }
+.tl-grades li { margin: 0.3rem 0; }
+.tl-reality { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+.tl-reality li { margin: 0.2rem 0; }
+@media (max-width: 560px) {
+  .when-row { grid-template-columns: minmax(5rem, 6.5rem) minmax(0, 1fr); gap: 0 8px; }
+  .when-label { font-size: 0.8rem; }
+  .when-tick { font-size: 10px; }
+  .when-ref-k { display: none; }
+}
+@media (forced-colors: active) {
+  .when-dot, .when-range, .when-old { forced-color-adjust: none; border: 1px solid CanvasText; }
+}

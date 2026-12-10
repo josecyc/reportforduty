@@ -11,6 +11,8 @@ It copies site/, adds:
   join.txt              with the desk address set to a local desk
   risk.json             the daily risk model, computed for the day of the build (rfd/risk.py)
   promises.json, .xml   the promise tracker as of the day of the build, and its Atom feed (rfd/promises.py)
+  timelines.json        when people say AI will match top experts, the published forecasts' milestones, and
+                        Situational Awareness checked against what happened (rfd/timelines.py)
   visions.html          a page to share: https://reportforduty.si/visions shows its own preview card
                         (site/media/share-visions.png) and opens the visions (#/visions)
   .nojekyll, CNAME      for GitHub Pages
@@ -31,7 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from rfd import community, promises, risk, views  # noqa: E402
+from rfd import community, promises, risk, timelines, views  # noqa: E402
 from rfd.desk import Desk  # noqa: E402
 
 KEEP = ("wargames", "intel")   # state parts whose sources (AI Race, Futuras) are not public
@@ -174,6 +176,9 @@ def main() -> int:
     if pp:
         (out / "promises.json").write_text(json.dumps(pp, ensure_ascii=False), encoding="utf-8")
         (out / "promises.xml").write_text(promises.feed(pp, f"https://{a.domain}" if a.domain else promises.SITE), encoding="utf-8")
+    tp = timelines.public()   # when people say it will happen (rfd/timelines.py)
+    if tp:
+        (out / "timelines.json").write_text(json.dumps(tp, ensure_ascii=False), encoding="utf-8")
     (out / "mode.json").write_text(json.dumps({"static": True, "built": built, "repo": "https://github.com/josecyc/reportforduty"}))
     (out / ".nojekyll").write_text("")
     if a.domain:

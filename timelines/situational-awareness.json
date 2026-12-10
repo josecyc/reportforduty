@@ -1,0 +1,791 @@
+{
+ "source": {
+  "title": "Situational Awareness: The Decade Ahead",
+  "author": "Leopold Aschenbrenner",
+  "date": "2024-06",
+  "url": "https://situational-awareness.ai/"
+ },
+ "as_of": "2026-12-10",
+ "access_note": "Read on 2026-12-10 with curl: the introduction and all eight chapter pages of situational-awareness.ai (I, II, IIIa, IIIb, IIIc, IIId, IV, V). The full-series PDF was not read; essay quotes come from the HTML pages. Several essay quotes are rows of the cluster and investment tables, given as the cell texts in order and separated by spaces. Conventions: 'value' is the essay's point estimate (null if it gives none); 'range' is [low, high] where the essay gives a range; for predictions, due dates the essay gives as a span ('2025/26', '27/28') use the later year. Status rule: if the due date has not passed, a prediction is 'happened' only if already met, otherwise 'too_early'. Reality figures come from pages I opened: Epoch AI (trends dashboard, data-center hub, algorithmic-progress paper, Gradient Updates newsletter), NVIDIA and Microsoft earnings releases, OpenAI posts, the US DOE, the US DOJ, the White House, CNBC, Fortune, Yahoo Finance, Tom's Hardware, The Irish Times, The Debrief, The New Yorker, the Remote Labor Index site (Scale AI and CAIS) and DeepSeek's GitHub. Could not read: Axios (HTTP 403), Bloomberg (403), The Hill (403), Medium 'Situational Awareness, Two Years Later' (403, author unknown, not used), forum.nunosempere.com (522) and forum.effectivealtruism.org (429). The two EA Forum posts were read through the ea.greaterwrong.com mirror and the LessWrong post through www.greaterwrong.com, so those URLs are given. X/Twitter posts were not used. METR's time-horizon page keeps its numbers in embedded chart data rather than page text, so it was not used. Aschenbrenner's Q3 2026 investor letter (dated 2026-11-24) is marked confidential. Business Insider reported that a stock analyst posted it online. I read the public copy on gwern.net by extracting the PDF text; quote checks for it ignore PDF ligatures (fi) and spaces the extraction inserts (as in '$ 100B'). Epoch AI's pages call xAI 'SpaceXAI'. Aschenbrenner's blog (forourposterity.com) lists no post after June 2024. The Ben Yeoh podcast episode returned by search is from before the essay and was not used. No fetched page contained instructions aimed at me.",
+ "premises": [
+  {
+   "id": "compute-growth",
+   "claim": "Training compute for frontier AI systems has grown by about half an order of magnitude per year for roughly fifteen years, driven mainly by bigger investment and AI-specialized chips.",
+   "value": 0.5,
+   "range": null,
+   "unit": "OOM/year",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/#compute",
+   "evidence": "For the last decade and a half, primarily because of broad scaleups in investment (and specializing chips for AI workloads in the form of GPUs and TPUs), the training compute used for frontier AI systems has grown at roughly ~0.5 OOMs/year.",
+   "current_estimate": {
+    "value": 0.7,
+    "unit": "OOM/year",
+    "summary": "Epoch AI: training compute for frontier language models has grown about 5x per year since 2020 (90% CI 4x to 6x), a doubling every 5.2 months, or 0.7 OOM/year (90% CI 0.6 to 0.8).",
+    "url": "https://epoch.ai/trends",
+    "evidence": "Training compute for frontier language models has been growing at 0.7 OOMs per year since 2020.",
+    "date": "2026-11-05"
+   }
+  },
+  {
+   "id": "algorithmic-efficiency",
+   "claim": "Within-paradigm algorithmic progress cuts the compute needed for a given capability by about half an order of magnitude per year, giving about 2 OOMs over GPT-4 by 2027.",
+   "value": 0.5,
+   "range": null,
+   "unit": "OOM/year",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/#algorithmic",
+   "evidence": "on average 0.5 OOMs/yr of compute efficiency, i.e. ~2 OOMs of gains compared to GPT-4 by 2027.",
+   "current_estimate": {
+    "value": 0.45,
+    "unit": "OOM/year (the compute needed for a given result halves about every 8 months)",
+    "summary": "Epoch AI (March 2024, pretraining of language models): the compute needed for a given performance halved about every 8 months (95% CI 5 to 14 months). Converted, that is about 0.45 OOM/year (about 0.26 to 0.72). It is the most recent central estimate Epoch has published on this.",
+    "url": "https://epoch.ai/blog/algorithmic-progress-in-language-models",
+    "evidence": "We find that the level of compute needed to achieve a given level of performance has halved roughly every 8 months, with a 95% confidence interval of 5 to 14 months.",
+    "date": "2024-03-12"
+   }
+  },
+  {
+   "id": "gpt2-to-gpt4-effective-compute",
+   "claim": "From GPT-2 to GPT-4, base-model effective compute (physical compute plus algorithmic efficiency) grew by about 4.5 to 6 orders of magnitude, on top of unhobbling gains.",
+   "value": null,
+   "range": [
+    4.5,
+    6
+   ],
+   "unit": "OOM",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/#next-four",
+   "evidence": "GPT-2 to GPT-4 was roughly a 4.5–6 OOM base effective compute scaleup (physical compute and algorithmic efficiencies), plus major “unhobbling” gains (from base model to chatbot).",
+   "current_estimate": null
+  },
+  {
+   "id": "gpt2-to-gpt4-physical-compute",
+   "claim": "Using Epoch AI estimates, GPT-4 used about 3,000 to 10,000 times more raw training compute than GPT-2.",
+   "value": null,
+   "range": [
+    3000,
+    10000
+   ],
+   "unit": "x (ratio of raw training compute)",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/#compute",
+   "evidence": "Overall, Epoch AI estimates suggest that GPT-4 training used ~3,000x-10,000x more raw compute than GPT-2.",
+   "current_estimate": null
+  },
+  {
+   "id": "gpt2-to-gpt4-algorithmic",
+   "claim": "Algorithmic efficiency contributed 1 to 2 orders of magnitude of the GPT-2 to GPT-4 jump.",
+   "value": null,
+   "range": [
+    1,
+    2
+   ],
+   "unit": "OOM",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/#algorithmic",
+   "evidence": "Put together, public information suggests that the GPT-2 to GPT-4 jump included 1-2 OOMs of algorithmic efficiency gains.",
+   "current_estimate": null
+  },
+  {
+   "id": "gpt2-to-gpt4-years",
+   "claim": "The GPT-2 to GPT-4 jump, from about preschooler to about smart high-schooler, took 4 years.",
+   "value": 4,
+   "range": null,
+   "unit": "years",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/",
+   "evidence": "GPT-2 to GPT-4 took us from ~preschooler to ~smart high-schooler abilities in 4 years.",
+   "current_estimate": null
+  },
+  {
+   "id": "effective-compute-by-2027",
+   "claim": "In the 4 years after GPT-4 (through the end of 2027), base effective compute should grow by 3 to 6 orders of magnitude, best guess about 5 (about 100,000x), plus unhobbling gains.",
+   "value": 5,
+   "range": [
+    3,
+    6
+   ],
+   "unit": "OOM over the 4 years after GPT-4",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/#next-four",
+   "evidence": "In the subsequent 4 years, we should expect 3–6 OOMs of base effective compute scaleup (physical compute and algorithmic efficiencies)—with perhaps a best guess of ~5 OOMs—plus step-changes in utility and applications unlocked by “unhobbling”",
+   "current_estimate": null
+  },
+  {
+   "id": "physical-compute-by-2027",
+   "claim": "By the end of 2027, 2 more orders of magnitude of training compute over GPT-4 (a cluster costing tens of billions of dollars) is very likely, and about 3 more (a cluster of $100B or more) is plausible.",
+   "value": 2,
+   "range": [
+    2,
+    3
+   ],
+   "unit": "OOM of physical compute over the GPT-4 cluster",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/#compute",
+   "evidence": "an additional 2 OOMs of compute (a cluster in the $10s of billions) seems very likely to happen by the end of 2027; even a cluster closer to +3 OOMs of compute ($100 billion+) seems plausible",
+   "current_estimate": {
+    "value": 1475000,
+    "unit": "H100-equivalents in the largest known AI data center",
+    "summary": "Epoch AI's data-center hub lists xAI's Colossus 2 in Memphis as the largest known AI data center by compute, at about 1,475,000 H100-equivalents. The essay puts the GPT-4 cluster at about 10,000 H100-equivalents. A data center is not necessarily used for a single training run.",
+    "url": "https://epoch.ai/data/data-centers",
+    "evidence": "The largest AI data center by compute is Colossus 2, owned by SpaceXAI in Memphis, TN, with 1,475k H100e.",
+    "date": "2026-12-10"
+   }
+  },
+  {
+   "id": "algorithmic-by-2027",
+   "claim": "Algorithmic efficiency should add 1 to 3 orders of magnitude over GPT-4 by the end of 2027, best guess about 2.",
+   "value": 2,
+   "range": [
+    1,
+    3
+   ],
+   "unit": "OOM over GPT-4",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/#algorithmic",
+   "evidence": "Put together, this suggests we should expect something like 1-3 OOMs of algorithmic efficiency gains (compared to GPT-4) by the end of 2027, maybe with a best guess of ~2 OOMs.",
+   "current_estimate": null
+  },
+  {
+   "id": "gpt4-cluster-baseline",
+   "claim": "The GPT-4 training cluster (2022) is put at about 10,000 H100-equivalents, about $500M and about 10 MW. This is the base of the cluster table.",
+   "value": 10000,
+   "range": null,
+   "unit": "H100-equivalents",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#training",
+   "evidence": "2022 ~GPT-4 cluster ~10k ~$500M ~10 MW ~10,000 average homes",
+   "current_estimate": null
+  },
+  {
+   "id": "largest-cluster-growth",
+   "claim": "The largest training clusters grow about 3x per year (about 0.5 OOM/year), while overall AI compute investment grows more slowly, about 2x per year.",
+   "value": 3,
+   "range": null,
+   "unit": "x/year (largest training cluster)",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#overall",
+   "evidence": "My best guess is overall compute investments will grow more slowly than the 3x/year largest training clusters, let’s say 2x/year.",
+   "current_estimate": null
+  },
+  {
+   "id": "overall-investment-growth",
+   "claim": "Total AI compute investment grows about 2x per year.",
+   "value": 2,
+   "range": null,
+   "unit": "x/year (overall AI compute investment)",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#overall",
+   "evidence": "My best guess is overall compute investments will grow more slowly than the 3x/year largest training clusters, let’s say 2x/year.",
+   "current_estimate": {
+    "value": 1.77,
+    "unit": "x/year (2026 planned capex vs 2025 capex of Google, Amazon, Microsoft and Meta)",
+    "summary": "Per first-quarter 2026 earnings compiled by the Financial Times, the four companies planned $725B of capex in 2026, up 77% from $410B in 2025. Not all of this capex is for AI.",
+    "url": "https://www.tomshardware.com/tech-industry/big-tech/big-techs-ai-spending-plans-reach-725-billion",
+    "evidence": "Google, Amazon, Microsoft, and Meta collectively plan to spend $725 billion on capex in 2026, up 77% from last year's record $410 billion, according to first-quarter earnings compiled by the Financial Times.",
+    "date": "2026-04-30"
+   }
+  },
+  {
+   "id": "flop-per-dollar",
+   "claim": "FLOP per dollar improving about 35% per year is enough for the +4 OOM cluster to cost about $1T.",
+   "value": 35,
+   "range": null,
+   "unit": "%/year improvement in FLOP per dollar",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#training",
+   "evidence": "Something like a 35%/year improvement in FLOP/$ would give us the 1T cost for the +4 OOM cluster.",
+   "current_estimate": {
+    "value": 49,
+    "unit": "%/year improvement in AI chip performance per dollar",
+    "summary": "Epoch AI: AI chip performance per dollar has grown about 49% per year since 2023 (90% CI 36% to 66%), doubling about every 1.7 years.",
+    "url": "https://epoch.ai/trends",
+    "evidence": "AI chip performance per dollar has grown by 49% per year since 2023.",
+    "date": "2026-11-05"
+   }
+  },
+  {
+   "id": "power-per-h100e",
+   "claim": "The cluster-power estimates assume about 1 kW of all-in datacenter power per H100-equivalent.",
+   "value": 1,
+   "range": null,
+   "unit": "kW per H100-equivalent",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#training",
+   "evidence": "For these back of the envelope numbers, let’s work with 1kW per H100-equivalent here",
+   "current_estimate": null
+  },
+  {
+   "id": "revenue-doubling",
+   "claim": "OpenAI's revenue run rate went from $1B (August 2023) to $2B (February 2024), about one doubling every 6 months.",
+   "value": 6,
+   "range": null,
+   "unit": "months per doubling of OpenAI revenue run rate",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#revenue",
+   "evidence": "Reports suggest OpenAI was at a $1B revenue run rate in August 2023, and a $2B revenue run rate in February 2024. That’s roughly a doubling every 6 months.",
+   "current_estimate": {
+    "value": 7.2,
+    "unit": "months per doubling of OpenAI annualized revenue",
+    "summary": "Epoch AI: OpenAI's annualized revenue has grown about 3.2x per year since 2024 (90% CI 3.0x to 3.4x), a doubling every 7.2 months.",
+    "url": "https://epoch.ai/trends",
+    "evidence": "OpenAI's annualized revenue has been doubling every 7.2 months since 2024.",
+    "date": "2026-11-05"
+   }
+  },
+  {
+   "id": "moores-law-pace",
+   "claim": "At its peak, Moore's law gave only about 1 to 1.5 orders of magnitude per decade.",
+   "value": null,
+   "range": [
+    1,
+    1.5
+   ],
+   "unit": "OOM/decade",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/#addendum",
+   "evidence": "Even at its bygone heyday, Moore’s law was only 1–1.5 OOMs/decade.",
+   "current_estimate": null
+  },
+  {
+   "id": "ooms-this-decade",
+   "claim": "About 5 orders of magnitude of effective compute in the 4 years after GPT-4, and about 10 over the 2020s, after which progress slows.",
+   "value": 10,
+   "range": null,
+   "unit": "OOM of effective compute over the 2020s",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/#addendum",
+   "evidence": "I estimate that we will do ~5 OOMs in 4 years, and over ~10 this decade overall.",
+   "current_estimate": null
+  }
+ ],
+ "predictions": [
+  {
+   "id": "nvidia-datacenter-25b-quarter",
+   "claim": "Nvidia's data center revenue will soon reach about $25B per quarter, about $100B a year of AI capex through Nvidia alone.",
+   "due": "2024",
+   "kind": "money",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#overall",
+   "evidence": "Nvidia datacenter revenue will hit a ~$25B/quarter run rate soon, i.e. ~$100B of capex flowing via Nvidia alone.",
+   "status": "happened",
+   "reality": [
+    {
+     "summary": "Nvidia reported record data center revenue of $26.3B for its fiscal Q2 2025 (the quarter ending July 2024), up 154% year over year.",
+     "date": "2024-08-28",
+     "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2025",
+     "publisher": "NVIDIA",
+     "evidence": "Record quarterly Data Center revenue of $26.3 billion, up 16% from Q1 and up 154% from a year ago"
+    }
+   ]
+  },
+  {
+   "id": "cluster-2024",
+   "claim": "The largest training cluster around 2024 is about 100,000 H100-equivalents, costs billions of dollars and draws about 100 MW (+1 OOM over the GPT-4 cluster).",
+   "due": "2024",
+   "kind": "compute",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#training",
+   "evidence": "~2024 +1 OOM ~100k $billions ~100MW ~100,000 homes",
+   "status": "happened",
+   "reality": [
+    {
+     "summary": "NVIDIA said xAI's Colossus cluster in Memphis had 100,000 Hopper GPUs in one networked system, was training the Grok models and was being doubled to 200,000 GPUs. This source gives no power or cost figure.",
+     "date": "2024-10-28",
+     "url": "https://nvidianews.nvidia.com/news/spectrum-x-ethernet-networking-xai-colossus",
+     "publisher": "NVIDIA",
+     "evidence": "NVIDIA today announced that xAI’s Colossus supercomputer cluster comprising 100,000 NVIDIA Hopper GPUs in Memphis, Tennessee, achieved this massive scale"
+    }
+   ]
+  },
+  {
+   "id": "ai-investment-2024",
+   "claim": "Total AI investment in 2024 is about $150B (range $100B to $200B).",
+   "due": "2024",
+   "kind": "money",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#overall",
+   "evidence": "My rough estimate is that 2024 will already feature $100B-$200B of AI investment",
+   "status": "happened",
+   "reality": [
+    {
+     "summary": "Microsoft, Alphabet, Amazon and Meta reported combined 2024 capital expenditure of $246B, up from $151B in 2023. Not all of it is for AI.",
+     "date": "2025-02-07",
+     "url": "https://www.irishtimes.com/business/2025/02/07/big-tech-lines-up-over-300bn-in-ai-spending-for-2025",
+     "publisher": "The Irish Times",
+     "evidence": "Microsoft, Alphabet, Amazon and Meta have reported combined capital expenditure of $246bn in 2024, up from $151 billion in 2023."
+    },
+    {
+     "summary": "Nvidia's data center revenue for fiscal 2025 (February 2024 to January 2025) was $115.2B, up 142%. Q4 alone was $35.6B.",
+     "date": "2025-02-26",
+     "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2025",
+     "publisher": "NVIDIA",
+     "evidence": "Fourth-quarter revenue was a record $35.6 billion, up 16% from the previous quarter and up 93% from a year ago. Full-year revenue rose 142% to a record $115.2 billion."
+    }
+   ]
+  },
+  {
+   "id": "openai-10b-run-rate",
+   "claim": "If revenue keeps doubling every 6 months, OpenAI reaches about a $10B annual revenue run rate by late 2024 or early 2025.",
+   "due": "2025-03",
+   "kind": "money",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#revenue",
+   "evidence": "If that trend holds, we should see a ~$10B annual run rate by late 2024/early 2025, even without pricing in a massive surge from any next-generation model.",
+   "status": "late",
+   "reality": [
+    {
+     "summary": "OpenAI reached $10B in annual recurring revenue in June 2025, about 3 months after the end of the predicted window.",
+     "date": "2025-06-09",
+     "url": "https://www.cnbc.com/2025/06/09/openai-hits-10-billion-in-annualized-revenue-fueled-by-chatgpt-growth.html",
+     "publisher": "CNBC",
+     "evidence": "OpenAI has hit $10 billion in annual recurring revenue, according to a company spokesperson."
+    },
+    {
+     "summary": "Microsoft said in January 2025 that its AI business had passed a $13B annual revenue run rate, up 175% year over year. The essay also says Microsoft/OpenAI AI revenue would be on track to a $10B+ run rate.",
+     "date": "2025-01-29",
+     "url": "https://www.microsoft.com/en-us/investor/earnings/FY-2025-Q2/press-release-webcast",
+     "publisher": "Microsoft",
+     "evidence": "Already, our AI business has surpassed an annual revenue run rate of $13 billion, up 175% year-over-year."
+    }
+   ]
+  },
+  {
+   "id": "phd-problem-solving",
+   "claim": "By about 2025/2026, AI will outcompete PhDs in raw problem-solving.",
+   "due": "2026",
+   "kind": "capability",
+   "url": "https://situational-awareness.ai/the-project/",
+   "evidence": "By 2025/2026 or so I expect the next truly shocking step-changes; AI will drive $100B+ annual revenues for big tech companies and outcompete PhDs in raw problem-solving smarts.",
+   "status": "happened",
+   "reality": [
+    {
+     "summary": "OpenAI reported that o1 scored above PhD experts it recruited to answer the GPQA Diamond questions (chemistry, physics and biology). o1 scored 77.3% on GPQA Diamond on a single attempt and 78.0% with a consensus of 64 samples.",
+     "date": "2024-09-12",
+     "url": "https://openai.com/index/learning-to-reason-with-llms/",
+     "publisher": "OpenAI",
+     "evidence": "We found that o1 surpassed the performance of those human experts, becoming the first model to do so on this benchmark."
+    }
+   ]
+  },
+  {
+   "id": "outpace-college-graduates",
+   "claim": "By 2025/26, AI systems will outpace many college graduates.",
+   "due": "2026",
+   "kind": "capability",
+   "url": "https://situational-awareness.ai/",
+   "evidence": "By 2025/26, these machines will outpace many college graduates.",
+   "status": "happened",
+   "reality": [
+    {
+     "summary": "On OpenAI's GDPval, a set of real work tasks from 44 occupations written by professionals averaging 14 years of experience, expert graders rated Claude Opus 4.1's outputs as good as or better than the human experts' in just under half the tasks. OpenAI notes that most jobs are more than a set of written-down tasks.",
+     "date": "2025-09-25",
+     "url": "https://openai.com/index/gdpval/",
+     "publisher": "OpenAI",
+     "evidence": "Claude Opus 4.1 produced outputs rated as good as or better than humans in just under half the tasks."
+    }
+   ]
+  },
+  {
+   "id": "bigtech-100b-ai-revenue",
+   "claim": "A big tech company (Google, Microsoft, Meta, etc.) reaches a $100B annual revenue run rate from AI products and API by about mid-2026, extrapolating 6-month doublings from a $10B run rate in early 2025.",
+   "due": "2026-06",
+   "kind": "money",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#revenue",
+   "evidence": "Very naively extrapolating out the doubling every 6 months, supposing we hit a $10B revenue run rate in early 2025, suggests this would happen mid-2026.",
+   "status": "not_yet",
+   "reality": [
+    {
+     "summary": "Microsoft said in April 2026 that its AI business had passed a $37B annual revenue run rate, up 123% year over year.",
+     "date": "2026-04-29",
+     "url": "https://www.microsoft.com/en-us/investor/earnings/FY-2026-Q3/press-release-webcast",
+     "publisher": "Microsoft",
+     "evidence": "Our AI business surpassed an annual revenue run rate of $37 billion, up 123% year-over-year."
+    },
+    {
+     "summary": "Epoch AI (August 2026): OpenAI's run rate went from $13B (August 2025) to over $40B. Anthropic's went from $1B to $9B over 2025 and reportedly reached $65B by the end of July 2026. Combined they were about $105B, but no single company was at $100B.",
+     "date": "2026-08-27",
+     "url": "https://epoch.ai/gradient-updates/an-update-on-ais-most-important-number",
+     "publisher": "Epoch AI",
+     "evidence": "OpenAI tripled its revenue run rate (recent revenue extrapolated to an annual rate) in the past year, from $13 billion last August to over $40 billion now."
+    },
+    {
+     "summary": "Same source: Anthropic's run rate reportedly reached $65B by the end of July 2026.",
+     "date": "2026-08-27",
+     "url": "https://epoch.ai/gradient-updates/an-update-on-ais-most-important-number",
+     "publisher": "Epoch AI",
+     "evidence": "Reportedly, it reached $65 billion by the end of July."
+    }
+   ]
+  },
+  {
+   "id": "ten-trillion-company",
+   "claim": "Around 2025/2026 there will be companies worth $10T.",
+   "due": "2026",
+   "kind": "money",
+   "url": "https://situational-awareness.ai/the-project/",
+   "evidence": "Much as the Covid stock-market collapse made many take covid seriously, we’ll have $10T companies and the AI mania will be everywhere.",
+   "status": "too_early",
+   "reality": [
+    {
+     "summary": "Nvidia became the first company to reach a $5T market capitalization on October 29, 2025.",
+     "date": "2025-10-29",
+     "url": "https://fortune.com/2025/10/29/nvidia-first-5-trillion-company-ceo-jensen-huang-500-billion-revenue-blackwell-rubin-gpus-china",
+     "publisher": "Fortune",
+     "evidence": "Nvidia made history Wednesday, becoming the world’s first company to reach a $5 trillion market capitalization as shares surged more than 3% in early trading."
+    },
+    {
+     "summary": "Nvidia's market cap hit a record $5.7T in May 2026, the highest reported for any company in the sources read.",
+     "date": "2026-05-14",
+     "url": "https://finance.yahoo.com/markets/article/nvidia-tops-55-trillion-valuation-as-stock-surges-153749987.html",
+     "publisher": "Yahoo Finance",
+     "evidence": "Nvidia's (NVDA) market cap reached a record $5.7 trillion on Thursday as the AI chip heavyweight's stock surged more than 4% to notch a record high."
+    },
+    {
+     "summary": "By late November 2026, Nvidia's share price was more than 30% below its peak.",
+     "date": "2026-11-23",
+     "url": "https://www.newyorker.com/magazine/2026/11/30/after-a-record-loss-leopold-aschenbrenner-is-still-betting-everything-on-ai",
+     "publisher": "The New Yorker",
+     "evidence": "Nvidia, the engine of the A.I.-infrastructure trade, has seen its share price drop more than thirty per cent from its peak"
+    }
+   ]
+  },
+  {
+   "id": "cluster-2026",
+   "claim": "The largest training cluster around 2026 is about 1M H100-equivalents, costs tens of billions of dollars and draws about 1 GW (+2 OOMs over the GPT-4 cluster).",
+   "due": "2026",
+   "kind": "compute",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#training",
+   "evidence": "~2026 +2 OOMs ~1M $10s of billions ~1 GW The Hoover Dam, or a large nuclear reactor",
+   "status": "happened",
+   "reality": [
+    {
+     "summary": "Epoch AI lists xAI's Colossus 2 (Memphis) as the largest known AI data center by compute, about 1,475,000 H100-equivalents. Next is OpenAI Stargate Abilene at about 1,019,000.",
+     "date": "2026-12-10",
+     "url": "https://epoch.ai/data/data-centers",
+     "publisher": "Epoch AI",
+     "evidence": "The largest AI data center by compute is Colossus 2, owned by SpaceXAI in Memphis, TN, with 1,475k H100e."
+    },
+    {
+     "summary": "Epoch AI puts Colossus 2 at 1,246 MW of IT power. Next are Anthropic-Amazon New Carlisle at 1,037 MW and OpenAI Stargate Abilene at 824 MW.",
+     "date": "2026-12-10",
+     "url": "https://epoch.ai/data/data-centers",
+     "publisher": "Epoch AI",
+     "evidence": "The largest known AI data center by IT power is Colossus 2, owned by SpaceXAI in Memphis, TN, drawing 1,246 MW."
+    },
+    {
+     "summary": "Epoch AI estimates a typical 1 GW AI data center costs about $38B in upfront capex.",
+     "date": "2026-11-05",
+     "url": "https://epoch.ai/trends",
+     "publisher": "Epoch AI",
+     "evidence": "A typical AI data center with 1 gigawatt of IT power costs roughly $38 billion in up-front capital expenditure."
+    }
+   ]
+  },
+  {
+   "id": "ai-investment-2026",
+   "claim": "Total annual AI investment around 2026 is about $500B, with tens of millions of H100-equivalents shipped.",
+   "due": "2026",
+   "kind": "money",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#overall",
+   "evidence": "~2026 ~$500B ~10s of millions 5% ~25%",
+   "status": "happened",
+   "reality": [
+    {
+     "summary": "As of April 2026, Google, Amazon, Microsoft and Meta planned $725B of 2026 capex, up 77% from $410B in 2025. These are full-year plans, not all AI, and do not include other companies.",
+     "date": "2026-04-30",
+     "url": "https://www.tomshardware.com/tech-industry/big-tech/big-techs-ai-spending-plans-reach-725-billion",
+     "publisher": "Tom's Hardware",
+     "evidence": "Google, Amazon, Microsoft, and Meta collectively plan to spend $725 billion on capex in 2026, up 77% from last year's record $410 billion, according to first-quarter earnings compiled by the Financial Times."
+    }
+   ]
+  },
+  {
+   "id": "ai-power-share-2026",
+   "claim": "AI power demand around 2026 is about 5% of US electricity production (from 1 to 2% in 2024).",
+   "due": "2026",
+   "kind": "power",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#overall",
+   "evidence": "~2026 ~$500B ~10s of millions 5% ~25%",
+   "status": "unclear",
+   "reality": [
+    {
+     "summary": "A report released by DOE and written by Lawrence Berkeley National Laboratory found that all data centers (AI and non-AI) used about 4.4% of US electricity (176 TWh) in 2023 and projected 6.7% to 12% by 2028. The sources read give no published figure for AI's share of US electricity in 2026.",
+     "date": "2024-12-20",
+     "url": "https://www.energy.gov/articles/doe-releases-new-report-evaluating-increase-electricity-demand-data-centers",
+     "publisher": "US Department of Energy",
+     "evidence": "The report finds that data centers consumed about 4.4% of total U.S. electricity in 2023 and are expected to consume approximately 6.7 to 12% of total U.S. electricity by 2028."
+    },
+    {
+     "summary": "Epoch AI's 101 tracked AI data centers, mostly in the US, have 16.3 GW of IT power capacity combined. Epoch says the database covers about 45% of global deployed AI compute.",
+     "date": "2026-12-10",
+     "url": "https://epoch.ai/data/data-centers",
+     "publisher": "Epoch AI",
+     "evidence": "The 101 AI data centers we cover have a combined 16.3 GW of IT power capacity."
+    }
+   ]
+  },
+  {
+   "id": "leak-to-ccp",
+   "claim": "Within 12 to 24 months (by about mid-2026), the leading labs will leak key AGI breakthroughs to the Chinese government.",
+   "due": "2026-06",
+   "kind": "security",
+   "url": "https://situational-awareness.ai/lock-down-the-labs/",
+   "evidence": "Our failure today will be irreversible soon: in the next 12-24 months, we will leak key AGI breakthroughs to the CCP.",
+   "status": "unclear",
+   "reality": [
+    {
+     "summary": "A federal jury convicted former Google engineer Linwei Ding of 7 counts of economic espionage and 7 of trade-secret theft for stealing Google AI trade secrets, which DOJ and FBI statements say was for the benefit of the PRC. DOJ dates the theft to May 2022 to April 2023, before the essay's window.",
+     "date": "2026-01-30",
+     "url": "https://www.justice.gov/opa/pr/former-google-engineer-found-guilty-economic-espionage-and-theft-confidential-ai-technology",
+     "publisher": "US Department of Justice",
+     "evidence": "Yesterday, a federal jury in San Francisco convicted former Google software engineer Linwei Ding, also known as Leon Ding, 38, on seven counts of economic espionage and seven counts of theft of trade secrets"
+    },
+    {
+     "summary": "In January 2025, China's DeepSeek released R1, which it says performs comparably to OpenAI's o1 on math, code and reasoning. No published finding read for this page says R1 relied on secrets leaked from US labs.",
+     "date": "2025-01-20",
+     "url": "https://github.com/deepseek-ai/DeepSeek-R1",
+     "publisher": "DeepSeek (GitHub)",
+     "evidence": "DeepSeek-R1 achieves performance comparable to OpenAI-o1 across math, code, and reasoning tasks."
+    }
+   ]
+  },
+  {
+   "id": "ai-investment-2027",
+   "claim": "Total AI investment exceeds $1T per year by 2027.",
+   "due": "2027",
+   "kind": "money",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/",
+   "evidence": "total AI investment could be north of $1T annually by 2027.",
+   "status": "too_early",
+   "reality": [
+    {
+     "summary": "The four largest US cloud and AI spenders planned $725B of capex for 2026 (not all AI).",
+     "date": "2026-04-30",
+     "url": "https://www.tomshardware.com/tech-industry/big-tech/big-techs-ai-spending-plans-reach-725-billion",
+     "publisher": "Tom's Hardware",
+     "evidence": "Google, Amazon, Microsoft, and Meta collectively plan to spend $725 billion on capex in 2026, up 77% from last year's record $410 billion, according to first-quarter earnings compiled by the Financial Times."
+    }
+   ]
+  },
+  {
+   "id": "gpu-fleets-2027",
+   "claim": "By 2027, GPU fleets will number in the tens of millions.",
+   "due": "2027",
+   "kind": "compute",
+   "url": "https://situational-awareness.ai/from-agi-to-superintelligence/",
+   "evidence": "Even by 2027, we should expect GPU fleets in the 10s of millions.",
+   "status": "too_early",
+   "reality": [
+    {
+     "summary": "Epoch AI's 101 tracked AI data centers hold about 17.3M H100-equivalents and 16.3 GW of IT power. Epoch estimates this is about 45% of global deployed AI compute (90% CI 29% to 79%).",
+     "date": "2026-12-10",
+     "url": "https://epoch.ai/data/data-centers",
+     "publisher": "Epoch AI",
+     "evidence": "101 sites 17.3M H100-equivalents 16.3 GW IT power 45% coverage"
+    }
+   ]
+  },
+  {
+   "id": "agi-drop-in-remote-worker-2027",
+   "claim": "By 2027, AI systems reach AGI in the sense of being able to automate basically all cognitive jobs that can be done remotely (drop-in remote workers).",
+   "due": "2027-12-31",
+   "kind": "capability",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/#next-four",
+   "evidence": "We are on course for AGI by 2027. These AI systems will basically be able to automate basically all cognitive jobs (think: all jobs that could be done remotely).",
+   "status": "too_early",
+   "reality": [
+    {
+     "summary": "The Remote Labor Index (Scale AI and the Center for AI Safety) measures end-to-end completion of paid freelance projects. Its site showed a top full-automation rate of 41.25% of projects.",
+     "date": "2026-12-10",
+     "url": "https://www.remotelabor.ai/",
+     "publisher": "Remote Labor Index (Scale AI and Center for AI Safety)",
+     "evidence": "Remote Labor Index (RLI) 41.25% full automation of remote projects"
+    }
+   ]
+  },
+  {
+   "id": "automated-ai-researcher-2027",
+   "claim": "By 2027, models will be able to do the work of an AI researcher or engineer.",
+   "due": "2027-12-31",
+   "kind": "capability",
+   "url": "https://situational-awareness.ai/from-gpt-4-to-agi/",
+   "evidence": "I make the following claim: it is strikingly plausible that by 2027, models will be able to do the work of an AI researcher/engineer.",
+   "status": "too_early",
+   "reality": [
+    {
+     "summary": "As of late November 2026, The New Yorker reported that AI had not yet automated AI research.",
+     "date": "2026-11-23",
+     "url": "https://www.newyorker.com/magazine/2026/11/30/after-a-record-loss-leopold-aschenbrenner-is-still-betting-everything-on-ai",
+     "publisher": "The New Yorker",
+     "evidence": "And yet Aschenbrenner’s most striking prediction has not yet come to pass: that A.I. itself will automate A.I. research, leading to an explosion in superintelligence."
+    }
+   ]
+  },
+  {
+   "id": "government-agi-project",
+   "claim": "The US government will start some form of government AGI project ('The Project') by 2027/28, under way by late 2026 to 2028.",
+   "due": "2028",
+   "kind": "politics",
+   "url": "https://situational-awareness.ai/the-project/",
+   "evidence": "As the race to AGI intensifies, the national security state will get involved. The USG will wake from its slumber, and by 27/28 we’ll get some form of government AGI project.",
+   "status": "too_early",
+   "reality": [
+    {
+     "summary": "In its 2024 annual report, the U.S.-China Economic and Security Review Commission recommended that Congress fund a Manhattan Project-like AGI program.",
+     "date": "2026-11-23",
+     "url": "https://thedebrief.org/artificial-intelligence/a-u-s-commission-called-for-a-manhattan-project-style-race-to-build-superhuman-ai-two-years-later-the-stakes-are-even-higher",
+     "publisher": "The Debrief",
+     "evidence": "“Congress [should] establish and fund a Manhattan Project-like program dedicated to racing to and acquiring an Artificial General Intelligence (AGI) capability,” the commission recommended in its prior 2024 report."
+    },
+    {
+     "summary": "As of November 2026, that 2024 recommendation had not created a program, funding or a responsible agency.",
+     "date": "2026-11-23",
+     "url": "https://thedebrief.org/artificial-intelligence/a-u-s-commission-called-for-a-manhattan-project-style-race-to-build-superhuman-ai-two-years-later-the-stakes-are-even-higher",
+     "publisher": "The Debrief",
+     "evidence": "However, the commission's 2024 proposal did not establish a program, appropriate funding, or identify a federal agency responsible for achieving AGI."
+    },
+    {
+     "summary": "A November 2025 executive order set up the 'Genesis Mission', a national effort to use AI for scientific discovery built on federal science datasets. It is not described as an AGI project.",
+     "date": "2025-11-24",
+     "url": "https://www.whitehouse.gov/presidential-actions/2025/11/launching-the-genesis-mission/",
+     "publisher": "The White House",
+     "evidence": "There is hereby established the Genesis Mission (Mission), a national effort to accelerate the application of AI for transformative scientific discovery focused on pressing national challenges."
+    }
+   ]
+  },
+  {
+   "id": "cluster-2028",
+   "claim": "The largest training cluster around 2028 is about 10M H100-equivalents, costs hundreds of billions of dollars and draws about 10 GW, about the power of a small or medium US state.",
+   "due": "2028",
+   "kind": "compute",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#training",
+   "evidence": "~2028 +3 OOMs ~10M $100s of billions ~10 GW A small/medium US state",
+   "status": "too_early",
+   "reality": [
+    {
+     "summary": "Epoch AI expects Meta's Hyperion data center to reach about 3.7M H100-equivalents by January 2028.",
+     "date": "2026-11-05",
+     "url": "https://epoch.ai/trends",
+     "publisher": "Epoch AI",
+     "evidence": "Meta Hyperion is expected to have over 2x more computing capacity, at 3.7M H100-equivalents by January 2028."
+    }
+   ]
+  },
+  {
+   "id": "cluster-2030",
+   "claim": "The largest training cluster around 2030 is about 100M H100-equivalents, costs over $1T and draws about 100 GW, more than 20% of US electricity production.",
+   "due": "2030",
+   "kind": "power",
+   "url": "https://situational-awareness.ai/racing-to-the-trillion-dollar-cluster/#training",
+   "evidence": "~2030 +4 OOMs ~100M $1T+ ~100GW >20% of US electricity production",
+   "status": "too_early",
+   "reality": []
+  },
+  {
+   "id": "superintelligence-2030",
+   "claim": "By 2027/28 the endgame begins, by 2028/29 an intelligence explosion is under way, and by 2030 superintelligence exists.",
+   "due": "2030",
+   "kind": "capability",
+   "url": "https://situational-awareness.ai/the-project/",
+   "evidence": "And so by 27/28, the endgame will be on. By 28/29 the intelligence explosion will be underway; by 2030, we will have summoned superintelligence, in all its power and might.",
+   "status": "too_early",
+   "reality": []
+  }
+ ],
+ "since": [
+  {
+   "date": "2024-06-04",
+   "title": "Leopold Aschenbrenner — 2027 AGI, China/US super-intelligence race, & the return of history (Dwarkesh Podcast)",
+   "kind": "interview",
+   "url": "https://www.dwarkesh.com/p/leopold-aschenbrenner",
+   "summary": "Interview released with the essay. He said that by 2025-2026 models would be smarter than most college graduates, and that by 2027-2028 they would be as smart as the smartest experts and work like drop-in remote workers. He also said AI investment was on track to reach $1T in total by 2027.",
+   "evidence": "By 2027-2028, it’ll get as smart as the smartest experts. The unhobbling trajectory points to it becoming much more like an agent than a chatbot. It’ll almost be like a drop-in remote worker."
+  },
+  {
+   "date": "2026-11-23",
+   "title": "After a Record Loss, Leopold Aschenbrenner Is Still Betting Everything on A.I. (The New Yorker, Stephen Witt)",
+   "kind": "interview",
+   "url": "https://www.newyorker.com/magazine/2026/11/30/after-a-record-loss-leopold-aschenbrenner-is-still-betting-everything-on-ai",
+   "summary": "Asked about the essay, he said it was wrong in several respects, and that every time it was wrong, things had moved faster than he expected.",
+   "evidence": "“ ‘Situational Awareness’ was wrong in a number of respects,” he said, referring to the essay. “But, uniformly, when I was wrong, it was because things have gone faster than I expected.”"
+  },
+  {
+   "date": "2026-11-23",
+   "title": "After a Record Loss, Leopold Aschenbrenner Is Still Betting Everything on A.I. (The New Yorker, Stephen Witt)",
+   "kind": "interview",
+   "url": "https://www.newyorker.com/magazine/2026/11/30/after-a-record-loss-leopold-aschenbrenner-is-still-betting-everything-on-ai",
+   "summary": "In the same interview he said AI in calendar 2027 would accelerate 2 to 5 times faster than anything seen so far, and called 2027 the last year in which modern life would still feel somewhat normal.",
+   "evidence": "“Next year—that is, calendar year 2027—we will see A.I. accelerate between two and five times faster than anything we have seen so far,” he said."
+  },
+  {
+   "date": "2026-11-24",
+   "title": "Situational Awareness LP, Letter 5 (Q3 2026) to investors",
+   "kind": "letter",
+   "url": "https://gwern.net/doc/ai/scaling/economics/2026-11-24-leopoldaschenbrenner-situationalwareness-lpletter-5-q32026.pdf",
+   "summary": "He says it looks highly plausible that there will be superhuman automated AI researchers by the end of 2027, and full superintelligence in 2028. The essay had put superintelligence by about 2030.",
+   "evidence": "We are headed to full-on superintelligence in 2028. Things will get pretty crazy",
+   "note": "From his fund's letter to investors, which the fund did not publish; Business Insider obtained it, a copy circulates online, and the forecasts were widely reported.",
+   "reported": {
+    "publisher": "The Next Web",
+    "date": "2026-11-30",
+    "url": "https://thenextweb.com/news/aschenbrenner-investor-letter-65-percent-loss-superintelligence-2028"
+   }
+  },
+  {
+   "date": "2026-11-24",
+   "title": "Situational Awareness LP, Letter 5 (Q3 2026) to investors",
+   "kind": "letter",
+   "url": "https://gwern.net/doc/ai/scaling/economics/2026-11-24-leopoldaschenbrenner-situationalwareness-lpletter-5-q32026.pdf",
+   "summary": "Extrapolating Anthropic's own autonomy levels at about seven months per step, the letter projects that Claude will have fully automated half of R&D work by June 2027 and 95% by November 2027.",
+   "evidence": "Claude will have fully automated half of R&D work by June 2027, and 95% of it by November 2027.",
+   "note": "From his fund's letter to investors, which the fund did not publish; Business Insider obtained it, a copy circulates online, and the forecasts were widely reported.",
+   "reported": {
+    "publisher": "The Next Web",
+    "date": "2026-11-30",
+    "url": "https://thenextweb.com/news/aschenbrenner-investor-letter-65-percent-loss-superintelligence-2028"
+   }
+  },
+  {
+   "date": "2026-11-24",
+   "title": "Situational Awareness LP, Letter 5 (Q3 2026) to investors",
+   "kind": "letter",
+   "url": "https://gwern.net/doc/ai/scaling/economics/2026-11-24-leopoldaschenbrenner-situationalwareness-lpletter-5-q32026.pdf",
+   "summary": "Looking back at the essay's revenue forecast, he writes that combined OpenAI and Anthropic run rates have grown 4.6x a year since 2024. He calls his $100B-run-rate-in-2026 milestone a bit too bullish in retrospect, because no single lab is over $100B yet.",
+   "evidence": "Since 2024, combined OpenAI and Anthropic revenue run rate has grown at 4.6x annually",
+   "note": "From his fund's letter to investors, which the fund did not publish; Business Insider obtained it, a copy circulates online, and the forecasts were widely reported."
+  },
+  {
+   "date": "2026-11-24",
+   "title": "Situational Awareness LP, Letter 5 (Q3 2026) to investors",
+   "kind": "letter",
+   "url": "https://gwern.net/doc/ai/scaling/economics/2026-11-24-leopoldaschenbrenner-situationalwareness-lpletter-5-q32026.pdf",
+   "summary": "He writes that AI capex is now about the size of the US defense budget, about $1T, and that capex has followed the essay's forecast.",
+   "evidence": "AI capex is now on the scale of the US defense budget (approx. $1T)",
+   "note": "From his fund's letter to investors, which the fund did not publish; Business Insider obtained it, a copy circulates online, and the forecasts were widely reported."
+  },
+  {
+   "date": "2026-11-24",
+   "title": "Situational Awareness LP, Letter 5 (Q3 2026) to investors",
+   "kind": "letter",
+   "url": "https://gwern.net/doc/ai/scaling/economics/2026-11-24-leopoldaschenbrenner-situationalwareness-lpletter-5-q32026.pdf",
+   "summary": "He restates the essay as having forecast a move from chatbots to agents around the end of 2025, and says the 'virtual coworker' moment came a few months after his fund's modal forecast of the second half of 2025.",
+   "evidence": "In sum, Situational Awareness argued we would go from chatbots to agents, sometime around the end of 2025",
+   "note": "From his fund's letter to investors, which the fund did not publish; Business Insider obtained it, a copy circulates online, and the forecasts were widely reported."
+  }
+ ],
+ "gradings": [
+  {
+   "by": "Nathan Delisle",
+   "date": "2025-06-23",
+   "title": "Situational Awareness: A One-Year Retrospective (LessWrong)",
+   "url": "https://www.greaterwrong.com/posts/EGGruXRxGQx6RQt8x/situational-awareness-a-one-year-retrospective",
+   "finding": "Checks the essay's numbers against public data through June 2025. Investment, chip production and power demand track the forecasts. The largest single training cluster runs about half an order of magnitude behind the straight line. AI revenue met the early-2025 checkpoint but is growing more slowly than 6-month doubling. Overall pace is roughly supported.",
+   "evidence": "I did my best to verify his claims using public data through June 2025, and found that his estimates mostly check out."
+  },
+  {
+   "by": "Daniel Reeves",
+   "date": "2025-10-04",
+   "title": "Retrospective Book Review: Situational Awareness (AGI Friday)",
+   "url": "https://agifriday.substack.com/p/aschenbrenner",
+   "finding": "A group read-through one year on. The 'outpace college graduates' claim holds for homework and exams (with IMO gold as the surprise) but is ambiguous beyond that. Base-model scaling looked weaker (GPT-4.5), while unhobbling and reasoning models looked strong. Agentic computer use was still the main gap.",
+   "evidence": "In terms of homework and exams, absolutely. And I don’t think it was obvious in June 2024 how thoroughly true that would be"
+  },
+  {
+   "by": "Jamie Harris",
+   "date": "2026-03-29",
+   "title": "How did Leopold do? Evaluating Situational Awareness's predictions (EA Forum)",
+   "url": "https://ea.greaterwrong.com/posts/RuwF8FCfpsLeZRgur/how-did-leopold-do-evaluating-situational-awareness-s",
+   "finding": "As of March 2026: infrastructure investment and algorithmic efficiency ahead of the essay; benchmarks broadly as expected; government response behind; the drop-in coworker not yet here; the highest AI revenue run rate at $60B against a predicted $100B by mid-2026; open-source and Chinese progress missed. The author says Claude did the substantive analysis.",
+   "evidence": "AI revenue isn’t quite as high: he predicted $100B run rate by mid-2026, and the best is $60B."
+  },
+  {
+   "by": "Edison (EA Forum username; maintainer of agiscorecard.com)",
+   "date": "2026-06-10",
+   "title": "Situational Awareness: A Two-Year Scorecard (EA Forum)",
+   "url": "https://ea.greaterwrong.com/posts/awAbNh3AnDwKjQtXR/situational-awareness-a-two-year-scorecard",
+   "finding": "Grades eight claims at the two-year mark: 3 on track (college-graduate-level capability, effective-compute scaling, capex), 1 wrong (open-source models fading), 2 open (AGI by 2027, a government project by 27/28) and 2 pending. AI revenue is described as behind the $100B sketch. The author says over 30% of the post is AI-generated.",
+   "evidence": "I graded its major predictions against mid-2026 evidence: 3 on track, 1 clearly wrong, 2 open, 2 too early to grade."
+  }
+ ],
+ "status_rule": "A status compares published figures with what the essay said: happened (met by its date), late (met, but after its date), partly (some of it), not_yet (its date passed without it), too_early (its date has not come and it has not happened yet), unclear (no reliable published figure)."
+}

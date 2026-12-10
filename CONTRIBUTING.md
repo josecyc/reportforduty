@@ -38,6 +38,23 @@ any that look made up.
   owner's, every message is approved word for word before it is sent, from the owner's own account,
   one per office, and only to the people who represent them. Agents never record progress or post.
 
+
+## When they say it will happen
+
+https://reportforduty.si/#/timelines puts on one timeline what people have said about when AI will
+match top human experts, and what published forecasts say happens by when.
+
+- The people and their statements come from the Futuras map of views. To add a statement, add it there
+  (Futuras `docs/VIEWS_CODEBOOK.md`), run `python3 -m rfd.timelines --refresh`, then read its words as
+  years in `timelines/arrival.json` following the rules at the top of that file. `python3 -m rfd.timelines`
+  names any statement not yet read; until it is, the page draws it over its answer's range only.
+- `timelines/situational-awareness.json` holds the essay's dated predictions and what has happened. A
+  status (happened, partly, not by its date, not due yet, no reliable figure) comes only from comparing
+  published figures with what the essay said; each figure carries its source and a passage from it.
+- `lean/ReportForDuty/Views/SituationalAwareness.lean` writes the essay's timeline argument out in Lean. A
+  new worldview can be added the same way: its figures as definitions, each with the passage it comes
+  from, and what follows as theorems. No `sorry`; `tests/test_timelines.py` checks that every theorem the
+  site cites is proved.
 ## Promises about AI
 
 https://reportforduty.si/#/promises tracks what politicians, parties and governments promised to do

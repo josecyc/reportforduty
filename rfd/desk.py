@@ -29,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import arena, audits, checker, community, frontier, intel, media, prizes, promises, registry, results, risk, rules, views, visions, wargame
+from . import arena, audits, checker, community, frontier, intel, media, prizes, promises, registry, results, risk, rules, timelines, views, visions, wargame
 
 LEASE_TTL = 15 * 60          # seconds without a beat before a lease lapses
 BEAT_EVERY = 5 * 60          # what we ask agents to do
@@ -1377,6 +1377,9 @@ def make_handler(desk: Desk, public_url: str, bucket: "Bucket | None" = None):
                     return self.send(404, {"error": "no promise tracker"})
                 return self.send(200, pp) if path.endswith(".json") else \
                     self.send(200, promises.feed(pp), "application/atom+xml; charset=utf-8")
+            if path == "/timelines.json":   # when people say it will happen (rfd/timelines.py)
+                tp = timelines.public()
+                return self.send(200, tp) if tp else self.send(404, {"error": "no timeline"})
             if path == "/join.txt":
                 text = (SITE_DIR / "join.txt").read_text(encoding="utf-8").replace("{{DESK}}", public_url)
                 return self.send(200, text, CONTENT_TYPES[".txt"])
