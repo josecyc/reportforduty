@@ -1,0 +1,217 @@
+{
+ "_about": "Each new record for the training compute of a notable AI model, from Epoch AI's Notable AI Models dataset (CC BY 4.0). Refresh with `python3 -m rfd.timelines --compute`.",
+ "source": {
+  "title": "Epoch AI, Notable AI Models",
+  "url": "https://epoch.ai/data/notable-ai-models",
+  "data": "https://epoch.ai/data/notable_ai_models.csv",
+  "license": "CC BY 4.0"
+ },
+ "as_of": "2026-12-10",
+ "records": [
+  [
+   "1950-07-02",
+   1.6,
+   "Theseus"
+  ],
+  [
+   "1957-01-01",
+   5.84,
+   "Perceptron Mark I"
+  ],
+  [
+   "1959-02-01",
+   8.78,
+   "Pandemonium (morse)"
+  ],
+  [
+   "1960-03-30",
+   8.86,
+   "Perceptron (1960)"
+  ],
+  [
+   "1987-06-06",
+   10.44,
+   "NetTalk (dictionary)"
+  ],
+  [
+   "1987-06-06",
+   10.45,
+   "NetTalk (transcription)"
+  ],
+  [
+   "1989-11-27",
+   11.26,
+   "Handwritten digit recognition network"
+  ],
+  [
+   "1989-12-01",
+   12.18,
+   "Zip CNN"
+  ],
+  [
+   "1992-05-01",
+   13.26,
+   "TD-Gammon"
+  ],
+  [
+   "1994-12-02",
+   13.27,
+   "Predictive Coding NN"
+  ],
+  [
+   "1997-11-15",
+   13.5,
+   "LSTM"
+  ],
+  [
+   "2000-11-28",
+   13.71,
+   "PoE MNIST"
+  ],
+  [
+   "2000-11-28",
+   15.8,
+   "Neural LM"
+  ],
+  [
+   "2007-06-22",
+   17.89,
+   "KN-LM"
+  ],
+  [
+   "2007-06-22",
+   18.16,
+   "SB-LM"
+  ],
+  [
+   "2013-01-16",
+   18.42,
+   "DistBelief NNLM"
+  ],
+  [
+   "2014-06-18",
+   18.53,
+   "SPPNet"
+  ],
+  [
+   "2014-09-04",
+   19.04,
+   "VGG19"
+  ],
+  [
+   "2014-09-04",
+   19.09,
+   "VGG16"
+  ],
+  [
+   "2014-09-10",
+   19.75,
+   "Seq2Seq LSTM"
+  ],
+  [
+   "2014-12-03",
+   20.47,
+   "SNM-skip"
+  ],
+  [
+   "2015-10-01",
+   20.58,
+   "AlphaGo Fan"
+  ],
+  [
+   "2016-01-27",
+   21.28,
+   "AlphaGo Lee"
+  ],
+  [
+   "2016-09-26",
+   21.82,
+   "GNMT"
+  ],
+  [
+   "2018-05-02",
+   21.94,
+   "ResNeXt-101 32x48d"
+  ],
+  [
+   "2019-09-17",
+   21.96,
+   "Megatron-LM (8.3B)"
+  ],
+  [
+   "2019-09-17",
+   22.34,
+   "Megatron-BERT"
+  ],
+  [
+   "2019-10-23",
+   22.52,
+   "T5-11B"
+  ],
+  [
+   "2019-10-30",
+   23.03,
+   "AlphaStar"
+  ],
+  [
+   "2020-01-28",
+   23.05,
+   "Meena"
+  ],
+  [
+   "2020-05-28",
+   23.5,
+   "GPT-3 175B (davinci)"
+  ],
+  [
+   "2021-08-11",
+   23.57,
+   "Jurassic-1-Jumbo"
+  ],
+  [
+   "2021-09-03",
+   24.31,
+   "FLAN 137B"
+  ],
+  [
+   "2022-03-15",
+   24.41,
+   "GPT-3.5 (davinci-002)"
+  ],
+  [
+   "2022-06-29",
+   24.44,
+   "Minerva (540B)"
+  ],
+  [
+   "2023-03-15",
+   25.32,
+   "GPT-4 (Mar 2023)"
+  ],
+  [
+   "2023-12-06",
+   25.7,
+   "Gemini 1.0 Ultra"
+  ],
+  [
+   "2025-02-17",
+   26.54,
+   "Grok 3"
+  ],
+  [
+   "2025-02-27",
+   26.58,
+   "GPT-4.5"
+  ],
+  [
+   "2025-07-09",
+   26.7,
+   "Grok 4"
+  ],
+  [
+   "2026-09-03",
+   26.97,
+   "GPT-6 Astra"
+  ]
+ ]
+}

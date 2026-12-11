@@ -31,10 +31,18 @@ DIR = "timelines"
 FUTURAS_FILE = "from-futuras.json"
 READINGS_FILE = "arrival.json"
 SA_FILE = "situational-awareness.json"
+POINTS_FILE = "points.json"
+COMPUTE_FILE = "frontier-compute.json"
+EPOCH_MODELS_CSV = "https://epoch.ai/data/notable_ai_models.csv"
+UNSCORED = {"median": "Odds, not a call: a 50/50 date is neither right nor wrong whichever way it goes.",
+            "earliest": "Sets no latest date, so no date can prove it wrong.",
+            "never": "No date to check.",
+            "bucket": "Not yet read as years."}
 KINDS = {"point", "median", "by", "between", "earliest", "not_before", "never", "bucket"}
 SA_STATUS = ["happened", "late", "partly", "not_yet", "too_early", "unclear"]
 # A statement Futuras placed on the arrival question but this site has not read as years yet is drawn
 # over the range of its answer on the question's own scale.
+DATE_RE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
 BUCKETS = {1: (None, 2027.99), 2: (2028.0, 2030.99), 3: (2031.0, 2040.99), 4: (2041.0, None)}
 
 
@@ -230,6 +238,183 @@ def _due_year(due: str) -> float | None:
     return decimal_year(due)
 
 
+# ---------- points ----------
+
+def window(y: dict) -> tuple[float | None, float]:
+    """(earliest, latest) date the words allow for it to happen; earliest is None when they set none."""
+    k = y["kind"]
+    if k == "by":
+        return None, y["to"]
+    if k == "not_before":
+        return y["from"], y["from"]
+    lo = y["from"] if y.get("from") is not None else y["at"] - 0.5
+    hi = y["to"] if y.get("to") is not None else y["at"] + 0.5
+    return lo, hi
+
+
+def score(y: dict, start: float, today: float, happened: float | None, per_year: float) -> dict:
+    """What one prediction is worth, and whether it has come true, by the rules in timelines/points.json.
+    start: when it was first made. happened: when the yardstick says the milestone arrived, or None."""
+    k = y["kind"]
+    if k in UNSCORED:
+        return {"scored": False, "why": UNSCORED[k]}
+    lo, hi = window(y)
+    width = hi - lo if lo is not None and k in ("point", "between") else 0.0
+    sharp = 1.0 if width <= 2 else 2 / width
+    if k == "not_before":   # a call that it will NOT happen before hi
+        status, when = ("wrong", happened) if happened is not None and happened < hi else ("right", hi) if today >= hi else ("open", None)
+    elif happened is not None and happened <= hi and (lo is None or happened >= lo):
+        status, when = "right", happened
+    elif happened is not None and lo is not None and happened < lo:
+        status, when = "wrong", happened
+    elif today > hi:
+        status, when = "wrong", hi
+    else:
+        status, when = "open", None
+    worth = round(per_year * max(0.0, hi - start) * sharp)
+    earned = round(per_year * max(0.0, when - start) * sharp) if status == "right" else -worth if status == "wrong" else 0
+    return {"scored": True, "status": status, "resolved": when, "deadline": hi, "start": round(start, 2),
+            "notice": round(hi - start, 1), "sharpness": round(sharp, 2), "worth": worth, "points": earned}
+
+
+def first_said(y: dict, said: float) -> float:
+    f = y.get("first_said")
+    return decimal_year(f["date"]) if f and f.get("date") else said
+
+
+def score_person(rows: list, today: float, happened: float | None, per_year: float) -> list:
+    """Score a person's statements in date order. Statements that repeat the same call are one prediction,
+    counted from the first. A call replaced before it came due is not scored; the latest one stands."""
+    preds = []
+    for r in rows:
+        y = r["years"]
+        said = decimal_year(r["date"]) if r.get("date") else today
+        if y is None:   # declined: withdraws whatever came before
+            preds.append({"statements": [r["statement"]], "declined": True, "said": said})
+            continue
+        same = preds and not preds[-1].get("declined") and preds[-1]["kind"] == y["kind"] and \
+            preds[-1]["key"] == (window(y)[1] if y["kind"] not in UNSCORED else y.get("key"))
+        if same:
+            preds[-1]["statements"].append(r["statement"])
+            continue
+        preds.append({"statements": [r["statement"]], "kind": y["kind"], "said": said, "start": first_said(y, said), "years": y,
+                      "key": window(y)[1] if y["kind"] not in UNSCORED else y.get("key")})
+    out = []
+    for i, p in enumerate(preds):
+        if p.get("declined"):
+            continue
+        nxt = preds[i + 1]["said"] if i + 1 < len(preds) else None
+        s = score(p["years"], p["start"], today, happened, per_year)
+        if s["scored"] and nxt is not None and not (s["status"] in ("right", "wrong") and s["resolved"] <= nxt):
+            s = dict(s, status="replaced", points=0)
+        out.append({"statements": p["statements"], "start": round(p["start"], 2), **s})
+    return out
+
+
+def score_sa(sa: dict, today: float, per_year: float, weights: dict) -> list:
+    start = decimal_year(sa["source"]["date"])
+    out = []
+    for x in sa.get("predictions", []):
+        d = _due_year(x.get("due", ""))
+        st = x.get("status")
+        if st not in weights and st != "too_early":
+            out.append({"id": x["id"], "scored": False, "why": "No reliable published figure yet."})
+            continue
+        worth = round(per_year * max(0.0, d - start))
+        if st == "too_early":
+            out.append({"id": x["id"], "scored": True, "status": "open", "deadline": d, "worth": worth, "points": 0, "start": start})
+            continue
+        if st == "happened":
+            dates = [decimal_year(r["date"]) for r in x.get("reality", []) if r.get("date")]
+            when = min([d, *[t for t in dates if t >= start]]) if dates else d
+            pts = round(per_year * max(0.0, when - start))
+        else:
+            pts = round(weights[st] * worth)
+        out.append({"id": x["id"], "scored": True, "status": {"happened": "right", "late": "late", "partly": "partly", "not_yet": "wrong"}[st],
+                    "deadline": d, "worth": worth, "points": pts, "start": start})
+    return out
+
+
+def leaderboard(people: list, sa_scores: list | None) -> list:
+    rows = {}
+    def add(pid, name, short, s):
+        e = rows.setdefault(pid, {"person": pid, "name": name, "short": short, "earned": 0, "at_stake": 0,
+                                  "right": 0, "wrong": 0, "open": 0, "other": 0, "biggest": 0})
+        if not s.get("scored"):
+            return
+        if s["status"] == "open":
+            e["open"] += 1
+            e["at_stake"] += s["worth"]
+            e["biggest"] = max(e["biggest"], s["worth"])
+        elif s["status"] in ("right", "wrong", "late", "partly"):
+            e["earned"] += s["points"]
+            e["right" if s["status"] in ("right", "late") else "wrong" if s["status"] == "wrong" else "other"] += 1
+    for p in people:
+        for s in p.get("scores", []):
+            add(p["person"], p["name"], p["short"], s)
+    for s in sa_scores or []:
+        add("aschenbrenner", "Leopold Aschenbrenner", "Aschenbrenner", s)
+    out = [r for r in rows.values() if r["earned"] or r["at_stake"] or r["right"] or r["wrong"]]
+    out.sort(key=lambda r: (-r["earned"], -r["at_stake"], r["short"].lower()))
+    return out
+
+
+# ---------- the backdrop: compute behind the frontier ----------
+
+def frontier_records(csv_text: str) -> list:
+    """Each new record for the training compute of a notable AI model: [date, log10 FLOP, model]."""
+    import csv
+    import io
+    import math
+    pts = []
+    for r in csv.DictReader(io.StringIO(csv_text)):
+        c, d = (r.get("Training compute (FLOP)") or "").strip(), (r.get("Publication date") or "").strip()
+        if c and re.match(r"^\d{4}-\d{2}-\d{2}$", d):
+            try:
+                pts.append((d, math.log10(float(c)), r.get("Model", "")))
+            except ValueError:
+                continue
+    pts.sort()
+    out, best = [], -1.0
+    for d, lc, m in pts:
+        if lc > best + 1e-9:
+            best = lc
+            out.append([d, round(lc, 2), m])
+    return out
+
+
+def refresh_compute(root: Path | None = None, url: str = EPOCH_MODELS_CSV) -> Path:
+    import urllib.request
+    root = root or ROOT
+    req = urllib.request.Request(url, headers={"User-Agent": "reportforduty-timelines"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        text = resp.read().decode("utf-8")
+    recs = frontier_records(text)
+    out = root / DIR / COMPUTE_FILE
+    out.write_text(json.dumps({
+        "_about": "Each new record for the training compute of a notable AI model, from Epoch AI's Notable AI Models dataset (CC BY 4.0). Refresh with `python3 -m rfd.timelines --compute`.",
+        "source": {"title": "Epoch AI, Notable AI Models", "url": "https://epoch.ai/data/notable-ai-models", "data": url, "license": "CC BY 4.0"},
+        "as_of": dt.date.today().isoformat(), "records": recs}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return out
+
+
+def compute_at(records: list, year: float) -> float | None:
+    """The record training compute (log10 FLOP) as of a decimal year, or None before the first record."""
+    v = None
+    for d, lc, _ in records:
+        if decimal_year(d) <= year:
+            v = lc
+        else:
+            break
+    return v
+
+
+def _with_scores(due: list, placed: list, sa_scores: list | None) -> list:
+    by = {st: s for p in placed for s in p.get("scores", []) for st in s["statements"]}
+    by.update({f"sa:{s['id']}": s for s in sa_scores or []})
+    return [dict(x, score=by.get(x["statement"])) for x in due]
+
+
 def public(root: Path | None = None, today: dt.date | None = None) -> dict | None:
     root = root or ROOT
     today = today or dt.date.today()
@@ -245,8 +430,21 @@ def public(root: Path | None = None, today: dt.date | None = None) -> dict | Non
         return None
     readings = (_read(root, READINGS_FILE) or {}).get("readings", {})
     sa = _read(root, SA_FILE)
+    rules = _read(root, POINTS_FILE) or {"per_year": 10, "yardstick": {"happened": None}, "sa_points": {}}
+    per_year = rules.get("per_year", 10)
+    hap = rules.get("yardstick", {}).get("happened")
+    happened = decimal_year(hap) if hap else None
     now = decimal_year(today.isoformat())
     placed, declined_only = people_rows(fut, readings)
+    for p in placed:
+        rows = sorted([*p["earlier"], p["current"], *([p["now_declines"]] if p["now_declines"] else [])], key=lambda r: r["date"])
+        p["scores"] = score_person(rows, now, happened, per_year)
+        p["start"] = first_said(p["current"]["years"], decimal_year(p["current"]["date"]))
+    sa_scores = score_sa(sa, now, per_year, rules.get("sa_points", {})) if sa else None
+    if sa:
+        by_id = {s["id"]: s for s in sa_scores}
+        sa = dict(sa, predictions=[dict(x, score=by_id.get(x["id"])) for x in sa["predictions"]])
+    comp = _read(root, COMPUTE_FILE)
     if sa:
         counts = {s: 0 for s in SA_STATUS}
         for x in sa.get("predictions", []):
@@ -260,7 +458,10 @@ def public(root: Path | None = None, today: dt.date | None = None) -> dict | Non
         "unread": sorted({r["statement"] for p in placed for r in [*p["earlier"], p["current"]] if r["years"]["read_by"] == "scale"}),
         "forecasts": fut.get("forecasts", []), "community": fut.get("community", []),
         "sa": sa,
-        "due": coming_due(placed, now, sa),
+        "due": _with_scores(coming_due(placed, now, sa), placed, sa_scores),
+        "points": {k: rules.get(k) for k in ("per_year", "rules", "yardstick")},
+        "leaderboard": leaderboard(placed, sa_scores),
+        "compute": comp,
     }
 
 
@@ -287,6 +488,18 @@ def validate(root: Path | None = None) -> list[str]:
             errs.append(f"arrival.json: {k}: a {r['kind']} needs from and to")
         if not r.get("read"):
             errs.append(f"arrival.json: {k}: say how the words were read")
+        f = r.get("first_said")
+        if f is not None and not (f.get("date") and str(f.get("url", "")).startswith("https://") and f.get("evidence")):
+            errs.append(f"arrival.json: {k}: first_said needs a date, an https url and the passage that shows it")
+    pts = _read(root, POINTS_FILE)
+    if pts is not None:
+        if not (isinstance(pts.get("per_year"), (int, float)) and pts["per_year"] > 0):
+            errs.append(f"{POINTS_FILE}: per_year must be a positive number")
+        y = pts.get("yardstick") or {}
+        if not str(y.get("url", "")).startswith("https://") or not y.get("checked"):
+            errs.append(f"{POINTS_FILE}: the yardstick needs an https url and the date it was checked")
+        if y.get("happened") is not None and not DATE_RE.match(str(y["happened"])):
+            errs.append(f"{POINTS_FILE}: yardstick.happened must be a date or null")
     sa = _read(root, SA_FILE)
     if sa:
         for x in sa.get("predictions", []):
@@ -306,6 +519,8 @@ def validate(root: Path | None = None) -> list[str]:
 def main() -> int:
     if "--refresh" in sys.argv:
         print(f"wrote {refresh()}")
+    if "--compute" in sys.argv:
+        print(f"wrote {refresh_compute()}")
     errs = validate()
     p = public(today=dt.date.today())
     if not p:
@@ -318,6 +533,9 @@ def main() -> int:
         print(f"  {'passed' if x['passed'] else 'due   '} {x['deadline']:.2f}  {x['short']}: {x['detail'][:90]}")
     if p["sa"]:
         print("Situational Awareness: " + ", ".join(f"{k} {v}" for k, v in p["sa"]["counts"].items()))
+    print("Points (earned, at stake, right-wrong-open):")
+    for r in p["leaderboard"]:
+        print(f"  {r['short']:<16} {r['earned']:>5}  {r['at_stake']:>5}  {r['right']}-{r['wrong']}-{r['open']}")
     for e in errs:
         print("ERROR", e)
     return 1 if errs else 0

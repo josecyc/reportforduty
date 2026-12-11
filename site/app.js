@@ -40,6 +40,7 @@ let FELLOWS = undefined;  /* site/fellowships.json: what AI safety fellowships o
 let TRACKS = undefined;   /* site/tracks.json: step-by-step things to do, with points (pageTrack) */
 let PROMISES = undefined; /* promises.json: politicians' promises about AI and their status, as of today (rfd/promises.py) */
 let TIMELINES = undefined; /* timelines.json: when people say AI will match top experts, and the forecasts' milestones (rfd/timelines.py) */
+let HEADS = undefined;     /* site/media/heads/credits.json: freely licensed portraits for the timeline, with credits */
 let lastOk = 0;
 /* A public snapshot is served as static files (mode.json says so): no desk, so missions, prizes
    and submissions point to running your own desk instead. */
@@ -2699,6 +2700,68 @@ const TL_STATUS = { happened: ["Happened", "pm-kept"], late: ["Happened, late", 
 const tlChip = (s) => { const [t, c] = TL_STATUS[s] || TL_STATUS.unclear; return el("span", { class: `pm-st ${c}` }, t); };
 const tlDueYear = (due) => { const [y, m] = String(due).split("-").map(Number); return m ? y + m / 12 - 0.01 : y + 0.99; };
 
+/* points: what a statement is worth by the rules in timelines/points.json (rfd/timelines.py score) */
+const tlScoreOf = (p, statement) => (p.scores || []).find((s) => s.statements.includes(statement));
+const TL_PT_STATUS = { open: ["Open", "pm-in_progress"], right: ["Came true", "pm-kept"], late: ["Came true, late", "pm-partly_kept"], partly: ["Partly", "pm-open"],
+  wrong: ["Did not come true", "pm-broken"], replaced: ["Replaced before it came due", "pm-stalled"] };
+function tlPts(s) {
+  if (!s) return null;
+  if (!s.scored) return el("span", { class: "pm-st pm-open", title: s.why }, "Not scored");
+  const [label, cls] = TL_PT_STATUS[s.status] || TL_PT_STATUS.open;
+  const n = s.status === "open" ? `worth ${s.worth} points` : s.status === "replaced" ? "no points" : `${s.points > 0 ? "+" : ""}${s.points} points`;
+  return el("span", { class: `pm-st ${cls}`, title: s.status === "open" ? `If it comes true by its date it earns up to ${s.worth} points; if not, it loses ${s.worth}.` : label }, `${label} · ${n}`);
+}
+const tlPtsText = (s) => (!s ? "" : !s.scored ? ` Not scored: ${s.why}` : s.status === "open" ? ` Worth ${s.worth} points: ${s.notice} years of notice${s.sharpness < 1 ? `, times ${s.sharpness} for a wide range` : ""}.` : s.status === "replaced" ? " Replaced before it came due: no points." : ` ${s.points > 0 ? "+" : ""}${s.points} points.`);
+const tlInitials = (p) => (/[&(]/.test(p.name) ? p.short.replace(/[^A-Z]/g, "").slice(0, 2) || p.short.slice(0, 2) : p.name.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).filter((_, i, arr) => i === 0 || i === arr.length - 1).join(""));
+
+function tlCalls(T) {
+  if (!T.compute || !T.compute.records || !T.compute.records.length) return null;
+  const heads = (HEADS && HEADS.heads) || {};
+  const people = T.people.filter((p) => !p.now_declines);
+  const calls = people.map((p) => {
+    const c = p.current, s = tlScoreOf(p, c.statement), never = c.years.kind === "never";
+    const first = c.years.first_said ? ` First said in ${c.years.first_said.date}.` : "";
+    return { id: p.person, initials: tlInitials(p), img: heads[p.person] ? `media/heads/${heads[p.person].file}` : null,
+      said: p.start, target: never ? null : c.years.key, never,
+      tip: `${p.name}, ${fmtDate(c.date)}: ${c.years.read}${first}${tlPtsText(s)}` };
+  });
+  return callChart({
+    title: "When they said it, and when they say it will happen",
+    sub: "Each face sits under the date that person made their call; a line runs up to where AI stood then, and an arc to the date they say AI will match top human experts. Hover or tap a face to follow it.",
+    records: T.compute.records, calls, today: T.today, from: 1996, to: 2050, breakAt: 2020, breakFrac: 0.16,
+    lane: "When they say AI will match top human experts", unit: "Training compute of the largest AI model so far (FLOP)",
+    legend: [],
+    note: ["The curve is each new record for the computing power used to train an AI model, from ", extLink(T.compute.source.url, T.compute.source.title), " (", T.compute.source.license, "), as of ", fmtDate(T.compute.as_of), ". Arcs go to each person’s latest date, read from their words as in the chart below.",
+      calls.some((c) => c.img) ? [" Portraits from Wikimedia Commons, cropped: ", joinWith(people.filter((p) => heads[p.person]).map((p) => heads[p.person]).map((h) => [extLink(h.source, h.name), ` (${h.author}, ${h.license})`]), "; "), ". Initials where no freely licensed photo exists."] : ""],
+    table: { head: ["Who", "Made the call", "When they say", "Points"],
+      rows: people.map((p) => { const s = tlScoreOf(p, p.current.statement); return [p.name, p.current.years.first_said ? `${p.current.years.first_said.date} (and ${fmtDate(p.current.date)})` : fmtDate(p.current.date), p.current.years.read, s && s.scored ? (s.status === "open" ? `worth ${s.worth}` : String(s.points)) : "not scored"]; }) },
+  });
+}
+
+function tlPoints(T) {
+  const P = T.points, B = T.leaderboard || [];
+  if (!P || !B.length) return null;
+  const top = Math.max(1, ...B.map((b) => b.at_stake));
+  const k = B.find((b) => b.person === "kurzweil");
+  return el("section", { class: "today-sec", id: "points", "aria-labelledby": "tl-pts" },
+    el("div", { class: "today-sec-head" }, el("h2", { id: "tl-pts" }, "Points: who called it, and how early")),
+    el("p", {}, `A prediction is worth ${P.per_year} points for every year of notice, from the first time someone made it to the date it names. If it comes true they gain the points; if the date passes first they lose them. Change your date and the clock starts again, so an early call only pays if you stick with it.`,
+      k ? ` Kurzweil’s call that AI would reach human level by 2029, first made in 1999, is worth ${k.biggest} points, more than any other on the record.` : ""),
+    el("div", { class: "table-wrap" }, el("table", { class: "pts-table" },
+      el("thead", {}, el("tr", {}, ["Who", "Earned", "At stake", "Came true", "Did not", "Open"].map((h) => el("th", {}, h)))),
+      el("tbody", {}, B.map((b) => el("tr", {},
+        el("td", {}, b.name),
+        el("td", { class: `pts-n${b.earned < 0 ? " is-neg" : b.earned > 0 ? " is-pos" : ""}` }, `${b.earned > 0 ? "+" : ""}${b.earned}`),
+        el("td", { class: "pts-stake" }, el("span", { class: "pts-bar", style: `width:${(100 * b.at_stake) / top}%`, "aria-hidden": "true" }), el("span", { class: "pts-n" }, String(b.at_stake))),
+        el("td", { class: "pts-n" }, String(b.right)), el("td", { class: "pts-n" }, String(b.wrong)), el("td", { class: "pts-n" }, String(b.open))))))),
+    el("p", { class: "small muted" }, "Earned counts predictions that have come due. At stake is what the open ones are worth if they come true by their dates (and what they lose if not). Situational Awareness’s dated predictions count for Aschenbrenner."),
+    el("details", { class: "tl-grades" }, el("summary", { class: "small" }, "How points work"),
+      el("ul", { class: "small" }, P.rules.map((x) => el("li", {}, x))),
+      el("p", { class: "small" }, el("b", {}, "Who decides whether AI has matched top human experts? "), P.yardstick.note, " ", extLink(P.yardstick.url, `${P.yardstick.by}: ${P.yardstick.question}`),
+        P.yardstick.happened ? ` Resolved ${fmtDate(P.yardstick.happened)}.` : ` Not resolved as of ${fmtDate(P.yardstick.checked)}.`),
+      el("p", { class: "small" }, "The rules are in ", extLink(`${REPO_URL}/blob/main/timelines/points.json`, "timelines/points.json"), "; suggestions welcome.")));
+}
+
 function tlChart(T) {
   const crowd = (T.community || []).find((c) => typeof c.year === "number");
   const rows = T.people.map((p) => {
@@ -2706,13 +2769,13 @@ function tlChart(T) {
     return {
       label: p.short, muted: !!gone,
       tag: gone ? `now declines to say (${fmtDate(gone.date)})` : c.status === "conditional" ? "if a condition holds" : c.years.read_by === "scale" ? "not yet read as years" : null,
-      tip: `${p.name}. Latest: ${tlTip(c)}${p.earlier.length ? ` Before that: ${p.earlier.map((e) => `${fmtDate(e.date)}, ${e.years.read}`).join("; ")}` : ""}`,
-      cur: Object.assign({}, c.years, { tip: tlTip(c) }),
+      tip: `${p.name}. Latest: ${tlTip(c)}${tlPtsText(tlScoreOf(p, c.statement))}${p.earlier.length ? ` Before that: ${p.earlier.map((e) => `${fmtDate(e.date)}, ${e.years.read}`).join("; ")}` : ""}`,
+      cur: Object.assign({}, c.years, { tip: tlTip(c) + tlPtsText(tlScoreOf(p, c.statement)) }),
       earlier: p.earlier.map((e) => ({ key: e.years.key, tip: tlTip(e) })),
     };
   });
   return whenChart({
-    title: "When will AI match top human experts? Each person’s latest answer",
+    title: "Each person’s answer, and how it has moved",
     sub: "Soonest first. Each person defines the milestone in their own words; hover or tap a mark to read them. Hollow dots are what they said before.",
     rows, today: T.today, from: 2024, to: 2052,
     refs: crowd ? [{ year: crowd.year, name: `${crowd.community} forecasters` }] : [],
@@ -2732,8 +2795,8 @@ function tlDue(T, max) {
   const row = (x) => el("li", { class: "today-row" },
     el("div", { class: "pm-top" },
       x.passed ? el("span", { class: "pm-st pm-stalled" }, `Date passed: ${tlEnd(x.deadline)}`) : el("span", { class: "pm-st pm-in_progress" }, `By ${tlEnd(x.deadline)}`),
-      x.status ? tlChip(x.status) : null,
-      !x.latest ? el("span", { class: "small faint" }, "since replaced by a later statement") : null),
+      x.score && x.score.scored ? tlPts(x.score) : x.status ? tlChip(x.status) : null,
+      !x.latest && !(x.score && x.score.status === "replaced") ? el("span", { class: "small faint" }, "since replaced by a later statement") : null),
     el("div", { class: "today-main" }, el("b", {}, `${x.who}: `), x.detail),
     el("div", { class: "small faint" }, `Said ${fmtDate(x.said)} · `, extLink(x.url, x.title || "source")));
   if (max) return soon.length ? el("ul", { class: "today-list" }, soon.slice(0, max).map(row)) : null;
@@ -2782,7 +2845,9 @@ function tlSA(T) {
     el("p", {}, `${S.source.author}’s essay series (${fmtDate(S.source.date)}) put dates on what it expected: the size and cost of the largest training clusters, the money and power behind them, when AI would automate AI research, and when governments would step in. ${passedDue.length} of its ${preds.length} dated predictions have come due. Each status below compares what the essay said with published figures; it is not a judgment of the essay as a whole.`),
     el("p", { class: "small" }, joinWith(Object.keys(TL_STATUS).filter((k) => n[k]).map((k) => [tlChip(k), ` ${n[k]}`]), "  ")),
     el("ul", { class: "today-list" }, preds.map((p) => el("li", { class: "today-row" },
-      el("div", { class: "pm-top" }, el("span", { class: "small faint" }, `Due ${p.due}`), tlChip(p.status)),
+      el("div", { class: "pm-top" }, el("span", { class: "small faint" }, `Due ${p.due}`), tlChip(p.status),
+        p.score && p.score.scored ? el("span", { class: "small faint", title: p.score.status === "open" ? `If it comes true by its date it earns up to ${p.score.worth} points; if not, it loses ${p.score.worth}.` : null },
+          p.score.status === "open" ? `worth ${p.score.worth} points` : `${p.score.points > 0 ? "+" : ""}${p.score.points} points`) : null),
       el("div", { class: "today-main" }, p.claim),
       el("blockquote", { class: "small" }, p.evidence, " ", extLink(p.url, "In the essay")),
       (p.reality || []).length ? el("ul", { class: "tl-reality small" }, p.reality.map((r) => el("li", {},
@@ -2834,14 +2899,16 @@ function pageTimelines() {
       el("p", { class: "eyebrow" }, "Predictions, on the record"),
       el("h1", {}, "When they say it will happen"),
       el("p", { class: "lede" }, "When the people building and studying AI say it will match top human experts, and what the big published forecasts say comes next, on one timeline. Every mark is someone’s own words, linked to where they said it, so as the dates arrive anyone can check."),
-      el("p", { class: "onpage" }, "On this page: ", joinWith([scrollButton("tl-who", "Each person’s answer"), scrollButton("tl-due", `Coming due (${soon})`),
+      el("p", { class: "onpage" }, "On this page: ", joinWith([scrollButton("tl-who", "Each person’s answer"), scrollButton("tl-due", `Coming due (${soon})`), scrollButton("points", "Points"),
         scrollButton("tl-fc", "The big forecasts, year by year"), T.sa ? scrollButton("sa", "Situational Awareness, checked") : null, scrollButton("lean", "What Lean can check"), link("#/question/arrival", "Every placement, in their words")].filter(Boolean), " · "))),
+    tlCalls(T),
     el("section", { id: "tl-who" }, tlChart(T),
       T.declined.length ? el("p", { class: "small muted" }, "Decline to give a date: ", joinWith(T.declined.map((d) => [el("b", {}, d.name), ` (${fmtDate(d.latest.date)})`]), "; "), ".") : null),
     el("section", { class: "today-sec", "aria-labelledby": "tl-due" },
       el("div", { class: "today-sec-head" }, el("h2", { id: "tl-due" }, "Coming due")),
       el("p", { class: "small muted" }, "Dates in someone’s words that fall before the end of next year, and those that passed in the last two years. A passed date is a fact about the calendar, not a verdict: most people define the milestone differently, and some gave odds, not promises."),
       tlDue(T)),
+    tlPoints(T),
     el("section", { class: "today-sec", "aria-labelledby": "tl-fc" },
       el("div", { class: "today-sec-head" }, el("h2", { id: "tl-fc" }, "The big forecasts, year by year")),
       el("p", { class: "small muted" }, "The milestones that five published forecasts put dates on, with a forecasting community’s median for comparison. A scenario’s dates are its story, not always its authors’ best guess; each line says which."),
@@ -5090,6 +5157,9 @@ async function refresh() {
     if (TIMELINES === undefined) {
       const k4 = await fetch("timelines.json", { cache: "no-store" });
       TIMELINES = k4.ok ? await k4.json() : null;
+    }
+    if (HEADS === undefined && current().startsWith("timelines")) {
+      try { const k5 = await fetch("media/heads/credits.json", { cache: "no-store" }); HEADS = k5.ok ? await k5.json() : null; } catch { HEADS = null; }
     }
     const route = current();
     if (route.startsWith("step/") && stepCache.get(decodeURIComponent(route.slice(5))) !== null) {

@@ -1,0 +1,111 @@
+{
+  "_about": "Portraits from Wikimedia Commons, cropped to a square. Each is used under the license named.",
+  "heads": {
+    "bengio": {
+      "name": "Yoshua Bengio",
+      "file": "bengio.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Yoshua_Bengio_at_Berlin_Science_Week_2026.jpg",
+      "author": "Emilie Mennesson",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modified": "cropped to a square"
+    },
+    "dario": {
+      "name": "Dario Amodei",
+      "file": "dario.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Dario_Amodei_at_TechCrunch_Disrupt_2023_01_(cropped).jpg",
+      "author": "TechCrunch",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "modified": "cropped to a square"
+    },
+    "hassabis": {
+      "name": "Demis Hassabis",
+      "file": "hassabis.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Demis_Hassabis,_2024_Nobel_Prize_Laureate_in_Chemistry_7_(cropped).jpg",
+      "author": "John Sears",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": "cropped to a square"
+    },
+    "hinton": {
+      "name": "Geoffrey Hinton",
+      "file": "hinton.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Geoffrey_Hinton_in_2026.jpg",
+      "author": "Cmichel67",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": "cropped to a square"
+    },
+    "kurzweil": {
+      "name": "Ray Kurzweil",
+      "file": "kurzweil.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Ray-Kurzweil-at-SXSW_2024_7_(cropped).jpg",
+      "author": "Jay Dixit",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "modified": "cropped to a square"
+    },
+    "lecun": {
+      "name": "Yann LeCun",
+      "file": "lecun.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Laura_Chaubard_%26_Yann_Le_Cun_-_2024_(53814052697)_(cropped).jpg",
+      "author": "Jérémy Barande",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "modified": "cropped to a square"
+    },
+    "marcus": {
+      "name": "Gary Marcus",
+      "file": "marcus.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Gary_Marcus.JPG",
+      "author": "Athena Vouloumanos",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "modified": "cropped to a square"
+    },
+    "musk": {
+      "name": "Elon Musk",
+      "file": "musk.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Elon_Musk_-_54820081119_(3x4_cropped,_Rule_of_thirds).jpg",
+      "author": "Gage Skidmore",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": "cropped to a square"
+    },
+    "suleyman": {
+      "name": "Mustafa Suleyman",
+      "file": "suleyman.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Mustafa_Suleyman_photo_(cropped).jpg",
+      "author": "Christopher Wilson",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": "cropped to a square"
+    },
+    "sutton": {
+      "name": "Richard Sutton",
+      "file": "sutton.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:SD_2025_-_Richard_Sutton_01_(cropped).jpg",
+      "author": "Xuthoria",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modified": "cropped to a square"
+    },
+    "yudkowsky": {
+      "name": "Eliezer Yudkowsky",
+      "file": "yudkowsky.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Eliezer_Yudkowsky,_Stanford_2006_(square_crop).jpg",
+      "author": "null0",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "modified": "cropped to a square"
+    }
+  },
+  "missing": {
+    "aschenbrenner": "no freely licensed photo on Wikimedia Commons (no Commons category, no Wikidata image, none found by search); no image on his Wikipedia article",
+    "ball": "no freely licensed photo on Wikimedia Commons (no Commons category, no Wikidata image, none found by search); no image on his Wikipedia article",
+    "cotra": "no freely licensed photo on Wikimedia Commons (none found by search, no Commons category); she has no Wikipedia article or Wikidata item",
+    "kokotajlo": "no freely licensed photo on Wikimedia Commons (no Commons category, no Wikidata image, none found by search); no image on his Wikipedia article",
+    "scott": "pseudonymous blogger; no photo he has released under a free license is on Wikimedia Commons (Commons files named Scott Alexander show a baseball pitcher)"
+  }
+}

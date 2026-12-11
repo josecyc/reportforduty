@@ -1,0 +1,26 @@
+{
+  "_about": "How the predictions on #/timelines earn and lose points (rfd/timelines.py applies these rules). The idea: a call made long in advance is worth more, and only a call you keep is worth anything.",
+  "per_year": 10,
+  "rules": [
+    "A dated prediction is worth 10 points for each year of notice: from the first time the person made it to when it came true, or, while it is open, to the latest date their words allow.",
+    "Right: they gain the points. Wrong (that date passes first, or it happens before a date they said it would not): they lose the points it was worth.",
+    "A range wider than two years is worth less in proportion: 2029 to 2035 is worth 2/7 of a single date.",
+    "Changing your date restarts the clock. A prediction replaced before it came due is not scored; one that came due before it was replaced is.",
+    "Not scored: odds such as a median (a 50/50 call is neither right nor wrong either way), 'as early as' (it sets no latest date) and 'not on any foreseeable timeline'.",
+    "Situational Awareness's dated predictions are scored the same way from June 2024: met by the date, the points; met late, half; not met by the date, minus the points; no reliable figure, not scored."
+  ],
+  "yardstick": {
+    "question": "When will the first general AI system be devised, tested, and publicly announced?",
+    "by": "Metaculus",
+    "url": "https://www.metaculus.com/questions/5121/date-of-artificial-general-intelligence/",
+    "happened": null,
+    "checked": "2026-12-10",
+    "note": "Whether AI has matched top human experts is decided for everyone by one public test that this site does not control: the resolution of this Metaculus question. Each person defines the milestone in their own words, so the test is stricter for some and looser for others. Kurzweil's own test is Long Bet 1, a Turing test by 2029."
+  },
+  "sa_points": {
+    "happened": 1,
+    "late": 0.5,
+    "partly": 0,
+    "not_yet": -1
+  }
+}

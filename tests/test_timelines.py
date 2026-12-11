@@ -129,3 +129,64 @@ class TestTimelines(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPoints(unittest.TestCase):
+    def test_worth_grows_with_notice_and_shrinks_with_width(self):
+        k = timelines.score({"kind": "by", "from": 2024.49, "to": 2029.99}, 1999.5, 2026.94, None, 10)
+        self.assertEqual((k["status"], k["worth"], k["points"]), ("open", 305, 0))
+        wide = timelines.score({"kind": "between", "from": 2029.0, "to": 2035.99}, 2025.71, 2026.94, None, 10)
+        self.assertEqual(wide["sharpness"], round(2 / 6.99, 2))
+        self.assertEqual(wide["worth"], round(10 * (2035.99 - 2025.71) * 2 / 6.99))
+        for kind in ("median", "earliest", "never"):
+            self.assertFalse(timelines.score({"kind": kind, "at": 2030.0, "from": 2026.0}, 2025.0, 2026.94, None, 10)["scored"])
+
+    def test_right_wrong_and_not_before(self):
+        by = {"kind": "by", "from": 2026.1, "to": 2026.99}
+        self.assertEqual(timelines.score(by, 2026.1, 2027.2, None, 10)["status"], "wrong")
+        self.assertEqual(timelines.score(by, 2026.1, 2027.2, None, 10)["points"], -9)
+        right = timelines.score({"kind": "by", "from": 2024.49, "to": 2029.99}, 1999.5, 2028.6, 2028.5, 10)
+        self.assertEqual((right["status"], right["points"]), ("right", 290))   # notice runs to when it happened
+        nb = {"kind": "not_before", "from": 2031.25, "open": True}
+        self.assertEqual(timelines.score(nb, 2026.25, 2026.94, None, 10)["status"], "open")
+        self.assertEqual(timelines.score(nb, 2026.25, 2031.3, None, 10)["status"], "right")
+        self.assertEqual(timelines.score(nb, 2026.25, 2030.0, 2029.5, 10)["status"], "wrong")
+        early = timelines.score({"kind": "between", "from": 2031.0, "to": 2036.0}, 2026.4, 2029.0, 2028.0, 10)
+        self.assertEqual(early["status"], "wrong")   # it came before the window
+
+    def test_changing_your_date_restarts_the_clock(self):
+        rows = [stance("m-2024", "m", "2024-04"), stance("m-2026", "m", "2026-02")]
+        rows[0]["years"] = {"kind": "point", "at": 2025.5, "from": 2024.27, "to": 2026.27}
+        rows[1]["years"] = {"kind": "by", "from": 2026.1, "to": 2026.99}
+        s = timelines.score_person(rows, 2026.94, None, 10)
+        self.assertEqual([x["status"] for x in s], ["replaced", "open"])   # replaced in Feb, before its April date
+        later = timelines.score_person(rows, 2027.5, None, 10)
+        self.assertEqual(later[1]["points"], -9)
+        # a call that came due before it was replaced still counts
+        rows[1]["date"] = "2026-06"
+        self.assertEqual(timelines.score_person(rows, 2026.94, None, 10)[0]["status"], "wrong")
+
+    def test_repeated_call_counts_from_the_first_time(self):
+        first = {"date": "1999", "url": "https://x/", "evidence": "e"}
+        rows = [stance("k-2024", "k", "2024-06"), stance("k-2026", "k", "2026-06")]
+        rows[0]["years"] = {"kind": "by", "from": 2024.49, "to": 2029.99, "first_said": first}
+        rows[1]["years"] = {"kind": "by", "from": 2026.42, "to": 2029.99, "first_said": first}
+        s = timelines.score_person(rows, 2026.94, None, 10)
+        self.assertEqual(len(s), 1)
+        self.assertEqual((s[0]["statements"], s[0]["start"], s[0]["worth"]), (["k-2024", "k-2026"], 1999.5, 305))
+
+    def test_frontier_records_keep_only_new_records(self):
+        csv_text = ("Model,Publication date,Training compute (FLOP)\n"
+                    "A,2020-01-01,1e23\nB,2021-01-01,5e22\nC,2022-06-01,1e24\nD,bad,1e30\nE,2023-01-01,\n")
+        self.assertEqual(timelines.frontier_records(csv_text), [["2020-01-01", 23.0, "A"], ["2022-06-01", 24.0, "C"]])
+        self.assertEqual(timelines.compute_at([["2020-01-01", 23.0, "A"], ["2022-06-01", 24.0, "C"]], 2021.5), 23.0)
+
+    def test_leaderboard_from_the_repository(self):
+        p = timelines.public(ROOT, dt.date(2026, 12, 10))
+        lb = {r["person"]: r for r in p["leaderboard"]}
+        self.assertEqual(max(p["leaderboard"], key=lambda r: r["at_stake"] if r["person"] != "aschenbrenner" else 0)["person"], "kurzweil")
+        self.assertGreater(lb["kurzweil"]["biggest"], 300)
+        sa = [x["score"] for x in p["sa"]["predictions"] if x["score"]["scored"] and x["score"]["status"] != "open"]
+        self.assertEqual(lb["aschenbrenner"]["earned"], sum(s["points"] for s in sa))
+        rules = json.loads((ROOT / "timelines" / "points.json").read_text(encoding="utf-8"))
+        self.assertIsNone(rules["yardstick"]["happened"])

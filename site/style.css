@@ -1217,3 +1217,37 @@ button.pm-aim-row.pm-aim-row-costs { border-left-color: var(--ink-3); }
 @media (forced-colors: active) {
   .when-dot, .when-range, .when-old { forced-color-adjust: none; border: 1px solid CanvasText; }
 }
+/* calls against a trend (callChart) and the points table */
+.cc-wrap { overflow-x: auto; }
+.callchart { display: block; max-width: 100%; height: auto; min-width: 640px; overflow: visible; }
+.cc-grid { stroke: var(--line-2); stroke-width: 1; }
+.cc-tick { font: 11px var(--sans); fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.cc-name { font: 600 11px var(--sans); fill: var(--ink-2); }
+.cc-today { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.cc-lane { stroke: var(--ink-3); stroke-width: 1.5; }
+.cc-curve { fill: none; stroke: var(--c2); stroke-width: 2; }
+.cc-squeezed { fill: var(--line-2); opacity: 0.45; }
+.cc-break { stroke: var(--ink-3); stroke-width: 1.2; fill: none; }
+.cc-rec { fill: var(--c2); stroke: var(--panel); stroke-width: 1.5; cursor: help; }
+.call { cursor: pointer; outline: none; }
+.call-leader { stroke: var(--ink-3); stroke-width: 1; opacity: 0.45; }
+.call-arc { fill: none; stroke: var(--c1); stroke-width: 1.5; opacity: 0.4; }
+.call-from { fill: var(--c1); opacity: 0.7; }
+.call-to { fill: var(--c1); stroke: var(--panel); stroke-width: 1.5; }
+.call-face { fill: var(--panel-2); }
+.call-initials { font: 700 10px var(--sans); fill: var(--ink-2); pointer-events: none; }
+.call-ring { fill: none; stroke: var(--c1); stroke-width: 2; }
+.call.is-muted .call-ring, .call.is-muted .call-arc, .call.is-muted .call-to { stroke: var(--c-muted); fill: none; }
+.calls:hover .call:not(:hover), .calls:focus-within .call:not(:focus) { opacity: 0.22; }
+.call:hover .call-arc, .call:focus .call-arc { opacity: 1; stroke-width: 2.5; }
+.call:hover .call-leader, .call:focus .call-leader { opacity: 1; }
+.call:focus-visible .call-ring { stroke: var(--ink); stroke-width: 3; }
+.pts-table { width: 100%; font-size: 0.88rem; border-collapse: collapse; }
+.pts-table th { text-align: left; font-size: 0.76rem; color: var(--ink-3); font-weight: 600; border-bottom: 1px solid var(--line); padding: 4px 8px 4px 0; }
+.pts-table td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+.pts-n { font-variant-numeric: tabular-nums; }
+td.pts-n.is-pos { color: var(--accent); font-weight: 600; }
+td.pts-n.is-neg { color: var(--refute); font-weight: 600; }
+.pts-stake { position: relative; min-width: 9rem; }
+.pts-bar { display: inline-block; height: 8px; border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--c1) 45%, transparent); margin-right: 6px; vertical-align: middle; max-width: calc(100% - 3rem); }
+@media (forced-colors: active) { .call-ring, .cc-curve, .call-arc { forced-color-adjust: none; } }

@@ -48,6 +48,9 @@ match top human experts, and what published forecasts say happens by when.
   (Futuras `docs/VIEWS_CODEBOOK.md`), run `python3 -m rfd.timelines --refresh`, then read its words as
   years in `timelines/arrival.json` following the rules at the top of that file. `python3 -m rfd.timelines`
   names any statement not yet read; until it is, the page draws it over its answer's range only.
+- Points follow `timelines/points.json`. When someone says they first gave the same date earlier, add `first_said` to
+  their reading in `arrival.json` with the date, the link and the passage; points then count from that date. When
+  the Metaculus question that serves as the yardstick resolves, put its date in `yardstick.happened`.
 - `timelines/situational-awareness.json` holds the essay's dated predictions and what has happened. A
   status (happened, partly, not by its date, not due yet, no reliable figure) comes only from comparing
   published figures with what the essay said; each figure carries its source and a passage from it.
