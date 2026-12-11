@@ -138,8 +138,10 @@ class TestPoints(unittest.TestCase):
         wide = timelines.score({"kind": "between", "from": 2029.0, "to": 2035.99}, 2025.71, 2026.94, None, 10)
         self.assertEqual(wide["sharpness"], round(2 / 6.99, 2))
         self.assertEqual(wide["worth"], round(10 * (2035.99 - 2025.71) * 2 / 6.99))
-        for kind in ("median", "earliest", "never"):
+        for kind in ("earliest", "never"):
             self.assertFalse(timelines.score({"kind": kind, "at": 2030.0, "from": 2026.0}, 2025.0, 2026.94, None, 10)["scored"])
+        med = timelines.score({"kind": "median", "at": 2034.99, "from": 2027.99, "to": 2045.99}, 2026.44, 2026.94, None, 10)
+        self.assertEqual((med["status"], med["worth"], med.get("half")), ("open", round(round(10 * (2034.99 - 2026.44)) / 2), True))
 
     def test_right_wrong_and_not_before(self):
         by = {"kind": "by", "from": 2026.1, "to": 2026.99}
@@ -209,3 +211,28 @@ class TestTrackRecords(unittest.TestCase):
         self.assertLess(refs["mouse"], refs["human"])
         years = [timelines.decimal_year(d) for d, *_ in p["price"]["points"]]
         self.assertEqual(years, sorted(years))
+
+
+class TestTeamsAndFiles(unittest.TestCase):
+    def test_records_from_several_files_and_a_team_off_the_map(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "timelines").mkdir()
+            for name in ("from-futuras.json", "arrival.json", "points.json"):
+                (root / "timelines" / name).write_text((ROOT / "timelines" / name).read_text(encoding="utf-8"), encoding="utf-8")
+            team = {"names": {"team-x": {"name": "Team X", "short": "Team X", "members": "A, B"}},
+                    "people": {"team-x": [{"id": "x1", "said": "2021", "due": "2023", "kind": "by", "claim": "c", "url": "https://x/", "evidence": "e",
+                                           "outcome": {"status": "happened", "date": "2022-11-30", "summary": "s", "url": "https://x/", "evidence": "e"}}],
+                               "kurzweil": [{"id": "k1", "said": "2000", "due": "2005", "kind": "by", "claim": "c", "url": "https://x/", "evidence": "e",
+                                             "outcome": {"status": "unclear", "summary": "s", "url": "https://x/", "evidence": "e"}}]},
+                    "gradings": {"team-x": [{"by": "Someone", "self": False, "date": "2024-01-01", "title": "t", "url": "https://x/", "finding": "f", "evidence": "e"}]}}
+            (root / "timelines" / "track-records-x.json").write_text(json.dumps(team), encoding="utf-8")
+            p = timelines.public(root, dt.date(2026, 12, 10))
+            t = next(o for o in p["others"] if o["person"] == "team-x")
+            self.assertEqual((t["name"], t["record"][0]["score"]["status"]), ("Team X", "right"))
+            self.assertEqual(t["record"][0]["score"]["points"], round(10 * (timelines.decimal_year("2022-11-30") - 2021.5)))
+            self.assertIn("team-x", {r["person"] for r in p["leaderboard"]})
+            k = next(x for x in p["people"] if x["person"] == "kurzweil")
+            self.assertFalse(k["record"][0]["score"]["scored"])   # unclear: not scored
+            self.assertEqual(p["gradings"]["team-x"][0]["by"], "Someone")
+            self.assertEqual(timelines.validate(root), [])

@@ -370,10 +370,11 @@ function callChart({ title, sub, series, refs, target, calls, extras = [], show 
       extras.some((e) => e.person === (c.person || c.id)) ? svg("circle", { cx: x + r - 3, cy: headY - r + 3, r: 4.5, class: "call-more" }) : null);
     const p = c.person || c.id;
     g.addEventListener("mouseenter", () => activate(g, p, true));
-    g.addEventListener("mouseleave", () => { if (!g.classList.contains("is-pinned")) activate(g, p, false); });
+    g.addEventListener("mouseleave", () => activate(g, p, false));
     g.addEventListener("focus", () => activate(g, p, true));
-    g.addEventListener("blur", () => { g.classList.remove("is-pinned"); activate(g, p, false); });
-    g.addEventListener("click", () => { const on = !g.classList.contains("is-pinned"); g.classList.toggle("is-pinned", on); activate(g, p, on); });
+    g.addEventListener("blur", () => activate(g, p, false));
+    g.addEventListener("click", () => { if (c.href) location.hash = c.href; });
+    g.addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && c.href) { ev.preventDefault(); location.hash = c.href; } });
     return g;
   });
   const plot = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: "callchart", role: "group", "aria-label": title },

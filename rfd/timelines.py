@@ -34,8 +34,7 @@ SA_FILE = "situational-awareness.json"
 POINTS_FILE = "points.json"
 RECORDS_FILE = "track-records.json"
 PRICE_FILE = "price-performance.json"
-UNSCORED = {"median": "Odds, not a call: a 50/50 date is neither right nor wrong whichever way it goes.",
-            "earliest": "Sets no latest date, so no date can prove it wrong.",
+UNSCORED = {"earliest": "Sets no latest date, so no date can prove it wrong.",
             "never": "No date to check.",
             "bucket": "Not yet read as years."}
 KINDS = {"point", "median", "by", "between", "earliest", "not_before", "never", "bucket"}
@@ -245,6 +244,8 @@ def window(y: dict) -> tuple[float | None, float]:
     k = y["kind"]
     if k == "by":
         return None, y["to"]
+    if k == "median":   # even odds by this date; the percentiles around it are not a window
+        return None, y["at"]
     if k == "not_before":
         return y["from"], y["from"]
     lo = y["from"] if y.get("from") is not None else y["at"] - 0.5
@@ -258,6 +259,9 @@ def score(y: dict, start: float, today: float, happened: float | None, per_year:
     k = y["kind"]
     if k in UNSCORED:
         return {"scored": False, "why": UNSCORED[k]}
+    if k == "median":   # a 50/50 date counts as half a call
+        s = score({"kind": "by", "to": y["at"]}, start, today, happened, per_year)
+        return dict(s, worth=round(s["worth"] / 2), points=round(s["points"] / 2), half=True)
     lo, hi = window(y)
     width = hi - lo if lo is not None and k in ("point", "between") else 0.0
     sharp = 1.0 if width <= 2 else 2 / width
@@ -324,6 +328,7 @@ def score_sa(sa: dict, today: float, per_year: float, weights: dict) -> list:
         if st == "too_early":
             out.append({"id": x["id"], "scored": True, "status": "open", "deadline": d, "worth": worth, "points": 0, "start": start})
             continue
+        when = d
         if st == "happened":
             dates = [decimal_year(r["date"]) for r in x.get("reality", []) if r.get("date")]
             when = min([d, *[t for t in dates if t >= start]]) if dates else d
@@ -331,7 +336,7 @@ def score_sa(sa: dict, today: float, per_year: float, weights: dict) -> list:
         else:
             pts = round(weights[st] * worth)
         out.append({"id": x["id"], "scored": True, "status": {"happened": "right", "late": "late", "partly": "partly", "not_yet": "wrong"}[st],
-                    "deadline": d, "worth": worth, "points": pts, "start": start})
+                    "deadline": d, "resolved": when, "worth": worth, "points": pts, "start": start})
     return out
 
 
@@ -346,8 +351,14 @@ def score_record(x: dict, today: float, per_year: float) -> dict:
             return {"scored": True, "status": "graded", "start": start, "deadline": due, "worth": worth,
                     "points": round((o["true"] - o["false"]) * worth), "share_true": o["true"], "share_false": o["false"]}
         return {"scored": True, "status": "open" if today <= due else "ungraded", "start": start, "deadline": due, "worth": worth, "points": 0}
-    happened = decimal_year(o["date"]) if o.get("status") == "happened" and o.get("date") else None
-    return score({"kind": "by", "to": due}, start, today, happened, per_year)
+    st = o.get("status")
+    if st == "unclear":
+        return {"scored": False, "why": "No published fact settles it either way."}
+    happened = decimal_year(o["date"]) if st == "happened" and o.get("date") else None
+    s = score({"kind": "by", "to": due}, start, today, happened, per_year)
+    if st == "partly" and s["status"] in ("wrong", "open") and today > due:
+        s = dict(s, status="partly", points=0)
+    return s
 
 
 def leaderboard(people: list, sa_scores: list | None) -> list:
@@ -401,12 +412,26 @@ def public(root: Path | None = None, today: dt.date | None = None) -> dict | Non
     happened = decimal_year(hap) if hap else None
     now = decimal_year(today.isoformat())
     placed, declined_only = people_rows(fut, readings)
-    records = (_read(root, RECORDS_FILE) or {}).get("people", {})
+    records, names, gradings = {}, {}, {}
+    for f in sorted((root / DIR).glob("track-records*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        for pid, xs in d.get("people", {}).items():
+            records.setdefault(pid, []).extend(xs)
+        for pid, xs in d.get("gradings", {}).items():
+            gradings.setdefault(pid, []).extend(xs)
+        names.update(d.get("names", {}))
     for p in placed:
         rows = sorted([*p["earlier"], p["current"], *([p["now_declines"]] if p["now_declines"] else [])], key=lambda r: r["date"])
         p["scores"] = score_person(rows, now, happened, per_year)
         p["record"] = [dict(x, score=score_record(x, now, per_year)) for x in records.get(p["person"], [])]
         p["start"] = first_said(p["current"]["years"], decimal_year(p["current"]["date"]))
+    on_map = {p["person"] for p in placed} | {d["person"] for d in declined_only}
+    others = [{"person": pid, "name": names.get(pid, {}).get("name", pid), "short": names.get(pid, {}).get("short", pid),
+               "members": names.get(pid, {}).get("members", ""), "scores": [],
+               "record": [dict(x, score=score_record(x, now, per_year)) for x in xs]}
+              for pid, xs in records.items() if pid not in on_map]
+    for d in declined_only:
+        d["record"] = [dict(x, score=score_record(x, now, per_year)) for x in records.get(d["person"], [])]
     sa_scores = score_sa(sa, now, per_year, rules.get("sa_points", {})) if sa else None
     if sa:
         by_id = {s["id"]: s for s in sa_scores}
@@ -426,7 +451,9 @@ def public(root: Path | None = None, today: dt.date | None = None) -> dict | Non
         "sa": sa,
         "due": _with_scores(coming_due(placed, now, sa), placed, sa_scores),
         "points": {k: rules.get(k) for k in ("per_year", "rules", "yardstick")},
-        "leaderboard": leaderboard(placed, sa_scores),
+        "others": others,
+        "gradings": gradings,
+        "leaderboard": leaderboard([*placed, *declined_only, *others], sa_scores),
         "price": _read(root, PRICE_FILE),
     }
 
@@ -457,8 +484,10 @@ def validate(root: Path | None = None) -> list[str]:
         f = r.get("first_said")
         if f is not None and not (f.get("date") and str(f.get("url", "")).startswith("https://") and f.get("evidence")):
             errs.append(f"arrival.json: {k}: first_said needs a date, an https url and the passage that shows it")
-    for pid, xs in ((_read(root, RECORDS_FILE) or {}).get("people", {})).items():
-        for x in xs:
+    all_records = [(pid, x) for f in sorted((root / DIR).glob("track-records*.json"))
+                   for pid, xs in json.loads(f.read_text(encoding="utf-8")).get("people", {}).items() for x in xs]
+    for pid, x in all_records:
+        if True:
             o = x.get("outcome") or {}
             if x.get("kind") not in ("by", "set") or _due_year(x.get("due", "")) is None or not DATE_RE.match(str(x.get("said", ""))):
                 errs.append(f"{RECORDS_FILE}: {pid}/{x.get('id')}: needs kind by or set, said and due dates")
