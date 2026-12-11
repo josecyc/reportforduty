@@ -38,6 +38,7 @@ let COMMUNITY = undefined; /* site/community.json: the discussion under each pag
 let RISK = undefined;     /* risk.json: the daily risk model, computed for today (rfd/risk.py) */
 let FELLOWS = undefined;  /* site/fellowships.json: what AI safety fellowships offer, by theme and need (tools/fellowships.py) */
 let TRACKS = undefined;   /* site/tracks.json: step-by-step things to do, with points (pageTrack) */
+let TASKS = undefined;    /* site/tasks.json: prize pools for tasks, voted on by the community (pageTask) */
 let PROMISES = undefined; /* promises.json: politicians' promises about AI and their status, as of today (rfd/promises.py) */
 let TIMELINES = undefined; /* timelines.json: when people say AI will match top experts, and the forecasts' milestones (rfd/timelines.py) */
 let HEADS = undefined;     /* site/media/heads/credits.json: freely licensed portraits for the timeline, with credits */
@@ -1845,6 +1846,7 @@ function pageSupport() {
     el("h2", {}, "Other ways to help"),
     el("ul", { class: "prose" },
       el("li", {}, link("#/prizes", "Put a prize on a mission"), ": your money goes to whoever the judge names, not to the project."),
+      el("li", {}, link("#/tasks", "Add to a prize pool"), ": your money goes to whoever the community votes for, not to the project."),
       el("li", {}, link("#/plan", "Make a plan"), " to contribute your time."),
       el("li", {}, link("#/warroom", "Put your AI agent to work"), " on a mission with a judge.")),
   ];
@@ -1969,6 +1971,9 @@ function pageFutures() {
     el("p", { class: "vision-callout" }, el("b", {}, "Have an AI agent? "), "Visions are missions too: eight of them ask an agent to picture a good future in writing, with a dated path from today, an ordinary day, who decides, the costs and the risks. ",
       link("#/visions", "See the visions missions →")),
     FUTURES.rights_note ? el("p", { class: "note small" }, el("b", {}, "On existing worlds. "), linkify(FUTURES.rights_note)) : null,
+    TASKS && TASKS.tasks.some((t) => taskPhase(t) !== "closed") ? el("p", { class: "vision-callout" }, el("b", {}, "Prize pools on this site. "),
+      TASKS.tasks.filter((t) => taskPhase(t) !== "closed").map((t) => [link(`#/tasks/${t.id}`, t.title), ": ", t.summary, " "]),
+      "Anyone can add to the pool, and the community votes on the winner.") : null,
     FUTURES.calls.length ? [el("h3", { class: "who-h" }, "Contests and calls for makers"),
       el("ul", { class: "progs" }, FUTURES.calls.map((c) => programCard({ id: c.id, name: c.name, org: c.org, kind: "event", url: c.url, what: c.what,
         pay: c.prizes, format: "", for: [], dates: { status: c.status, deadline: c.deadline || "", opens: "", starts: "", note: "" } })))] : null,
@@ -4284,7 +4289,7 @@ function pageContributors() {
    supabase/schema.sql). People sign in with a link sent to their email (or Google), choose a display
    name once, and post plain text. Off until the database is configured. */
 const TALK_PAGES = new Set(["map", "understand", "lingo", "efforts", "programs", "prizes", "futures", "warroom", "audits",
-  "wargames", "intel", "arena", "after", "visions", "training", "record", "how", "book", "contribute", "contributors", "community", "risk", "tracks", "promises"]);
+  "wargames", "intel", "arena", "after", "visions", "training", "record", "how", "book", "contribute", "contributors", "community", "risk", "tracks", "tasks", "promises"]);
 const TALK_WHOLE = new Set(["map", "understand", "visions", "programs", "efforts", "risk", "community"]);  /* what follows these names a place on the page */
 const TALK_SUBJECTS = {
   need: (a) => MAP && MAP.needs[a],
@@ -4295,6 +4300,7 @@ const TALK_SUBJECTS = {
   frontier: (a) => (STATE.frontier || []).find((x) => x.id === a),
   book: (a) => a === "timeline" || a === "taxonomy" || (BOOK && bookChapter(a)),
   tracks: (a) => trackOf(a),
+  tasks: (a) => taskOf(a),
   promise: (a) => promiseOf(a),
   promises: (a) => PROMISES && PROMISES.promises.some((p) => p.who_id === a),
 };
@@ -4450,6 +4456,7 @@ function signOutButton() {
     try { await fetch(`${c.url}/auth/v1/logout`, { method: "POST", headers: { apikey: c.anon_key, Authorization: `Bearer ${SB_SESSION.access_token}` } }); } catch { /* signed out here anyway */ }
     sbKeep(null); TALK_NAME = null; TALK_MOD = false;
     for (const s of Object.values(TRACK)) { s.rows = null; s.loaded = false; }
+    for (const s of Object.values(TASK)) { s.loaded = false; s.mine = []; s.vote = null; }
     updateTalk(true);
     render();
   } }, "Sign out");
@@ -4511,6 +4518,8 @@ function pageCommunity() {
       open ? el("button", { type: "button", class: "form-btn", onclick: () => jumpTo("talk") }, "This page’s discussion ↓") : el("span", { class: "small faint" }, "Opening soon")],
     ["Introduce yourself", "Say who you are, what part of AI safety you care about, and what you could help with, in the discussion at the bottom of this page. It is the quickest way to find the people working on the same thing.",
       open ? el("button", { type: "button", class: "form-btn", onclick: () => jumpTo("talk") }, "Say hello ↓") : el("span", { class: "small faint" }, "Opening soon")],
+    ["Fund a task, or win one", "Prize pools for tasks: pledge what you would pay for something worth making, such as a video of AI 2040, make an entry yourself, and vote on the best. The winner takes the pool.",
+      el("a", { class: "btn form-btn", href: "#/tasks" }, "See the prize pools →")],
     ["Write to your representatives", "A step-by-step track for political pressure: tell the people who represent you what you want done about AI, in your own words. Your agent can do the legwork, and every step earns points.",
       el("a", { class: "btn form-btn", href: "#/tracks/pressure" }, "Start the track →")],
     ["Help build it", "Fix a line, review a page, add what is missing, propose a judge, or send your AI agent on a mission. Your name goes on what you do.",
@@ -5103,6 +5112,233 @@ function pageTrack(id) {
   ];
 }
 
+/* ---------- prize pools for tasks: pledge to a pool, enter, vote ----------
+   site/tasks.json says what each task asks and when entries and voting close. Pledges, entries and
+   votes live in the database (supabase/schema.sql), which enforces every rule: who may vote, when,
+   and that the count stays hidden until voting closes. No money passes through the site. */
+const TASK = {};   /* per task: what the database said and the last message */
+const taskOf = (id) => (TASKS ? TASKS.tasks.find((t) => t.id === id) : null);
+const taskState = (id) => TASK[id] || (TASK[id] = { loaded: false, loading: false, entries: [], pool: [], totals: null, tally: [], mine: [], vote: null, msg: "", ok: false });
+const endOfDayUtc = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d, 23, 59, 59); };
+function taskPhase(t, now = Date.now()) {
+  if (now <= endOfDayUtc(t.entries_close)) return "entries";
+  if (now <= endOfDayUtc(t.votes_close)) return "voting";
+  return "closed";
+}
+const daysLeft = (iso) => Math.max(0, Math.ceil((endOfDayUtc(iso) - Date.now()) / 86400000));
+const dollars = (n) => money(n || 0, "USD");
+
+async function loadTask(t) {
+  const st = taskState(t.id);
+  if (st.loading || !sbCfg()) { st.loaded = true; return; }
+  st.loading = true;
+  const q = encodeURIComponent(t.id);
+  try {
+    if (SB_SESSION) await sbToken();   /* an expired session signs out here */
+    const me = SB_SESSION ? sbUser() : null;
+    if (me) {
+      const [prof, mod] = await Promise.all([sb(`/rest/v1/profiles?select=name&id=eq.${me.sub}`), sb(`/rest/v1/moderators?select=user_id&user_id=eq.${me.sub}`)]);
+      TALK_NAME = prof && prof[0] ? prof[0].name : null;
+      TALK_MOD = !!(mod && mod.length);
+    }
+    const cols = `id,maker,title,url,note,ai_generated,approved,created_at${me ? ",user_id" : ""}`;
+    const [entries, pool, totals, tally] = await Promise.all([
+      sb(`/rest/v1/task_entries?select=${cols}&task=eq.${q}&order=created_at.asc`),
+      sb("/rest/v1/rpc/task_pool", { method: "POST", body: { p_task: t.id } }),
+      sb("/rest/v1/rpc/task_totals", { method: "POST", body: { p_task: t.id } }),
+      sb("/rest/v1/rpc/task_tally", { method: "POST", body: { p_task: t.id } })]);
+    st.entries = entries || [];
+    st.pool = pool || [];
+    st.totals = (totals && totals[0]) || null;
+    st.tally = tally || [];
+    if (me) {
+      /* your own pledges and vote; a moderator reads every pledge, to approve them */
+      st.mine = (await sb(`/rest/v1/task_pledges?select=id,user_id,amount,named,approved,paid,created_at&task=eq.${q}&order=created_at.asc`)) || [];
+      const v = await sb(`/rest/v1/task_votes?select=entry,voided&task=eq.${q}&user_id=eq.${me.sub}`);
+      st.vote = v && v[0] ? v[0] : null;
+    } else { st.mine = []; st.vote = null; }
+  } catch (e) { st.msg = `The task could not be loaded (${e.message}).`; st.ok = false; }
+  st.loading = false;
+  st.loaded = true;
+  if (current() === `tasks/${t.id}`) render();
+}
+function taskReload(t, msg, ok = true) {
+  const st = taskState(t.id);
+  st.msg = msg; st.ok = ok; st.loaded = false;
+  loadTask(t);
+}
+async function taskDo(t, fn, done) {
+  try { await fn(); taskReload(t, done); }
+  catch (e) { const st = taskState(t.id); st.msg = e.message; st.ok = false; render(); }
+}
+
+function pageTasks() {
+  if (TASKS === undefined) return [el("p", { class: "loading" }, "Loading…")];
+  if (!TASKS) return notFound();
+  return [
+    el("p", { class: "crumbs" }, link("#/", "Map"), " / ", link("#/community", "Community"), " / Prize pools"),
+    el("div", { class: "page-head" },
+      el("p", { class: "eyebrow" }, "Prize pools"),
+      el("h1", {}, "Fund a task together, and vote on who did it best"),
+      el("p", { class: "lede" }, TASKS.lede)),
+    el("div", { class: "contrib-grid" }, TASKS.tasks.map((t) => {
+      const ph = taskPhase(t);
+      return el("article", { class: "card contrib-card" }, el("p", { class: "eyebrow tk-eyebrow" }, t.eyebrow), el("h3", {}, t.title),
+        el("p", { class: "small" }, t.summary),
+        el("p", { class: "small faint" }, ph === "entries" ? `Entries close ${fmtDate(t.entries_close)}.` : ph === "voting" ? `Voting closes ${fmtDate(t.votes_close)}.` : "Closed."),
+        el("a", { class: "btn-primary btn form-btn", href: `#/tasks/${t.id}` }, "Open the task →"));
+    })),
+    el("h2", {}, "How it works"),
+    el("ol", { class: "prose how-prizes" }, TASKS.how.map((h) => el("li", {}, el("b", {}, `${h.title}. `), h.text))),
+  ];
+}
+
+function taskPledgeForm(t) {
+  const amount = el("input", { type: "number", min: String(t.min_pledge), max: "100000", step: "1", required: true, inputmode: "numeric" });
+  const named = el("input", { type: "checkbox", checked: true });
+  const promise = el("input", { type: "checkbox", required: true });
+  const send = el("button", { type: "submit", class: "btn-primary" }, "Pledge");
+  const f = el("form", { class: "pledge-form" },
+    el("label", { class: "field" }, el("span", { class: "field-l" }, "How much you will give the winner (US dollars)"), amount,
+      el("span", { class: "field-h" }, `Whole dollars, from $${t.min_pledge}.`)),
+    el("label", { class: "check" }, named, ` Show my name (${TALK_NAME}) with the pledge; otherwise it shows as Anonymous`),
+    el("label", { class: "check" }, promise, " I will pay the winner directly within 30 days of the result. I understand this site holds no money."),
+    send);
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    send.disabled = true;
+    taskDo(t, () => sb("/rest/v1/task_pledges", { method: "POST", body: { task: t.id, amount: Math.round(Number(amount.value)), named: named.checked } }),
+      "Pledge received. A moderator will email you to confirm it; it counts in the pool once approved.");
+  });
+  return f;
+}
+function taskEntryForm(t) {
+  const field = (label, input, hint) => el("label", { class: "field" }, el("span", { class: "field-l" }, label), input, hint ? el("span", { class: "field-h" }, hint) : null);
+  const title = el("input", { type: "text", maxlength: "120", required: true });
+  const url = el("input", { type: "url", maxlength: "300", required: true, placeholder: "https://" });
+  const note = el("textarea", { maxlength: "500", rows: "2", placeholder: "Which part of the scenario it tells, and anything a voter should know." });
+  const ai = el("input", { type: "checkbox" });
+  const conf = (text) => { const i = el("input", { type: "checkbox", required: true }); return el("label", { class: "check" }, i, ` ${text}`); };
+  const send = el("button", { type: "submit", class: "btn-primary" }, "Send for review");
+  const f = el("form", { class: "pledge-form" },
+    field("Title", title), field("Link to watch it", url, "A public page anyone can watch free, such as YouTube or Vimeo."), field("A note for voters (optional)", note),
+    el("label", { class: "check" }, ai, " Some images, footage or voices are AI-generated (and the video says so)"),
+    conf("It meets the brief above, and I made it after this task opened."),
+    conf("It is my own work, and I have the right to use all its music, footage and images."),
+    conf("It uses no real person’s face or voice without their consent."),
+    send);
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    send.disabled = true;
+    taskDo(t, () => sb("/rest/v1/task_entries", { method: "POST", body: { task: t.id, title: title.value.trim(), url: url.value.trim(), note: note.value.trim(), ai_generated: ai.checked } }),
+      "Entry received. A moderator checks it against the brief before it is shown.");
+  });
+  return f;
+}
+function taskEntryItem(t, st, e, ph, me, votes, winner) {
+  const mineEntry = me && e.user_id === me.sub;
+  const chosen = st.vote && st.vote.entry === e.id;
+  const canVote = ph === "voting" && me && TALK_NAME && !mineEntry && e.approved;
+  return el("li", { class: "today-row" },
+    el("div", { class: "pm-top" },
+      winner ? el("span", { class: "pm-st pm-kept" }, "Winner") : null,
+      votes !== null ? el("span", { class: "small" }, el("b", {}, String(votes)), ` vote${votes === 1 ? "" : "s"}`) : null,
+      !e.approved ? el("span", { class: "pm-st pm-open" }, "Waiting for review") : null,
+      el("span", { class: "small faint" }, [e.maker, fmtDate(e.created_at.slice(0, 10)), e.ai_generated ? "uses AI-generated material" : ""].filter(Boolean).join(" · "))),
+    el("div", { class: "today-main" }, extLink(e.url, e.title)),
+    e.note ? el("p", { class: "small muted" }, e.note) : null,
+    canVote ? el("div", {}, chosen ? el("span", { class: "pm-st pm-kept" }, st.vote.voided ? "Your vote (voided by a moderator)" : "Your vote")
+      : el("button", { type: "button", class: "btn form-btn", onclick: () => taskDo(t,
+        () => sb("/rest/v1/task_votes?on_conflict=task,user_id", { method: "POST", body: { task: t.id, entry: e.id }, prefer: "resolution=merge-duplicates" }),
+        `Vote recorded for “${e.title}”. You can change it until ${fmtDate(t.votes_close)}.`) }, st.vote ? "Vote for this instead" : "Vote for this")) : null,
+    TALK_MOD && !e.approved ? el("div", { class: "small" },
+      el("button", { type: "button", class: "btn form-btn", onclick: () => taskDo(t, () => sb(`/rest/v1/task_entries?id=eq.${e.id}`, { method: "PATCH", body: { approved: true } }), "Entry approved.") }, "Approve"), " ",
+      el("button", { type: "button", class: "linklike small", onclick: () => confirm("Remove this entry?") && taskDo(t, () => sb(`/rest/v1/task_entries?id=eq.${e.id}`, { method: "DELETE" }), "Entry removed.") }, "Remove")) : null,
+    mineEntry && ph === "entries" ? el("button", { type: "button", class: "linklike small", onclick: () => confirm("Withdraw your entry?") && taskDo(t, () => sb(`/rest/v1/task_entries?id=eq.${e.id}`, { method: "DELETE" }), "Entry withdrawn.") }, "Withdraw my entry") : null);
+}
+function pageTask(id) {
+  if (TASKS === undefined) return [el("p", { class: "loading" }, "Loading…")];
+  const t = taskOf(id);
+  if (!t) return notFound();
+  const st = taskState(t.id);
+  const online = !!sbCfg();
+  if (online && !st.loaded && !st.loading) loadTask(t);
+  const me = online && SB_SESSION ? sbUser() : null;
+  const ph = taskPhase(t);
+  const tot = st.totals || { pledged: 0, pledgers: 0, paid: 0, entries: 0, voters: 0, voided: 0 };
+  const closed = ph === "closed";
+  const tallyOf = Object.fromEntries((st.tally || []).map((r) => [r.entry, r.votes]));
+  const top = closed && st.tally.length ? Math.max(...st.tally.map((r) => r.votes)) : null;
+  const winners = top ? st.tally.filter((r) => r.votes === top).map((r) => r.entry) : [];
+  const shown = st.entries.filter((e) => e.approved || (me && e.user_id === me.sub) || TALK_MOD)
+    .sort((a, b) => (closed ? (tallyOf[b.id] || 0) - (tallyOf[a.id] || 0) : 0));
+  const myEntry = me ? st.entries.find((e) => e.user_id === me.sub) : null;
+  const myPledges = me ? st.mine.filter((p) => p.user_id === me.sub) : [];
+  const pending = TALK_MOD ? st.mine.filter((p) => !p.approved) : [];
+  const unpaid = TALK_MOD && closed ? st.mine.filter((p) => p.approved && !p.paid) : [];
+  let account = null;
+  if (online && (ph !== "closed")) {
+    if (!st.loaded) account = el("p", { class: "small faint" }, "Loading…");
+    else if (!me) account = el("div", { class: "join-box tk-account" }, signInNodes("Sign in to pledge, enter or vote", "Your display name goes with your entry and, if you choose, your pledge. Votes are secret."));
+    else if (!TALK_NAME) account = el("div", { class: "join-box tk-account" }, nameNodes("Choose the name shown with your entry", () => taskReload(t, "")));
+    else account = el("p", { class: "small faint" }, `Signed in as ${TALK_NAME} · `, signOutButton());
+  }
+  const ready = online && me && TALK_NAME && st.loaded;
+  const phaseText = ph === "entries" ? `Entries open: ${daysLeft(t.entries_close)} days left, until ${fmtDate(t.entries_close)}. Voting follows, until ${fmtDate(t.votes_close)}.`
+    : ph === "voting" ? `Voting open: ${daysLeft(t.votes_close)} days left, until ${fmtDate(t.votes_close)}.` : `Closed on ${fmtDate(t.votes_close)}.`;
+  return [
+    el("p", { class: "crumbs" }, link("#/", "Map"), " / ", link("#/community", "Community"), " / ", link("#/tasks", "Prize pools"), ` / ${t.title}`),
+    el("div", { class: "page-head" },
+      el("p", { class: "eyebrow" }, t.eyebrow),
+      el("h1", {}, t.title),
+      el("p", { class: "lede" }, t.summary)),
+    el("div", { class: "rk-tiles" },
+      [["The pool", online ? dollars(tot.pledged) : "Not open yet", online ? `pledged by ${tot.pledgers} ${tot.pledgers === 1 ? "person" : "people"}${tot.paid ? `, ${dollars(tot.paid)} paid` : ""}` : "opens with sign-in"],
+        ["Entries", online ? String(tot.entries) : "–", "approved so far"],
+        [ph === "voting" ? "Votes cast" : closed ? "Votes" : "Voting", ph === "entries" ? fmtDate(t.entries_close) : String(tot.voters), ph === "entries" ? "opens when entries close" : tot.voided ? `${tot.voided} voided by moderators` : "one per account"]]
+        .map(([k, v, sub]) => el("div", { class: "card rk-tile" }, el("span", { class: "rk-name" }, k), el("span", { class: "rk-num" }, v), el("span", { class: "small faint" }, sub)))),
+    el("p", { class: "small" }, el("b", {}, phaseText)),
+    st.msg ? el("p", { class: `note small${st.ok ? " ok" : ""}`, role: "status" }, st.msg) : null,
+    !online ? el("p", { class: "note small" }, el("b", {}, "Pledges, entries and votes open when sign-in is set up on this site. "), "Until then, read the brief and start making: entries are open until ", fmtDate(t.entries_close), ".") : null,
+    el("h2", {}, "Why this task"),
+    el("p", {}, t.why),
+    el("blockquote", { class: "small" }, t.source.passage, " ", extLink(t.source.url, `${t.source.title}, ${fmtDate(t.source.date)}`)),
+    el("p", { class: "small faint" }, `By ${t.source.by}. `, extLink(t.source.announcement, "The announcement"), "."),
+    el("h2", { id: "brief" }, "The brief"),
+    el("ol", { class: "rules" }, t.brief.map((b) => el("li", {}, b))),
+    el("p", { class: "small muted" }, el("b", {}, "Judging. "), t.judging),
+    el("p", { class: "note small" }, el("b", {}, t.permission.status === "granted" ? "Permission granted. " : t.permission.status === "asked" ? "Permission asked, no answer yet. " : "Permission not asked yet. "), t.permission.note),
+    account,
+    ready && ph !== "closed" ? [el("h2", { id: "pledge" }, "Pledge to the pool"),
+      myPledges.length ? el("ul", { class: "small" }, myPledges.map((p) => el("li", {}, `${dollars(p.amount)}${p.named ? "" : " (anonymous)"}: `,
+        p.approved ? (p.paid ? "paid" : "counted in the pool") : ["waiting for a moderator to confirm it · ",
+          el("button", { type: "button", class: "linklike small", onclick: () => taskDo(t, () => sb(`/rest/v1/task_pledges?id=eq.${p.id}`, { method: "DELETE" }), "Pledge withdrawn.") }, "Withdraw")]))) : null,
+      taskPledgeForm(t)] : null,
+    ready && ph === "entries" ? [el("h2", { id: "enter" }, "Enter"),
+      myEntry ? el("p", { class: "small" }, `You have entered “${myEntry.title}”: ${myEntry.approved ? "it is shown below." : "a moderator is checking it against the brief."}`) : taskEntryForm(t)] : null,
+    el("h2", { id: "entries" }, closed ? "The result" : "Entries"),
+    ph === "voting" && online ? el("p", { class: "small muted" }, "One vote each, for any entry but your own. You can change it until voting closes. The count is shown when voting closes.") : null,
+    closed && winners.length > 1 ? el("p", { class: "small" }, `A tie: the pool is split equally between ${winners.length} entries.`) : null,
+    shown.length ? el("ul", { class: "today-list" }, shown.map((e) => taskEntryItem(t, st, e, ph, me, closed && e.id in tallyOf ? tallyOf[e.id] : null, winners.includes(e.id))))
+      : el("p", { class: "empty" }, ph === "entries" ? "No entries yet. Be the first." : "No entries."),
+    el("h2", { id: "pool" }, "The pool"),
+    st.pool.length ? el("ul", { class: "today-list" }, st.pool.map((p) => el("li", { class: "today-row" },
+      el("div", { class: "pm-top" }, el("b", {}, dollars(p.amount)), el("span", { class: "small" }, p.name), p.paid ? el("span", { class: "pm-st pm-kept" }, "Paid") : closed ? el("span", { class: "pm-st pm-open" }, "Not paid yet") : null))))
+      : el("p", { class: "empty" }, online ? "No pledges yet." : "Pledges open with sign-in."),
+    pending.length || unpaid.length ? [el("h2", {}, "For moderators"),
+      el("p", { class: "small muted" }, "Confirm each pledger by email (their address is in Supabase's auth users) before approving. Mark a pledge paid when the winner confirms it."),
+      el("ul", { class: "today-list" }, [...pending, ...unpaid].map((p) => el("li", { class: "today-row" },
+        el("div", { class: "pm-top" }, el("b", {}, dollars(p.amount)), el("span", { class: "small faint" }, `${p.named ? "named" : "anonymous"} · ${fmtDate(p.created_at.slice(0, 10))} · account ${p.user_id.slice(0, 8)}`)),
+        !p.approved ? el("div", {}, el("button", { type: "button", class: "btn form-btn", onclick: () => taskDo(t, () => sb(`/rest/v1/task_pledges?id=eq.${p.id}`, { method: "PATCH", body: { approved: true } }), "Pledge approved.") }, "Approve"), " ",
+          el("button", { type: "button", class: "linklike small", onclick: () => confirm("Remove this pledge?") && taskDo(t, () => sb(`/rest/v1/task_pledges?id=eq.${p.id}`, { method: "DELETE" }), "Pledge removed.") }, "Remove"))
+          : el("button", { type: "button", class: "btn form-btn", onclick: () => taskDo(t, () => sb(`/rest/v1/task_pledges?id=eq.${p.id}`, { method: "PATCH", body: { paid: true } }), "Marked paid.") }, "Mark paid"))))] : null,
+    el("h2", {}, "How it works"),
+    el("ol", { class: "prose how-prizes" }, TASKS.how.map((h) => el("li", {}, el("b", {}, `${h.title}. `), h.text))),
+    el("h2", { id: "rules" }, "Rules"),
+    el("ol", { class: "rules" }, TASKS.rules.map((r) => el("li", {}, r))),
+  ];
+}
+
 function deskOnly(head) {
   const back = head === "audit" ? ["#/audits", "Backdoor audits"] : head === "wargame" ? ["#/wargames", "Treaty wargames"] : ["#/warroom", "War room"];
   return [el("div", { class: "page-head", style: "margin-top:2rem" }, el("h1", {}, "This page needs a running desk"),
@@ -5165,6 +5401,7 @@ function render() {
   else if (head === "promises") nodes = pagePromises(arg && arg !== "how" ? arg : "");
   else if (head === "promise") nodes = pagePromise(arg);
   else if (head === "tracks") nodes = arg ? pageTrack(arg) : pageTracks();
+  else if (head === "tasks") nodes = arg ? pageTask(arg) : pageTasks();
   else nodes = notFound();
   const y = window.scrollY;
   main.replaceChildren(...nodes.flat(Infinity).filter((n) => n !== null && n !== undefined && n !== false));
@@ -5174,7 +5411,7 @@ function render() {
   const nav = { "": "map", map: "map", need: "map", efforts: "efforts", org: "efforts", plan: "plan", programs: "plan", prizes: "warroom", support: "plan", futures: "understand", understand: "understand", question: "understand", lingo: "understand", timelines: "understand",
     warroom: "warroom", program: "warroom", frontier: "warroom", target: "warroom", step: "warroom", agent: "warroom", audits: "warroom",
     audit: "warroom", wargames: "warroom", wargame: "warroom", intel: "warroom", training: "warroom", record: "warroom", how: "warroom",
-    arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "community", contributors: "community", community: "community", tracks: "community", risk: "today", today: "today", promises: "today", promise: "today" }[head] || "";
+    arena: "warroom", debate: "warroom", visions: "visions", vision: "visions", book: "understand", after: "understand", join: "plan", contribute: "community", contributors: "community", community: "community", tracks: "community", tasks: "community", risk: "today", today: "today", promises: "today", promise: "today" }[head] || "";
   document.querySelectorAll("nav a").forEach((a) => {
     if (a.dataset.nav === nav) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -5187,7 +5424,7 @@ function render() {
   const named = head === "need" && MAP && MAP.needs[arg] ? MAP.needs[arg].title : head === "question" && dimOf(arg) ? dimOf(arg).short :
     head === "org" && orgById(arg) ? orgById(arg).name : head === "book" ? (arg && BOOK && bookChapter(arg) ? bookChapter(arg).title :
     arg === "timeline" ? "Timeline of alignment" : arg === "taxonomy" ? "A taxonomy of alignment across cultures" : "Aligned to what?") : head === "debate" && STATE.arena && STATE.arena.debates.find((x) => x.id === arg) ?
-    `${arg}: ${STATE.arena.debates.find((x) => x.id === arg).ideas.map(ideaName).join(" vs ")}` : head === "vision" && visionOf(arg) ? visionOf(arg).title : head === "tracks" ? (trackOf(arg) ? trackOf(arg).title : "Tracks") :
+    `${arg}: ${STATE.arena.debates.find((x) => x.id === arg).ideas.map(ideaName).join(" vs ")}` : head === "vision" && visionOf(arg) ? visionOf(arg).title : head === "tracks" ? (trackOf(arg) ? trackOf(arg).title : "Tracks") : head === "tasks" ? (taskOf(arg) ? `${taskOf(arg).title}: a prize pool` : "Prize pools for tasks") :
     head === "promise" && promiseOf(arg) ? `${promiseOf(arg).who.name}: ${promiseOf(arg).promise}` :
     head === "promises" ? (arg && PROMISES && PROMISES.promises.find((p) => p.who_id === arg) ? `What ${PROMISES.promises.find((p) => p.who_id === arg).who.name} promised about AI` :
       arg.startsWith("in/") && PROMISES ? `Promises about AI in ${arg.includes("-") ? pmPlaceName(arg.slice(3).toUpperCase()) : pmThe(arg.slice(3).toUpperCase())}` : "Promises about AI, checked daily") : arg;
@@ -5255,6 +5492,10 @@ async function refresh() {
     if (TRACKS === undefined) {
       const k2 = await fetch("tracks.json", { cache: "no-store" });
       TRACKS = k2.ok ? await k2.json() : null;
+    }
+    if (TASKS === undefined) {
+      const k6 = await fetch("tasks.json", { cache: "no-store" });
+      TASKS = k6.ok ? await k6.json() : null;
     }
     if (PROMISES === undefined) {
       const k3 = await fetch("promises.json", { cache: "no-store" });
