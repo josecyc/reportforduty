@@ -261,3 +261,102 @@ function whenChart({ title, sub, rows, refs = [], today, from, to, note, table, 
     rows.map(row));
   return chartFigure({ title, sub, legend, body, note, table, cls: "when-chart" });
 }
+
+/* Calls against a trend: the record training compute of AI models over time (log scale), each person's
+   face under the date they made their call, a thin leader up to where the curve stood then, and an arc
+   from there to the date they say the milestone arrives, on a lane above the plot. Hover or focus a face
+   to follow its arc. records: [[iso date, log10 value, label]]; calls: [{id, initials, img, said, target,
+   tip, muted, never}]; from, to: years; today: decimal year. */
+const decYear = (iso) => { const [y, m, d] = String(iso).split("-").map(Number); return y + ((m || 1) - 1) / 12 + ((d || 1) - 1) / 365; };
+const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+const pow10 = (n) => `10${String(n).split("").map((c) => SUP[c] || c).join("")}`;
+function callChart({ title, sub, records, calls, today, from, to, lane, unit, note, table, legend, width, breakAt, breakFrac = 0.2 }) {
+  const W = Math.max(640, Math.min(width || 920, 1100)), L = 50, R = 22, r = 14;
+  const laneY = 74, plotT = 112, plotB = 336, headY = 386, H = 414;
+  /* time runs evenly after breakAt and is squeezed before it, so recent calls have room */
+  const pw = W - L - R, cut = breakAt && breakAt > from && breakAt < to ? breakAt : null;
+  const X = (y0) => {
+    const y = Math.min(to, Math.max(from, y0));
+    if (!cut) return L + (pw * (y - from)) / (to - from);
+    return y < cut ? L + (pw * breakFrac * (y - from)) / (cut - from) : L + pw * (breakFrac + ((1 - breakFrac) * (y - cut)) / (to - cut));
+  };
+  const recs = records.map(([d, v, m]) => [decYear(d), v, m]).filter(([t]) => t <= to);
+  const shown = recs.filter(([t]) => t >= from - 6);
+  const lo = Math.floor(Math.min(...shown.map((x) => x[1])) / 4) * 4, hi = Math.ceil(Math.max(...shown.map((x) => x[1])) / 4) * 4;
+  const Y = (v) => plotB - ((plotB - plotT) * (Math.min(hi, Math.max(lo, v)) - lo)) / (hi - lo);
+  const at = (yr) => { let v = shown.length ? shown[0][1] : lo; for (const [t, val] of recs) { if (t <= yr) v = val; else break; } return v; };
+  /* the record curve, as steps, from the left edge to today */
+  let d = "";
+  const inRange = recs.filter(([t]) => t >= from && t <= today);
+  let prev = at(from);
+  d = `M${X(from).toFixed(1)},${Y(prev).toFixed(1)}`;
+  for (const [t, v] of inRange) { d += ` H${X(t).toFixed(1)} V${Y(v).toFixed(1)}`; prev = v; }
+  d += ` H${X(today).toFixed(1)}`;
+  const grid = [];
+  for (let v = lo; v <= hi; v += 4) grid.push(svg("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: "cc-grid" }),
+    svg("text", { x: L - 6, y: Y(v) + 4, class: "cc-tick", "text-anchor": "end" }, pow10(v)));
+  const years = [];
+  if (cut) { for (let y = Math.ceil(from / 10) * 10; y < cut; y += 10) years.push(y); for (let y = cut; y <= to; y += 5) years.push(y); }
+  else { const step = to - from > 40 ? 10 : 5; for (let y = Math.ceil(from / step) * step; y <= to; y += step) years.push(y); }
+  for (const y of years) grid.push(svg("text", { x: X(y), y: plotB + 16, class: "cc-tick", "text-anchor": "middle" }, String(y)));
+  if (cut) grid.push(svg("rect", { x: L, y: plotT, width: X(cut) - L, height: plotB - plotT, class: "cc-squeezed" }),
+    svg("text", { x: (L + X(cut)) / 2, y: plotB - 6, class: "cc-tick", "text-anchor": "middle" }, `${from}–${cut} squeezed`),
+    svg("path", { d: `M${X(cut) - 4},${plotB + 4} l4,-8 M${X(cut)},${plotB + 4} l4,-8`, class: "cc-break" }));
+  /* targets on the lane, stacked where they collide */
+  const rows = [];
+  const tgt = calls.map((c) => {
+    const tx = c.never ? W - R - 4 : X(c.target);
+    let k = 0;
+    while ((rows[k] || []).some((x) => Math.abs(x - tx) < 10)) k++;
+    (rows[k] = rows[k] || []).push(tx);
+    return { tx, ty: laneY - k * 10 };
+  });
+  /* faces along the bottom, in order of when they spoke, spread so they do not overlap */
+  const order = calls.map((c, i) => ({ i, x: X(c.said) })).sort((a, b) => a.x - b.x);
+  const gap = 2 * r + 5;
+  let blocks = order.map((o) => ({ items: [o], c: o.x }));
+  for (let changed = true; changed;) {
+    changed = false;
+    for (let b = 0; b < blocks.length - 1; b++) {
+      const A = blocks[b], B = blocks[b + 1];
+      const aEnd = A.c + ((A.items.length - 1) * gap) / 2, bStart = B.c - ((B.items.length - 1) * gap) / 2;
+      if (bStart - aEnd < gap) {
+        const items = [...A.items, ...B.items];
+        blocks.splice(b, 2, { items, c: items.reduce((s, o) => s + o.x, 0) / items.length });
+        changed = true;
+        break;
+      }
+    }
+  }
+  const hx = [];
+  for (const b of blocks) {
+    let start = b.c - ((b.items.length - 1) * gap) / 2;
+    start = Math.max(L + r, Math.min(start, W - R - r - (b.items.length - 1) * gap));
+    b.items.forEach((o, j) => { hx[o.i] = start + j * gap; });
+  }
+  const callG = calls.map((c, i) => {
+    const sx = X(c.said), sy = Y(at(c.said)), { tx, ty } = tgt[i], x = hx[i];
+    const clip = `cc-clip-${c.id}`;
+    return svg("g", { class: `call${c.muted ? " is-muted" : ""}`, tabindex: "0", role: "img", "aria-label": c.tip, "data-tip": c.tip },
+      svg("line", { x1: x, y1: headY - r, x2: sx, y2: sy, class: "call-leader" }),
+      svg("path", { d: `M${sx.toFixed(1)},${sy.toFixed(1)} C${sx.toFixed(1)},${(sy - 90).toFixed(1)} ${tx.toFixed(1)},${(ty + 70).toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`, class: "call-arc" }),
+      svg("circle", { cx: sx, cy: sy, r: 3, class: "call-from" }),
+      svg("circle", { cx: tx, cy: ty, r: 4.5, class: "call-to" }),
+      c.img ? [svg("clipPath", { id: clip }, svg("circle", { cx: x, cy: headY, r: r - 1 })),
+        svg("image", { href: c.img, x: x - r, y: headY - r, width: 2 * r, height: 2 * r, "clip-path": `url(#${clip})`, preserveAspectRatio: "xMidYMid slice" })]
+        : [svg("circle", { cx: x, cy: headY, r: r - 1, class: "call-face" }), svg("text", { x, y: headY + 3.5, class: "call-initials", "text-anchor": "middle" }, c.initials)],
+      svg("circle", { cx: x, cy: headY, r, class: "call-ring" }));
+  });
+  const plot = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: "callchart", role: "group", "aria-label": title },
+    grid,
+    svg("text", { x: W - R, y: plotT + 14, class: "cc-name", "text-anchor": "end" }, unit),
+    today >= from && today <= to ? [svg("line", { x1: X(today), x2: X(today), y1: laneY - 40, y2: plotB, class: "cc-today" }),
+      svg("text", { x: X(today) - 4, y: plotB - 6, class: "cc-tick", "text-anchor": "end" }, "Today")] : null,
+    svg("line", { x1: L, x2: W - R, y1: laneY, y2: laneY, class: "cc-lane" }),
+    svg("text", { x: L, y: laneY + 16, class: "cc-name" }, lane),
+    svg("text", { x: L, y: laneY + 30, class: "cc-tick" }, "Each dot is one person’s date"),
+    svg("path", { d, class: "cc-curve" }),
+    inRange.map(([t, v, m]) => svg("circle", { cx: X(t), cy: Y(v), r: 2.6, class: "cc-rec", "data-tip": `${m}, ${t.toFixed(0)}: ${pow10(Math.round(v))} (${v.toFixed(1)})` })),
+    svg("g", { class: "calls" }, callG));
+  return chartFigure({ title, sub, legend, body: el("div", { class: "cc-wrap" }, plot), note, table, cls: "call-figure" });
+}
