@@ -1,0 +1,67 @@
+{
+  "_about": "Prize pools for tasks (site/app.js pageTasks, pageTask): a task anyone can take on, a pool that anyone can pledge to, and a community vote that names the winner. No money passes through the site: a pledge is a promise to pay the winner directly. The two closing times are repeated in supabase/schema.sql, where the database enforces them; tests/test_tasks.py checks the two agree. Times are the end of the day in UTC.",
+  "lede": "Pick something worth making, put money on it together, and let the community choose the best attempt. Anyone can add to a task's pool, anyone can enter, and everyone signed in gets one vote. The winner takes the whole pool.",
+  "how": [
+    {
+      "title": "Pledge to the pool",
+      "text": "Say how much you will give the winner, in US dollars, from $5. A moderator confirms you by email before your pledge counts. No money passes through this site: you pay the winner yourself once the vote is in."
+    },
+    {
+      "title": "Make an entry",
+      "text": "Do the task and send a link before entries close. A moderator checks that it meets the brief before it is shown. One entry per person."
+    },
+    {
+      "title": "Vote",
+      "text": "When entries close, everyone signed in gets one vote, for two weeks. You can change it until voting closes, but not vote for your own entry. The count stays hidden until the end, so early votes do not sway later ones."
+    },
+    {
+      "title": "The winner is paid",
+      "text": "The entry with the most votes wins the whole pool; a tie splits it equally. A moderator puts the winner in touch with each pledger, who pays within 30 days. Each pledge shows as paid when the winner confirms it."
+    }
+  ],
+  "rules": [
+    "A pledge is a promise, not a payment. This site holds no money and cannot make anyone pay. Every pledge shows who made it (or Anonymous) and whether it has been paid.",
+    "You can withdraw a pledge until a moderator approves it. After that, ask a moderator before entries close; once entries close, pledges stand.",
+    "One vote per account, and only for accounts made before entries closed, so a rush of new accounts cannot decide the result. Moderators may void votes from accounts that look like one person voting twice, and the page says how many they voided.",
+    "If no entry qualifies by the time entries close, the task closes with no winner and nobody pays.",
+    "Entries stay the maker's own work. Entering gives this site permission to link to the entry and show its title, nothing more.",
+    "Taxes, and any law about prizes where the pledgers and the winner live, are theirs to look after."
+  ],
+  "tasks": [
+    {
+      "id": "ai2040-video",
+      "eyebrow": "Task · video",
+      "title": "Make a video of AI 2040: Plan A",
+      "summary": "Turn the AI Futures Project's scenario, in which the US and China delay superintelligence to 2040, into a video people will actually watch.",
+      "why": "AI 2040: Plan A is the most detailed public picture of how the race to superintelligence could be stopped in time without stopping AI: a deal between the US and China in 2029, total transparency about AI research, a pause at top-human-expert level in 2035, and superintelligence only in 2040. Its authors call it a recommendation, not a prediction. It is long, with more than a dozen supplements, and most of the people it is written for will never read it. A good video can reach them: the same team's earlier scenario, AI 2027, links a video telling of it above its own text.",
+      "source": {
+        "title": "AI 2040: Plan A",
+        "by": "Thomas Larsen, Romeo Dean, Brendan Halstead, Eli Lifland, Ryan Greenblatt and Daniel Kokotajlo (AI Futures Project)",
+        "date": "2026-07-09",
+        "url": "https://www.ai-2040.com/",
+        "announcement": "https://blog.aifutures.org/p/ai-2040-plan-a",
+        "passage": "In this scenario, humanity delays the development of superintelligence until 2040, makes all AI research public, allows dozens of companies globally to catch up to the frontier, and intentionally enters a regime of mutually assured compute destruction."
+      },
+      "brief": [
+        "Tell the scenario, all of it or one part of it (the 2029 deal, the years of scaling within the human range, the 2035 pause, or 2040), in 3 to 20 minutes.",
+        "Stay faithful: what the video shows happening, happens in the scenario. Anything you add, such as a character's inner life, is clearly your own.",
+        "Say at the start that it is a scenario by the AI Futures Project, that its authors offer it as a recommendation rather than a prediction, and link ai-2040.com in the description.",
+        "Any language, with English subtitles.",
+        "Say so if any image, footage or voice is AI-generated. Never present generated footage as a real event.",
+        "No real person's face or voice without their consent. The scenario names real leaders and companies: show them with text, silhouettes or actors who are plainly not them.",
+        "Use only music, footage and images you made or have the right to use.",
+        "Published after this task opened, at a public link anyone can watch free (YouTube, Vimeo or similar), and left up at least until voting closes."
+      ],
+      "judging": "The community's vote is the only judge. When you vote, ask: would this make someone who has never heard of AI 2040 understand what it proposes and why, and is it true to the scenario?",
+      "permission": {
+        "status": "not_asked",
+        "note": "The AI Futures Project has not published terms for adapting AI 2040, and has not yet been asked about this task. Until it answers, make your own telling: your words, your images, and short quotations from the scenario with credit, as a review or explainer would. The page will say when the project has answered."
+      },
+      "opens": "2026-12-11",
+      "entries_close": "2027-03-31",
+      "votes_close": "2027-04-14",
+      "currency": "USD",
+      "min_pledge": 5
+    }
+  ]
+}

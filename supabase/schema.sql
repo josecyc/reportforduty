@@ -1,5 +1,6 @@
 -- Comments for reportforduty.si: the discussion under each page (site/app.js, updateTalk); and,
--- further down, tracks with points (site/tracks.json, pageTrack).
+-- further down, tracks with points (site/tracks.json, pageTrack) and prize pools for tasks
+-- (site/tasks.json, pageTask).
 --
 -- Set up once: in the Supabase project, open SQL Editor, paste this whole file and press Run. It is
 -- safe to run again. The page talks to the project with its public (anon) key, so every rule about
@@ -282,3 +283,279 @@ grant select on public.tracks, public.track_steps to anon, authenticated;
 grant select, insert, delete on public.track_progress to authenticated;
 revoke execute on function public.track_scores(text) from public, anon, authenticated;
 grant execute on function public.track_board(text, integer), public.track_totals(text) to anon, authenticated;
+
+-- Prize pools for tasks (site/tasks.json, site/app.js pageTask): people pledge money to a task's pool,
+-- makers send entries, and signed-in people vote for the winner. No money passes through the site: a
+-- pledge is a promise to pay the winner directly. A moderator approves every pledge (after confirming
+-- the pledger by email, from Supabase's auth tables) and every entry before anyone else sees it.
+--
+--   anyone            reads approved entries, the pool (approved pledges: the pledger's display name or
+--                     "Anonymous", the amount, whether it was paid), the totals, and the count of votes
+--                     for each entry once voting has closed
+--   signed-in people  with a display name pledge until voting closes, withdraw a pledge until it is
+--                     approved, send one entry per task until entries close (and remove it until
+--                     then), and vote while voting is
+--                     open (from entries closing to votes closing) if their account was made before
+--                     entries closed; never for their own entry. A vote can be changed until the close.
+--   moderators        approve or remove pledges and entries, mark pledges paid, and void votes
+
+create table if not exists public.tasks (
+  id text primary key check (id ~ '^[a-z0-9-]{1,40}$'),
+  entries_close timestamptz not null,
+  votes_close timestamptz not null,
+  check (votes_close > entries_close)
+);
+
+-- The closing times as site/tasks.json gives them (the end of each day, UTC); tests/test_tasks.py checks
+-- they agree. Run this file again after changing them.
+insert into public.tasks (id, entries_close, votes_close) values
+  ('ai2040-video', '2027-03-31 23:59:59+00', '2027-04-14 23:59:59+00')
+  on conflict (id) do update set entries_close = excluded.entries_close, votes_close = excluded.votes_close;
+
+create table if not exists public.task_pledges (
+  id uuid primary key default gen_random_uuid(),
+  task text not null references public.tasks (id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  amount integer not null check (amount between 5 and 100000),   -- whole US dollars
+  named boolean not null default true,                            -- false: shown as Anonymous
+  approved boolean not null default false,
+  paid boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists task_pledges_by_task on public.task_pledges (task, approved);
+
+create table if not exists public.task_entries (
+  id uuid primary key default gen_random_uuid(),
+  task text not null references public.tasks (id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  maker text not null default '',
+  title text not null check (char_length(btrim(title)) between 1 and 120),
+  url text not null check (url ~ '^https://[^[:space:]<>"]+$' and char_length(url) between 12 and 300),
+  note text not null default '' check (char_length(note) <= 500),
+  ai_generated boolean not null default false,
+  approved boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create unique index if not exists task_entries_one_each on public.task_entries (task, user_id);
+
+create table if not exists public.task_votes (
+  task text not null references public.tasks (id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  entry uuid not null references public.task_entries (id) on delete cascade,
+  voided boolean not null default false,
+  updated_at timestamptz not null default now(),
+  primary key (task, user_id)
+);
+
+-- A pledge is always its maker's, unapproved, unpaid and dated now; at most 5 per person per task.
+create or replace function public.before_task_pledge() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  t public.tasks%rowtype;
+begin
+  if auth.uid() is null then
+    raise exception 'sign in to pledge';
+  end if;
+  if not exists (select 1 from public.profiles where id = auth.uid()) then
+    raise exception 'choose a display name first';
+  end if;
+  select * into t from public.tasks where id = new.task;
+  if not found then
+    raise exception 'no such task';
+  end if;
+  if now() > t.votes_close then
+    raise exception 'this task has closed';
+  end if;
+  if (select count(*) from public.task_pledges where user_id = auth.uid() and task = new.task) >= 5 then
+    raise exception 'you have already pledged 5 times to this task';
+  end if;
+  new.user_id := auth.uid();
+  new.approved := false;
+  new.paid := false;
+  new.created_at := now();
+  return new;
+end $$;
+drop trigger if exists before_task_pledge on public.task_pledges;
+create trigger before_task_pledge before insert on public.task_pledges
+  for each row execute function public.before_task_pledge();
+
+-- An entry is always its maker's, under their current display name, unapproved and dated now, and only
+-- while entries are open.
+create or replace function public.before_task_entry() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  t public.tasks%rowtype;
+  who text;
+begin
+  if auth.uid() is null then
+    raise exception 'sign in to enter';
+  end if;
+  select name into who from public.profiles where id = auth.uid();
+  if who is null then
+    raise exception 'choose a display name first';
+  end if;
+  select * into t from public.tasks where id = new.task;
+  if not found then
+    raise exception 'no such task';
+  end if;
+  if now() > t.entries_close then
+    raise exception 'entries have closed';
+  end if;
+  new.user_id := auth.uid();
+  new.maker := who;
+  new.title := btrim(new.title);
+  new.note := btrim(new.note);
+  new.approved := false;
+  new.created_at := now();
+  return new;
+end $$;
+drop trigger if exists before_task_entry on public.task_entries;
+create trigger before_task_entry before insert on public.task_entries
+  for each row execute function public.before_task_entry();
+
+-- A vote is the voter's own, for an approved entry of the same task that is not theirs, cast while
+-- voting is open, from an account made before entries closed. A moderator may only void or restore it;
+-- a voter changing their vote cannot undo a void.
+create or replace function public.before_task_vote() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  t public.tasks%rowtype;
+  e public.task_entries%rowtype;
+begin
+  if tg_op = 'UPDATE' then
+    if old.user_id is distinct from auth.uid() then
+      if not public.is_moderator() then
+        raise exception 'that is not your vote';
+      end if;
+      if new.entry <> old.entry or new.task <> old.task or new.user_id <> old.user_id then
+        raise exception 'a moderator may only void or restore a vote';
+      end if;
+      return new;
+    end if;
+  end if;
+  if auth.uid() is null then
+    raise exception 'sign in to vote';
+  end if;
+  if not exists (select 1 from public.profiles where id = auth.uid()) then
+    raise exception 'choose a display name first';
+  end if;
+  select * into t from public.tasks where id = new.task;
+  if not found then
+    raise exception 'no such task';
+  end if;
+  if now() <= t.entries_close then
+    raise exception 'voting opens when entries close';
+  end if;
+  if now() > t.votes_close then
+    raise exception 'voting has closed';
+  end if;
+  if (select created_at from auth.users where id = auth.uid()) > t.entries_close then
+    raise exception 'only accounts made before entries closed can vote';
+  end if;
+  select * into e from public.task_entries where id = new.entry;
+  if not found or e.task <> new.task or not e.approved then
+    raise exception 'no such entry';
+  end if;
+  if e.user_id = auth.uid() then
+    raise exception 'you cannot vote for your own entry';
+  end if;
+  new.user_id := auth.uid();
+  if tg_op = 'UPDATE' then
+    new.voided := old.voided;
+  else
+    new.voided := false;
+  end if;
+  new.updated_at := now();
+  return new;
+end $$;
+drop trigger if exists before_task_vote on public.task_votes;
+create trigger before_task_vote before insert or update on public.task_votes
+  for each row execute function public.before_task_vote();
+
+-- The pool, the totals and the result, without naming accounts. The count of votes for each entry stays
+-- hidden until voting closes.
+create or replace function public.task_pool(p_task text)
+returns table (name text, amount integer, paid boolean, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select case when p.named then coalesce(pr.name, 'Anonymous') else 'Anonymous' end, p.amount, p.paid, p.created_at
+  from public.task_pledges p left join public.profiles pr on pr.id = p.user_id
+  where p.task = p_task and p.approved
+  order by p.amount desc, p.created_at
+$$;
+
+create or replace function public.task_totals(p_task text)
+returns table (pledged integer, pledgers integer, paid integer, entries integer, voters integer, voided integer)
+language sql stable security definer set search_path = public as $$
+  select
+    (select coalesce(sum(amount), 0)::integer from public.task_pledges where task = p_task and approved),
+    (select count(distinct user_id)::integer from public.task_pledges where task = p_task and approved),
+    (select coalesce(sum(amount), 0)::integer from public.task_pledges where task = p_task and approved and paid),
+    (select count(*)::integer from public.task_entries where task = p_task and approved),
+    (select count(*)::integer from public.task_votes where task = p_task and not voided),
+    (select count(*)::integer from public.task_votes where task = p_task and voided)
+$$;
+
+create or replace function public.task_tally(p_task text)
+returns table (entry uuid, votes integer)
+language sql stable security definer set search_path = public as $$
+  select e.id, (count(v.user_id) filter (where not v.voided))::integer
+  from public.task_entries e
+  join public.tasks t on t.id = e.task
+  left join public.task_votes v on v.entry = e.id
+  where e.task = p_task and e.approved and now() > t.votes_close
+  group by e.id
+  order by 2 desc
+$$;
+
+alter table public.tasks enable row level security;
+alter table public.task_pledges enable row level security;
+alter table public.task_entries enable row level security;
+alter table public.task_votes enable row level security;
+
+drop policy if exists "tasks are public" on public.tasks;
+create policy "tasks are public" on public.tasks for select using (true);
+
+drop policy if exists "read your own pledges or moderate" on public.task_pledges;
+create policy "read your own pledges or moderate" on public.task_pledges for select to authenticated
+  using (user_id = auth.uid() or public.is_moderator());
+drop policy if exists "pledge as yourself" on public.task_pledges;
+create policy "pledge as yourself" on public.task_pledges for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "withdraw before approval or moderate" on public.task_pledges;
+create policy "withdraw before approval or moderate" on public.task_pledges for delete to authenticated
+  using ((user_id = auth.uid() and not approved) or public.is_moderator());
+drop policy if exists "moderators approve and mark paid" on public.task_pledges;
+create policy "moderators approve and mark paid" on public.task_pledges for update to authenticated
+  using (public.is_moderator()) with check (public.is_moderator());
+
+drop policy if exists "read approved entries" on public.task_entries;
+create policy "read approved entries" on public.task_entries for select
+  using (approved or user_id = auth.uid() or public.is_moderator());
+drop policy if exists "enter as yourself" on public.task_entries;
+create policy "enter as yourself" on public.task_entries for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "remove your own or moderate" on public.task_entries;
+create policy "remove your own or moderate" on public.task_entries for delete to authenticated
+  using ((user_id = auth.uid() and now() <= (select t.entries_close from public.tasks t where t.id = task))
+         or public.is_moderator());
+drop policy if exists "moderators approve entries" on public.task_entries;
+create policy "moderators approve entries" on public.task_entries for update to authenticated
+  using (public.is_moderator()) with check (public.is_moderator());
+
+drop policy if exists "read your own vote or moderate" on public.task_votes;
+create policy "read your own vote or moderate" on public.task_votes for select to authenticated
+  using (user_id = auth.uid() or public.is_moderator());
+drop policy if exists "vote as yourself" on public.task_votes;
+create policy "vote as yourself" on public.task_votes for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "change your vote or moderate" on public.task_votes;
+create policy "change your vote or moderate" on public.task_votes for update to authenticated
+  using (user_id = auth.uid() or public.is_moderator()) with check (user_id = auth.uid() or public.is_moderator());
+
+revoke all on public.tasks, public.task_pledges, public.task_entries, public.task_votes from anon, authenticated;
+grant select on public.tasks to anon, authenticated;
+grant select (id, task, maker, title, url, note, ai_generated, approved, created_at) on public.task_entries to anon;
+grant select, insert, delete on public.task_entries to authenticated;
+grant update (approved) on public.task_entries to authenticated;
+grant select, insert, delete on public.task_pledges to authenticated;
+grant update (approved, paid) on public.task_pledges to authenticated;
+grant select, insert on public.task_votes to authenticated;
+grant update (task, entry, voided, updated_at) on public.task_votes to authenticated;
+grant execute on function public.task_pool(text), public.task_totals(text), public.task_tally(text) to anon, authenticated;

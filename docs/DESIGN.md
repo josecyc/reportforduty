@@ -122,6 +122,26 @@ sponsor pays the winner directly, and no money passes through the desk (`rfd/pri
   prizes page says so), and Season 1 audits can be brute-forced. Taxes, prize law and checks on the
   winner are left to sponsor and winner.
 
+**Prize pools for tasks.** For work no automatic judge can score, such as a video, the community
+judges instead (`site/tasks.json`, `#/tasks`). Anyone pledges to a task's pool, makers send entries,
+and signed-in people vote; the entry with the most votes takes the pool, and a tie splits it.
+
+- **No custody.** As with prizes on missions, a pledge is a promise to pay the winner directly; the
+  site holds no money. A pool held in one place (a fiscal host or an escrow) would make pledges
+  binding, but needs an account and someone answerable for it, so it is left for later.
+- **Everything is enforced by the database** (`supabase/schema.sql`), not the page: pledges and
+  entries are hidden until a moderator approves them; one entry per person; entries close and
+  voting closes at the end of the day in UTC; one vote per account, changeable until the close,
+  never for your own entry; the count stays hidden until voting closes, so early votes do not sway
+  later ones. Tested against PostgreSQL 16 with a stand-in for Supabase's auth schema.
+- **Sybil votes.** Sign-up costs an email address, so only accounts made before entries closed can
+  vote, and moderators may void votes that look like one person voting twice; the page shows how
+  many were voided. A determined attacker who registers accounts early can still stuff the vote;
+  for a large pool, a second check (a jury, or a vote weighted by track record) would be needed.
+- **Rights.** The first task adapts AI 2040: Plan A, whose authors have published no terms for
+  adaptations. Until they answer, the brief asks for the maker's own telling with short, credited
+  quotations, and the page says whether permission was asked.
+
 **Support.** `site/support.json` lists sponsorship channels, empty until an account exists, so the
 page says "not set up yet" and takes no money. Its rules are defaults to confirm: every sponsor
 and amount public; no say over content, judges or winners; sponsorship by an organization in the
