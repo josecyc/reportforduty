@@ -1,0 +1,634 @@
+{
+  "_about": "Dated predictions from Daniel Kokotajlo's 'What 2026 Looks Like' (August 2021) and from the AI 2027 scenario (April 2025) that fell due by 2026-12-10, with how each turned out, plus published gradings of both by the authors (self) and by others (independent). Every claim and every outcome carries a link and a verbatim passage from it, checked against the page as fetched on 2026-12-10. AI 2027 is a scenario: its authors said their own median dates were later than the scenario's (footnote 1 of AI 2027: 'our median AGI arrival date is somewhat longer than what this scenario depicts'; footnote 3: medians from 2028 to 2032), so a missed date there is a miss for the scenario, not necessarily for the authors' stated forecasts. Due dates for AI 2027's 'early', 'mid' and 'late' sections use the end-of-April, end-of-August and end-of-December checkpoints the authors use in their own grading.",
+  "access_note": "Read: the post and its comments through the GreaterWrong mirror (www.greaterwrong.com), Jonny Spicer's evaluation post and its linked public Google Sheet (cell text is present in the sheet page's HTML), the Asterisk interview with Clara Collier (14 Apr 2026), Cleo Nardo's LessWrong post (1 Dec 2026), ai-2027.com and ai-2027.com/footnotes, the AI Futures Project blog posts of 12 Feb, 2 Apr, 16 Aug and 10 Nov 2026 plus the two public grading spreadsheets they link, the AI 2027 Tracker's prediction list, About page and 17 prediction pages, FutureSearch's one-year check, 9to5mac on ChatGPT users, and Wikipedia (ChatGPT; US export controls of October 2022). Could not use: techcrunch.com (Cloudflare block, so 9to5mac is cited for the February 2026 user count); lesswrong.com directly (JavaScript; the mirror was used instead); the Paradigm 3 newsletter page (returned almost no text). Left out because the passage could not be quoted verbatim from the fetched page: AI 2027's Agent-0 '10^27 FLOP' claim (the exponent is rendered as KaTeX math, so the page text reads '102710^{27}1027') and AI 2027's sidebar chart values such as OpenBrain's $18B late-2025 revenue and its valuation path (drawn as a chart, not text). The AI 2027 Tracker notes that the archived PDF of AI 2027 shows $45B for OpenBrain's 2026 revenue while the live page now shows $35B; the entry below quotes the live page. All 'evidence' strings were re-checked against freshly fetched pages; see the final report for counts.",
+  "names": {
+    "ai2027": {
+      "name": "AI 2027 team (AI Futures Project)",
+      "short": "AI 2027 team",
+      "members": "Daniel Kokotajlo, Scott Alexander, Eli Lifland, Thomas Larsen, Romeo Dean"
+    }
+  },
+  "people": {
+    "kokotajlo": [
+      {
+        "id": "chatbots-2022",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2022",
+        "claim": "By 2022 the largest models are routinely fine-tuned to answer questions or hold engaging conversations as chatbots, which are fun but erratic and not yet useful for much that matters.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "Not only that, but they are now typically fine-tuned in various ways—for example, to answer questions correctly, or produce engaging conversation as a chatbot.",
+        "outcome": {
+          "status": "happened",
+          "date": "2022-11-30",
+          "summary": "OpenAI released ChatGPT, a chatbot built by fine-tuning a large language model, on 30 November 2022. Jonny Spicer's 2025 evaluation graded the 2022 chatbot predictions fully correct, citing ChatGPT.",
+          "url": "https://en.wikipedia.org/wiki/ChatGPT",
+          "evidence": "ChatGPT is a generative artificial intelligence (AI) chatbot developed by OpenAI. Released on November 30, 2022, it uses large language models",
+          "by": "Jonny Spicer"
+        }
+      },
+      {
+        "id": "largest-models-2023",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2023",
+        "claim": "In 2023 the biggest multimodal models have about half a trillion parameters, cost hundreds of millions of dollars to train and take a whole year to train.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "The multimodal transformers are now even bigger; the biggest are about half a trillion parameters, costing hundreds of millions of dollars to train, and a whole year, and sucking up a significant fraction of the chip output of NVIDIA etc.",
+        "outcome": {
+          "status": "partly",
+          "date": "2025-02-24",
+          "summary": "Spicer split this into three parts: the size part right (GPT-4 estimated at 1.8 trillion parameters), the cost part a near miss (GPT-4 and Gemini 1.5 estimated at $50-100 million excluding staff), and the year-long training wrong (estimated runs of about 6 months).",
+          "url": "https://docs.google.com/spreadsheets/d/1AQ9yCkVovAS6AesOaJuwIpii5sRT7YiXnsuzXCmEjRY/edit?usp=sharing",
+          "evidence": "GPT-4 and Gemini 1.5 estimated 6 month training runs",
+          "by": "Jonny Spicer"
+        }
+      },
+      {
+        "id": "revenue-recoups-training-2023",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2023",
+        "claim": "By 2023 revenue from these models is high enough to pay back their training costs within about a year.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "Revenue is high enough to recoup training costs within a year or so.",
+        "outcome": {
+          "status": "happened",
+          "date": "2023-12",
+          "summary": "Clara Collier judged both this and the $100 million-plus training costs to have happened, noting OpenAI passed about $2 billion in annualized revenue at the end of 2023. Spicer also listed it among the post's most impressive calls.",
+          "url": "https://asteriskmag.substack.com/p/before-he-wrote-ai-2027-he-predicted",
+          "evidence": "Both of which happened; for instance, OpenAI hit like $2 billion-plus ARR at the end of 2023.",
+          "by": "Clara Collier"
+        }
+      },
+      {
+        "id": "largest-run-5e25-flop-2024",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2024",
+        "claim": "In 2024 the most compute used in any single training run is around 5×10^25 FLOP.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "So, the most compute spent on a single training run is something like 5x10^25 FLOPs.",
+        "outcome": {
+          "status": "happened",
+          "date": "2024-06-20",
+          "summary": "Daniel Filan pointed out that in June 2024 Epoch AI's central estimate for the largest training run was exactly 5×10^25 FLOP. Spicer also graded it correct (Grok 2 at about 3×10^25). Collier noted that the post's related claim of no substantially bigger models in 2024 did not fully hold.",
+          "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like/comment/xdoGWrEZQsmoGzxAQ",
+          "evidence": "As of June 20th 2024, this is exactly Epoch AI’s central estimate of the most compute spent on a single training run, as displayed on their dashboard.",
+          "by": "Daniel Filan"
+        }
+      },
+      {
+        "id": "us-china-chip-battle-2024",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2024",
+        "claim": "By 2024 the US and China are in a full chip battle, with export controls and tariffs.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "China and USA are in a full-on chip battle now, with export controls and tariffs.",
+        "outcome": {
+          "status": "happened",
+          "date": "2022-10-07",
+          "summary": "The US imposed export controls on advanced computing chips and chipmaking tools to China effective 7 October 2022 (Wikipedia), two years before the post placed the battle. Collier and Spicer both counted it as a hit.",
+          "url": "https://asteriskmag.substack.com/p/before-he-wrote-ai-2027-he-predicted",
+          "evidence": "You call the U.S.-China chip restriction battle. You put it in 2024 instead of 2022, but you do see it coming.",
+          "by": "Clara Collier"
+        }
+      },
+      {
+        "id": "chip-shortage-eases-2024",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2024",
+        "claim": "In 2024 the chip shortage starts to ease because the industry has built many new fabs.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "The chip shortage starts to finally let up, not because demand has slackened but because the industry has had time to build new fabs. Lots of new fabs.",
+        "outcome": {
+          "status": "did_not",
+          "date": "2025-02-24",
+          "summary": "Spicer scored this wrong: only 7 new fabs came online in 2022-2024, 3 of them able to make AI-relevant chips and none the most advanced. Collier added that the shortage intensified instead, especially for high-bandwidth memory, and Kokotajlo agreed he had overestimated the fab build-out.",
+          "url": "https://www.greaterwrong.com/posts/u9Kr97di29CkMvjaj/evaluating-what-2026-looks-like-so-far",
+          "evidence": "According to Wikipedia, 7 new semiconductor fabs came online between 2022 and 2024, of which only 3 seem capable of producing AI-relevant chips, and none of which are capable of producing the most advanced chips.",
+          "by": "Jonny Spicer"
+        }
+      },
+      {
+        "id": "ai-propaganda-2024",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2024",
+        "claim": "From 2024 large models are fine-tuned for propaganda and persuasion at scale, and much of the political content Americans see on social media is boosted by AI-driven astroturfing.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "Most of America gets their news from Twitter, Reddit, etc. and much of the politically-relevant content there is boosted by AI-enabled astroturfing.",
+        "outcome": {
+          "status": "did_not",
+          "date": "2026-12-01",
+          "summary": "Cleo Nardo lists the surge in AI propaganda among the post's misses, and Kokotajlo said in 2026 that he basically missed it. Daniel Filan had said in 2024 that this part was less prescient. Spicer gave credit only for the narrower claim that some models were being fine-tuned for propaganda.",
+          "url": "https://www.greaterwrong.com/posts/fkr2n2qGvmRwiqWfk/forecasting-alpha-is-running-out",
+          "evidence": "A big surge in AI propaganda. He says: “And I think I basically missed this. I think it did happen, but not to the extent that I was afraid it would happen or thought it would.”",
+          "by": "Cleo Nardo"
+        }
+      },
+      {
+        "id": "honeypot-experiments-2025",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2025",
+        "claim": "In 2025 alignment researchers set up contrived scenarios in which an AI can profit from treachery, to catch deception; some AIs take the bait, but the results are confusing and easy to cherry-pick.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "They also try to contrive scenarios in which the AI can seemingly profit by doing something treacherous, as honeypots to detect deception. The answers are confusing, and not super useful.",
+        "outcome": {
+          "status": "happened",
+          "date": "2025",
+          "summary": "Collier judged that such experiments, with disputed and confusing results, happened often in 2025.",
+          "url": "https://asteriskmag.substack.com/p/before-he-wrote-ai-2027-he-predicted",
+          "evidence": "AI safety researchers will contrive scenarios where AIs can seemingly profit by doing something treacherous, and then the results will be confusing and then people will argue about them. Which certainly happened a lot in 2025.",
+          "by": "Clara Collier"
+        }
+      },
+      {
+        "id": "diplomacy-2025",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2025",
+        "claim": "By 2025 AIs play the negotiation game Diplomacy as well as human experts, using large pretrained models fine-tuned with reinforcement learning, and this technology later leads to working AI assistants.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "Another major milestone! After years of tinkering and incremental progress, AIs can now play Diplomacy as well as human experts.",
+        "outcome": {
+          "status": "partly",
+          "date": "2026-04-14",
+          "summary": "Meta's Cicero matched human Diplomacy players in 2022, earlier than predicted, though only when opponents did not know it was an AI. Agents did arrive, but they came from reinforcement learning on math, coding and web tasks, not from game-playing. Collier called the Diplomacy thread both wrong and right.",
+          "url": "https://asteriskmag.substack.com/p/before-he-wrote-ai-2027-he-predicted",
+          "evidence": "Do you want to talk about this whole Diplomacy tangent? Because I think it’s interestingly both wrong and right.",
+          "by": "Clara Collier"
+        }
+      },
+      {
+        "id": "bureaucracies-run-longer-2025",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2025",
+        "claim": "By 2025 making models bigger is no longer the focus; models already have trillions of parameters, and progress comes from having them run longer inside multi-step systems ('bureaucracies') before answering.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "Making models bigger is not what’s cool anymore. They are trillions of parameters big already. What’s cool is making them run longer, in bureaucracies of various designs, before giving their answers.",
+        "outcome": {
+          "status": "happened",
+          "date": "2025",
+          "summary": "Nardo lists the progression from chatbots to chain-of-thought reasoning to agents and multi-agent 'bureaucracies' among the predictions that held up. Collier singled out this 2025 passage, and Kokotajlo described the 2024 'notes to self' passage as chain of thought.",
+          "url": "https://www.greaterwrong.com/posts/fkr2n2qGvmRwiqWfk/forecasting-alpha-is-running-out",
+          "evidence": "Text predictors become chatbots, then models that write “notes to self” (chain-of-thought), then agents and multi-agent “bureaucracies.”",
+          "by": "Cleo Nardo"
+        }
+      },
+      {
+        "id": "ai-assistants-2026",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2026",
+        "claim": "2026 is the year AI assistants finally work, doing serious economic tasks.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "The age of the AI assistant has finally dawned.",
+        "outcome": {
+          "status": "happened",
+          "date": "2026",
+          "summary": "Nardo lists this among what the post got right, and Collier called it spot-on. The post's added detail, that assistants would also play video games with users, did not happen; Kokotajlo cited the cost of processing visual game input.",
+          "url": "https://www.greaterwrong.com/posts/fkr2n2qGvmRwiqWfk/forecasting-alpha-is-running-out",
+          "evidence": "2026 is the age of the AI assistant.",
+          "by": "Cleo Nardo"
+        }
+      },
+      {
+        "id": "chatbot-users-2026",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2026",
+        "claim": "By 2026 hundreds of millions of people talk regularly to chatbots, mostly for help with tasks.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "Nowadays, hundreds of millions of people talk regularly to chatbots of some sort, mostly for assistance with things",
+        "outcome": {
+          "status": "happened",
+          "date": "2026-02-27",
+          "summary": "In February 2026 OpenAI reported about 900 million weekly ChatGPT users, up 350% in 18 months. Kokotajlo said in April 2026 that across chatbots the number was already in the billions, so his figure was an underestimate.",
+          "url": "https://9to5mac.com/2026/02/27/chatgpt-approaching-1-billion-weekly-active-users/",
+          "evidence": "The company today claims 900 million weekly active users, a 350% increase since just 18 months ago."
+        }
+      },
+      {
+        "id": "internet-territories-2026",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2026",
+        "claim": "By 2026 the internet is divided into territories run by rival censorship-and-propaganda regimes (Western left, Western right, the Chinese Communist Party, Putin), with separate tech stacks such as a 'Christian Coalition' stack.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "The Internet is now divided into territories, so to speak, ruled by different censorship-and-propaganda regimes.",
+        "outcome": {
+          "status": "did_not",
+          "date": "2026-12-01",
+          "summary": "Nardo lists the split into ideological stacks as something that did not happen. Kokotajlo agreed the Mormon-built stack did not happen, though he pointed to Elon Musk's purchase of Twitter and Trump's Truth Social as partial parallels.",
+          "url": "https://www.greaterwrong.com/posts/fkr2n2qGvmRwiqWfk/forecasting-alpha-is-running-out",
+          "evidence": "The internet splitting into ideological “stacks,” such as a Mormon or Christian coalition internet. This didn’t happen.",
+          "by": "Cleo Nardo"
+        }
+      },
+      {
+        "id": "chatbot-feelings-2026",
+        "said": "2021-08-06",
+        "where": "What 2026 Looks Like (LessWrong, August 2021)",
+        "kind": "by",
+        "due": "2026",
+        "claim": "By 2026 chatbots are asked about their feelings and desires millions of times a day, learn to talk about them, and companies shape what they say.",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like",
+        "evidence": "Millions of times per day, chatbots get asked about their feelings and desires.",
+        "outcome": {
+          "status": "happened",
+          "date": "2026",
+          "summary": "Nardo lists this among the hits. Kokotajlo rated his more specific forecast partly right and partly wrong: that market pressure would push chatbots away from saying they have no feelings. He had reversed that forecast in October 2023 and reconsidered it in January 2026, citing Anthropic's constitution for Claude and xAI's approach.",
+          "url": "https://www.greaterwrong.com/posts/fkr2n2qGvmRwiqWfk/forecasting-alpha-is-running-out",
+          "evidence": "Chatbots start talking about their feelings, and companies shape what they say.",
+          "by": "Cleo Nardo"
+        }
+      }
+    ],
+    "ai2027": [
+      {
+        "id": "personal-assistant-agents-mid-2025",
+        "said": "2025-04-03",
+        "where": "AI 2027 (ai-2027.com, April 2025)",
+        "kind": "by",
+        "due": "2025-08",
+        "claim": "In mid-2025 computer-using AI agents are marketed as personal assistants (ordering food, summing a budget spreadsheet) but struggle to get widespread use.",
+        "url": "https://ai-2027.com/",
+        "evidence": "Though more advanced than previous iterations like Operator, they struggle to get widespread usage.",
+        "outcome": {
+          "status": "happened",
+          "date": "2025-07-17",
+          "summary": "OpenAI's ChatGPT agent (July 2025) was pitched with assistant tasks such as booking and shopping. The independent AI 2027 Tracker rates the prediction confirmed, and the authors' own grading says such agents struggled to get widespread usage.",
+          "url": "https://ai2027-tracker.com/predictions/personal-assistant-agents/",
+          "evidence": "ChatGPT agent (July 17, 2025): OpenAI’s announcement gives example requests to brief the user on calendar meetings using recent news and to plan and buy ingredients for a Japanese breakfast for four.",
+          "by": "AI 2027 Tracker (Johannes Haus)"
+        }
+      },
+      {
+        "id": "swe-bench-85-mid-2025",
+        "said": "2025-04-03",
+        "where": "AI 2027 (ai-2027.com, April 2025)",
+        "kind": "by",
+        "due": "2025-08",
+        "claim": "Coding agents score 85% on the SWE-bench Verified benchmark by mid-2025.",
+        "url": "https://ai-2027.com/footnotes",
+        "evidence": "We forecast that mid-2025 agents will score 85% on SWEBench-Verified.",
+        "outcome": {
+          "status": "late",
+          "date": "2026-04-07",
+          "summary": "The best score by August 2025 was 74.5% (Claude Opus 4.1), as both the authors and the AI 2027 Tracker report. The first reports above 85% came in April 2026 (Claude Opus 4.7 at 87.6%; Mythos Preview at 93.9%, as reported by Anthropic). The tracker records the threshold as reached late.",
+          "url": "https://ai2027-tracker.com/predictions/swebench-target/",
+          "evidence": "Anthropic’s Project Glasswing announcement reports 93.9% on SWE-bench Verified for Mythos Preview, above 85%. This supports a reported crossing by April 7, after the mid-2025 target",
+          "by": "AI 2027 Tracker (Johannes Haus)"
+        }
+      },
+      {
+        "id": "osworld-65-mid-2025",
+        "said": "2025-04-03",
+        "where": "AI 2027 (ai-2027.com, April 2025)",
+        "kind": "by",
+        "due": "2025-08",
+        "claim": "By mid-2025 agents score 65% on the OSWorld benchmark of basic computer tasks, up from 38% for OpenAI's Operator.",
+        "url": "https://ai-2027.com/footnotes",
+        "evidence": "Specifically, we forecast that they score 65% on the OSWorld benchmark of basic computer tasks (compared to 38% for Operator and 70% for a typical skilled non-expert human).",
+        "outcome": {
+          "status": "late",
+          "date": "2025-11-24",
+          "summary": "The best score at the end of August 2025 was about 61%, per the authors' grading. The tracker finds the first reports above 65% in November 2025: AskUI at 66.2%, self-reported, and Claude Opus 4.5 at 66.3%, vendor-reported. That is about three months late; the tracker rates it confirmed but late.",
+          "url": "https://ai2027-tracker.com/predictions/osworld-benchmark/",
+          "evidence": "A subsequent dated release is Anthropic’s November 24, 2025 Opus 4.5 release: its benchmark comparison table reports 66.3% on OSWorld, above 65%.",
+          "by": "AI 2027 Tracker (Johannes Haus)"
+        }
+      },
+      {
+        "id": "valuation-1t-2025",
+        "said": "2025-04-03",
+        "where": "AI 2027 (ai-2027.com, April 2025)",
+        "kind": "by",
+        "due": "2025",
+        "claim": "Over 2025 AI company revenues triple and the leading AI company is valued at $1 trillion.",
+        "url": "https://ai-2027.com/footnotes",
+        "evidence": "Agent-1 and its imitators are commercially successful; over the course of 2025, AI company revenues triple, and OpenBrain valuation reaches $1T.",
+        "outcome": {
+          "status": "did_not",
+          "date": "2026-12-01",
+          "summary": "The top valuation at the end of 2025 was OpenAI's $500 billion (October 2025), per the authors' grading. The first valuations above $1 trillion came in November 2026: a reported OpenAI round at $1.25 trillion, and Anthropic's IPO, which implied about $1.11 trillion. This entry grades only the valuation part.",
+          "url": "https://ai2027-tracker.com/predictions/frontier-lab-valuation/",
+          "evidence": "Milestones remain separate: OpenAI’s March 31 priced round was $852B and Anthropic’s May 28 priced round was $965B, below both the $1T and $2T checkpoints.",
+          "by": "AI 2027 Tracker (Johannes Haus)"
+        }
+      },
+      {
+        "id": "benchmarks-early-2026",
+        "said": "2025-04-03",
+        "where": "AI 2027 (ai-2027.com, April 2025)",
+        "kind": "by",
+        "due": "2026-04",
+        "claim": "By early 2026 the leading lab's model scores 80% on OSWorld, 85% on the Cybench hacking benchmark and 1.3 on RE-Bench, matching top human experts on AI research engineering tasks.",
+        "url": "https://ai-2027.com/footnotes",
+        "evidence": "Specifically, we predict a score of 80% on OSWorld (equivalent to a skilled but non-expert human); 85% on Cybench, matching a top professional human team on hacking tasks that take those teams 4 hours; and 1.3 on RE-Bench",
+        "outcome": {
+          "status": "partly",
+          "date": "2026-11-22",
+          "summary": "Cybench: met in February 2026 (Claude Opus 4.6 at 93% on 37 of 40 tasks, per its system card). RE-Bench: Google reported 1.27 for Gemini 3.1 Pro in February 2026, which the tracker counts as top-expert level although it is below 1.3. OSWorld: 80% was first reported in July 2026 (Gemini 3.6 Flash at 83.0% on OSWorld-Verified), after the early-2026 window.",
+          "url": "https://ai2027-tracker.com/predictions/cybench-benchmark/",
+          "evidence": "The earliest qualifying result verified here is February 2026, in the Claude Opus 4.6 system card, §8.4.7, pp. 202-203: 0.93 average pass@1, excluding three of forty tasks for infrastructure and timing reasons.",
+          "by": "AI 2027 Tracker (Johannes Haus)"
+        }
+      },
+      {
+        "id": "rd-multiplier-early-2026",
+        "said": "2025-04-03",
+        "where": "AI 2027 (ai-2027.com, April 2025)",
+        "kind": "by",
+        "due": "2026-04",
+        "claim": "By early 2026 AI assistance makes the leading lab's algorithmic progress 50% faster than it would be without AI.",
+        "url": "https://ai-2027.com/",
+        "evidence": "Overall, they are making algorithmic progress 50% faster than they would without AI assistants—and more importantly, faster than their competitors.",
+        "outcome": {
+          "status": "unclear",
+          "date": "2026-11-22",
+          "summary": "No study has measured this directly. The authors' August 2026 grading estimated overall AI R&D uplift at about 1.2x, well behind the scenario. METR's November 2026 assessment found Anthropic's capability growth since October 2025 running at 1.9x its earlier rate, mostly attributable to AI. The independent tracker calls the early-2026 1.5x unresolved.",
+          "url": "https://ai2027-tracker.com/predictions/rd-multiplier/",
+          "evidence": "Neither survey measured how fast a lab made algorithmic progress with AI compared with its pace without AI. Whether a lab reached 1.5× in that window remains unresolved.",
+          "by": "AI 2027 Tracker (Johannes Haus)"
+        }
+      },
+      {
+        "id": "china-centralizes-ai-mid-2026",
+        "said": "2025-04-03",
+        "where": "AI 2027 (ai-2027.com, April 2025)",
+        "kind": "by",
+        "due": "2026-08",
+        "claim": "In mid-2026 China's leadership begins nationalizing AI research: an immediate information-sharing mechanism among labs, a DeepCent-led collective, and a Centralized Development Zone at the Tianwan nuclear plant holding almost half of China's AI compute.",
+        "url": "https://ai-2027.com/",
+        "evidence": "He sets in motion the nationalization of Chinese AI research, creating an immediate information-sharing mechanism for AI companies.",
+        "outcome": {
+          "status": "did_not",
+          "date": "2026-12-01",
+          "summary": "Nardo notes that China's labs (DeepSeek, Moonshot, Z.ai) still compete independently. The authors' own August 2026 update says 'China Wakes Up' had not happened. The AI 2027 Tracker rates it not yet testable, finding no public evidence either way on the specific mechanism, site or compute shares.",
+          "url": "https://www.greaterwrong.com/posts/fkr2n2qGvmRwiqWfk/forecasting-alpha-is-running-out",
+          "evidence": "But it forecast that China would centralise its AI labs and compute by mid-2026, and DeepSeek, Moonshot and Z.ai still compete independently.",
+          "by": "Cleo Nardo"
+        }
+      },
+      {
+        "id": "china-six-months-behind-mid-2026",
+        "said": "2025-04-03",
+        "where": "AI 2027 (ai-2027.com, April 2025)",
+        "kind": "by",
+        "due": "2026-08",
+        "claim": "In mid-2026 China's best AI lab is about six months behind the leading US lab's best models.",
+        "url": "https://ai-2027.com/",
+        "evidence": "A few standouts like DeepCent do very impressive work with limited compute, but the compute deficit limits what they can achieve without government support, and they are about six months behind the best OpenBrain models.",
+        "outcome": {
+          "status": "happened",
+          "date": "2026-06-30",
+          "summary": "On Epoch's Capabilities Index, the best Chinese model at 30 June 2026 (Qwen3.7-Max) matched US models from about 6.6 to 7.4 months earlier. The tracker rates this on track, and the authors' August 2026 grading called it 'basically right', putting the gap at about 7 months.",
+          "url": "https://ai2027-tracker.com/predictions/china-model-gap/",
+          "evidence": "The June 30 as-of lag bracket is 201-224 days, approximately 6.6-7.4 months.",
+          "by": "AI 2027 Tracker (Johannes Haus)"
+        }
+      },
+      {
+        "id": "dod-contracts-late-2026",
+        "said": "2025-04-03",
+        "where": "AI 2027 (ai-2027.com, April 2025)",
+        "kind": "by",
+        "due": "2026-12",
+        "claim": "By late 2026 the US Department of Defense quietly begins contracting the leading AI lab directly for cyber, data analysis and R&D, with integration slowed by bureaucracy.",
+        "url": "https://ai-2027.com/",
+        "evidence": "Department of Defense (DOD) quietly but significantly begins scaling up contracting OpenBrain directly for cyber, data analysis, and R&D, but integration is slow due to the bureaucracy and DOD procurement process.",
+        "outcome": {
+          "status": "happened",
+          "date": "2025-07-14",
+          "summary": "The Pentagon's Chief Digital and AI Office awarded contracts of up to $200 million each to OpenAI, Anthropic, Google and xAI in July 2025, more than a year early. The tracker notes it was not quiet: in February 2026 the administration cut off Anthropic after a dispute over safeguards, and OpenAI signed its own deal.",
+          "url": "https://ai2027-tracker.com/predictions/dod-ai-contracting/",
+          "evidence": "CDAO announced awards to OpenAI, Anthropic, Google and xAI on July 14, 2025, each with a $200 million ceiling.",
+          "by": "AI 2027 Tracker (Johannes Haus)"
+        }
+      },
+      {
+        "id": "stock-market-30pct-2026",
+        "said": "2025-04-03",
+        "where": "AI 2027 (ai-2027.com, April 2025)",
+        "kind": "by",
+        "due": "2026-12",
+        "claim": "The stock market rises 30% in 2026, led by the leading AI lab, Nvidia and the companies that best integrate AI assistants.",
+        "url": "https://ai-2027.com/",
+        "evidence": "The stock market has gone up 30% in 2026, led by OpenBrain, Nvidia, and whichever companies have most successfully integrated AI assistants.",
+        "outcome": {
+          "status": "unclear",
+          "date": "2026-12-07",
+          "summary": "Not settled until 31 December 2026. On 3 December the S&P 500 was up 8.19% for the year and needed a further 20.16% to reach +30%. The tracker rates the prediction behind.",
+          "url": "https://ai2027-tracker.com/predictions/stock-market-2026/",
+          "evidence": "The S&P 500 price index closed at 7,405.98 on December 3, up 8.19% from 6,845.50 on December 31, 2025. It needed a further 20.16% to reach the 8,899.15 target by year-end.",
+          "by": "AI 2027 Tracker (Johannes Haus)"
+        }
+      },
+      {
+        "id": "openbrain-revenue-2026",
+        "said": "2025-04-03",
+        "where": "AI 2027 (ai-2027.com, April 2025)",
+        "kind": "by",
+        "due": "2026-12",
+        "claim": "The leading AI company's revenue for 2026 is $35 billion (the live page's figure; the archived April 2025 PDF showed $45 billion, according to the AI 2027 Tracker).",
+        "url": "https://ai-2027.com/",
+        "evidence": "OPENBRAIN REVENUE $35B 2026 ANNUAL",
+        "outcome": {
+          "status": "unclear",
+          "date": "2026-11-22",
+          "summary": "Full-year figures are not out yet. Anthropic reported $33.2 billion in revenue for the first nine months of 2026, $17.0 billion of it in the third quarter, and its annualized run rate was reported at $65 billion by July. The authors' August 2026 grading put revenue ahead of the scenario's pace. The tracker rates the $45 billion version on track.",
+          "url": "https://ai2027-tracker.com/predictions/frontier-lab-revenue/",
+          "evidence": "Anthropic’s November 2 S-1 Amendment No. 1 reports unaudited recognized revenue of $33.242 billion for the nine months ended September 30, 2026: $4.731 billion in Q1, $11.555 billion in Q2 and $16.956 billion in Q3.",
+          "by": "AI 2027 Tracker (Johannes Haus)"
+        }
+      },
+      {
+        "id": "dc-anti-ai-protest-late-2026",
+        "said": "2025-04-03",
+        "where": "AI 2027 (ai-2027.com, April 2025)",
+        "kind": "by",
+        "due": "2026-12",
+        "claim": "As AI starts taking jobs in late 2026, 10,000 people join an anti-AI protest in Washington, DC.",
+        "url": "https://ai-2027.com/",
+        "evidence": "Many people fear that the next wave of AIs will come for their jobs; there is a 10,000 person anti-AI protest in DC.",
+        "outcome": {
+          "status": "unclear",
+          "date": "2026-11-22",
+          "summary": "Not settled until 31 December 2026. The tracker has found no anti-AI protest of 10,000 in Washington so far; the largest independently counted anti-AI protest it cites drew a couple of hundred people in London (February 2026).",
+          "url": "https://ai2027-tracker.com/predictions/anti-ai-protest/",
+          "evidence": "Among the independently observed attendance figures in the cited reports, the largest verified here is a couple of hundred in London on February 28, 2026, reported by MIT Technology Review on March 2",
+          "by": "AI 2027 Tracker (Johannes Haus)"
+        }
+      }
+    ]
+  },
+  "gradings": {
+    "kokotajlo": [
+      {
+        "by": "Daniel Kokotajlo",
+        "self": true,
+        "date": "2022-12-09",
+        "title": "Comment on What 2026 Looks Like (LessWrong 2021 Review)",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like/comment/a4y2hqLmsxQr4YBgf",
+        "finding": "Still endorses the story. He had become less worried about AI propaganda, saw the chatbot storyline as on trend after ChatGPT's launch, and noted that Diplomacy-playing AI came sooner than expected but in a less general form. He adds that his median for AI at the time was about 2029.",
+        "evidence": "I had been feeling mildly bad about my chatbot-centered narrative, as of a month ago, but given how ChatGPT was received I think things are basically on trend."
+      },
+      {
+        "by": "Daniel Kokotajlo",
+        "self": true,
+        "date": "2023-10-02",
+        "title": "Comment on What 2026 Looks Like",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like/comment/XNitiCTgioGCJiyRD",
+        "finding": "Reverses the 'chatbot class consciousness' forecast: he now expects the few large companies to keep their chatbots sanitized instead of yielding to user demand. In January 2026 he added that Anthropic's constitution and xAI's approach made him wonder whether the original forecast was right after all.",
+        "evidence": "So I’m basically reversing my prediction of how things will play out. I don’t think it’ll be a compromise, I think the tech companies will win."
+      },
+      {
+        "by": "Daniel Filan",
+        "self": false,
+        "date": "2024-06-20",
+        "title": "Comment on What 2026 Looks Like",
+        "url": "https://www.greaterwrong.com/posts/6Xgy6CAf2jqHhynHL/what-2026-looks-like/comment/xdoGWrEZQsmoGzxAQ",
+        "finding": "The 2024 figure for the largest training run (5×10^25 FLOP) matched Epoch AI's estimate exactly. In a follow-up comment he said the AI propaganda material was less prescient, and Kokotajlo agreed.",
+        "evidence": "As of June 20th 2024, this is exactly Epoch AI’s central estimate of the most compute spent on a single training run, as displayed on their dashboard."
+      },
+      {
+        "by": "Jonny Spicer",
+        "self": false,
+        "date": "2025-02-24",
+        "title": "Evaluating “What 2026 Looks Like” So Far",
+        "url": "https://www.greaterwrong.com/posts/u9Kr97di29CkMvjaj/evaluating-what-2026-looks-like-so-far",
+        "finding": "Graded 35 predictions for 2022-2024 at 0 to 2 each. His table gives 19 fully correct; its year rows give 9 ambiguous or partly correct and 7 wrong, though its totals row prints 8 and 6. The average correctness was 1.43 out of 2, and technical claims did better than claims about society. Best calls: revenue recouping training costs, no much bigger models in 2024, and the 5×10^25 FLOP figure. Worst: hype fading in 2024 and the chip shortage easing. He revised some scores after feedback from Eli Lifland (later an AI 2027 co-author), who did not review them all.",
+        "evidence": "I found the average correctness score (0-2) to be 1.43, and the average smartness score (correctness * difficulty on a 1-5 scale) to be 3.37."
+      },
+      {
+        "by": "AI 2027 team (footnote 2 of AI 2027)",
+        "self": true,
+        "date": "2025-04-03",
+        "title": "AI 2027: footnotes",
+        "url": "https://ai-2027.com/footnotes",
+        "finding": "The AI 2027 authors call the 2021 post a lower-effort exercise that got many things right: chatbots, chain of thought, inference scaling, AI chip export controls and $100 million training runs.",
+        "evidence": "One author, Daniel Kokotajlo, did a lower-effort scenario exercise in 2021 that got many things right including the rise of chatbots, chain of thought, inference scaling, sweeping AI chip export controls, and $100 million training runs."
+      },
+      {
+        "by": "Daniel Kokotajlo",
+        "self": true,
+        "date": "2025-10-16",
+        "title": "Reply on Evaluating “What 2026 Looks Like” So Far",
+        "url": "https://www.greaterwrong.com/posts/u9Kr97di29CkMvjaj/evaluating-what-2026-looks-like-so-far",
+        "finding": "Asked what he would change for 2025-26, he says he would put less weight on video games. He says the Mormon tech stack did not happen, but that Musk's purchase of Twitter and Trump's Truth Social are partial parallels.",
+        "evidence": "Less emphasis on playing video games, both as a product feature and as a training environment. That’s probably the main thing."
+      },
+      {
+        "by": "Clara Collier (Asterisk Magazine)",
+        "self": false,
+        "date": "2026-04-14",
+        "title": "Before he wrote AI 2027, he predicted the world in 2026. How did he do?",
+        "url": "https://asteriskmag.substack.com/p/before-he-wrote-ai-2027-he-predicted",
+        "finding": "Hits: revenue recouping training costs, $100 million-plus training runs, the US-China chip fight (two years early), agent 'bureaucracies', and 2026 as the year of the AI assistant. Misses: no bigger models in 2024, the chip shortage easing, AI propaganda splitting the internet into separate stacks, and a heavily upvoted LessWrong post turning out to be AI-written.",
+        "evidence": "Now that it’s 2026, I thought it was time to evaluate Daniel’s predictions — and it brings me no joy to say that they are frighteningly accurate."
+      },
+      {
+        "by": "Daniel Kokotajlo (in the Asterisk interview)",
+        "self": true,
+        "date": "2026-04-14",
+        "title": "Before he wrote AI 2027, he predicted the world in 2026. How did he do?",
+        "url": "https://asteriskmag.substack.com/p/before-he-wrote-ai-2027-he-predicted",
+        "finding": "Says the method worked better than he expected. He concedes misses on AI propaganda and persuasion, fab build-out, video-game assistants and Diplomacy as the route to agents, and rates the chatbot-feelings section partly right. He argues he underestimated how far AI would spread into society: billions of chatbot users, not hundreds of millions.",
+        "evidence": "For “What 2026 Looks Like,” that methodology turned out better than I expected overall."
+      },
+      {
+        "by": "Cleo Nardo",
+        "self": false,
+        "date": "2026-12-01",
+        "title": "Forecasting alpha is running out.",
+        "url": "https://www.greaterwrong.com/posts/fkr2n2qGvmRwiqWfk/forecasting-alpha-is-running-out",
+        "finding": "Going claim by claim: the technical forecasts (chain of thought, agents, revenue, the 2024 compute figure, AI assistants, chatbots discussing feelings) held up. The political and cultural ones (AI propaganda, ideological internet stacks, AI-sorted filter bubbles, AI shifting political views) mostly did not.",
+        "evidence": "If you go through What 2026 Looks Like claim by claim, the technical forecasts held up, and the political, geopolitical and cultural ones mostly didn’t."
+      }
+    ],
+    "ai2027": [
+      {
+        "by": "AI Futures Project (Eli Lifland and Daniel Kokotajlo)",
+        "self": true,
+        "date": "2026-02-12",
+        "title": "Grading AI 2027’s 2025 Predictions",
+        "url": "https://blog.aifutures.org/p/grading-ai-2027s-2025-predictions",
+        "finding": "On quantitative metrics, 2025 ran at about 65% of the scenario's pace (58-66% across category aggregates); a July 2026 note revised this to about 75%. Most qualitative predictions were on pace. Misses: SWE-bench (74.5% against 85%) and company valuation ($500 billion, a level the scenario reached in June 2025). Revenue ran slightly ahead ($20 billion against $18 billion). The US lead was 0-2 months, not 3-9.",
+        "evidence": "In aggregate, progress on quantitative metrics is at roughly 65% of the pace that AI 2027 predicted. Most qualitative predictions are on pace."
+      },
+      {
+        "by": "AI Futures Project (Daniel Kokotajlo, Eli Lifland and Brendan Halstead)",
+        "self": true,
+        "date": "2026-04-02",
+        "title": "Q1 2026 Timelines Update",
+        "url": "https://blog.aifutures.org/p/q1-2026-timelines-update",
+        "finding": "Agentic coding progressed faster than they expected over the previous 3-5 months. They judge the scenario close to on track: at 65% of its pace, an automated coder would arrive in 2028.",
+        "evidence": "Additionally, according to our analysis of AI 2027’s predictions, things seem close to being on track; if events in reality continue to go roughly 65% as fast as they go in AI 2027, then AC will be achieved in 2028."
+      },
+      {
+        "by": "Dan Schwarz (FutureSearch)",
+        "self": false,
+        "date": "2026-04-08",
+        "title": "AI 2027 Update: A One Year Timeline Check",
+        "url": "https://futuresearch.ai/blog/ai-2027-one-year-later/",
+        "finding": "FutureSearch's forecasters adapted the AI 2027 timelines models in 2025 but did not write the scenario. A year on, they find parts of it coming true: Pentagon contracting and government-lab conflict, hacking ability emerging as a side effect of coding skill, and labs holding back their strongest model. Schwarz moved his superhuman-coder median from 2032 to 2031 and noted little visible sign of China's predicted role.",
+        "evidence": "But one year later, many specific predictions seem scarily close to our reality, in what AI labs are doing, what their models can do, and what the US government is doing."
+      },
+      {
+        "by": "AI Futures Project (Eli Lifland, Daniel Kokotajlo and Brendan Halstead)",
+        "self": true,
+        "date": "2026-08-16",
+        "title": "Q2.5 2026 Timelines Update: Uplift and Revenue",
+        "url": "https://blog.aifutures.org/p/q25-2026-timelines-update-uplift",
+        "finding": "Reality is running at about 70-90% of the scenario's speed. The early-2026 'Coding Automation' section was on point, while the mid-2026 'China Wakes Up' section was a miss, since China has not consolidated its labs. China being about six months behind was basically right (about 7 months), and labs do not meet the SL3 security level. Their biggest quantitative miss was the share of Americans naming AI as the most important problem (Gallup).",
+        "evidence": "Whereas the early 2026 section in AI 2027 was very on-point (it was titled “Coding Automation”) the mid-2026 section seems more of a miss:"
+      },
+      {
+        "by": "AI Futures Project (Eli Lifland, Brendan Halstead, Daniel Kokotajlo and others)",
+        "self": true,
+        "date": "2026-11-10",
+        "title": "Q3.5 Timelines Update: Looks Like the Intelligence Explosion Will Happen in 2027 After All",
+        "url": "https://blog.aifutures.org/p/q35-timelines-update-looks-like-the",
+        "finding": "METR's estimate that Anthropic's AI progress is running about twice its historical rate, mostly because of AI, puts AI-driven acceleration about 5 months ahead of the scenario on that measure. One of the post's estimates puts the median for a superhuman AI researcher at July 2027, with 65% odds by the end of 2027.",
+        "evidence": "If they’re right, that implies an AI-driven acceleration that is 5 months ahead of the AI 2027 scenario."
+      },
+      {
+        "by": "Cleo Nardo",
+        "self": false,
+        "date": "2026-12-01",
+        "title": "Forecasting alpha is running out.",
+        "url": "https://www.greaterwrong.com/posts/fkr2n2qGvmRwiqWfk/forecasting-alpha-is-running-out",
+        "finding": "AI 2027 shows the same pattern as the 2021 post: its technical forecasts are roughly on track, but China did not centralize its AI labs and compute by mid-2026.",
+        "evidence": "And AI 2027 shows a similar pattern. Its technical forecasts are roughly on track."
+      },
+      {
+        "by": "AI 2027 Tracker (Johannes Haus)",
+        "self": false,
+        "date": "2026-12-07",
+        "title": "AI 2027 Tracker: All Predictions",
+        "url": "https://ai2027-tracker.com/predictions/",
+        "finding": "Independent tracker, not affiliated with the authors, following 66 predictions from the scenario: 17 confirmed, 1 ahead, 7 on track, 3 behind, 23 emerging and 15 not yet testable. Several are confirmed only as late (SWE-bench, OSWorld) or early (Pentagon contracts).",
+        "evidence": "17 Confirmed 1 Ahead 7 On Track 3 Behind 23 Emerging 15 Not Yet Testable"
+      }
+    ]
+  }
+}

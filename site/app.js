@@ -2938,8 +2938,8 @@ function pageTimelinePerson(T, id) {
   const statements = T.people.includes(p) ? [...p.earlier, p.current, ...(p.now_declines ? [p.now_declines] : [])].sort((x, y) => x.date.localeCompare(y.date)) : p.latest ? [p.latest] : [];
   const sa = id === "aschenbrenner" && T.sa ? T.sa.predictions.filter((x) => x.score && x.score.scored) : [];
   const ptsText = (s) => (!s || !s.scored ? "–" : s.status === "open" ? `${s.worth} at stake` : s.status === "replaced" ? "replaced" : `${s.points > 0 ? "+" : ""}${s.points}`);
-  const arrowStatus = (s) => (s.status === "graded" ? (s.points >= 0 ? "right" : "wrong") : s.status === "late" ? "right" : s.status);
-  const endOf = (s) => (s.status === "right" && s.resolved ? Math.min(s.resolved, s.deadline) : s.deadline);   /* points run to when it came true */
+  const arrowStatus = (s) => (s.status === "graded" ? (s.points >= 0 ? "right" : "wrong") : s.status);
+  const endOf = (s) => (s.status === "right" && s.resolved ? Math.min(s.resolved, s.deadline) : s.status === "late" && s.resolved ? s.resolved : s.deadline);   /* to when it came true */
   const rows = [
     ...(p.scores || []).filter((s) => s.scored).map((s) => { const st = statements.find((x) => x.statement === s.statements[s.statements.length - 1]);
       return { label: `AI matches top experts: ${st ? st.years.read : ""}`, start: s.start, end: endOf(s), status: s.status, points: s.points, ptsText: ptsText(s), tip: `${st ? `${fmtDate(st.date)}: ${st.detail}` : ""}${tlPtsText(s)}` }; }),
@@ -2947,6 +2947,7 @@ function pageTimelinePerson(T, id) {
     ...sa.map((x) => ({ label: x.claim, start: x.score.start, end: endOf(x.score), status: arrowStatus(x.score), points: x.score.points, ptsText: ptsText(x.score), tip: `Situational Awareness: ${x.claim}` })),
   ].sort((x, y) => x.start - y.start || x.end - y.end);
   const grades = (T.gradings || {})[id] || [];
+  const sets = (p.record || []).filter((x) => x.score.status === "graded").length;
   return [
     el("p", { class: "crumbs" }, link("#/understand", "Understand"), " / ", link("#/timelines", "When they say it will happen"), " / ", p.name),
     el("div", { class: "page-head score-head" },
@@ -2958,11 +2959,12 @@ function pageTimelinePerson(T, id) {
     el("div", { class: "rk-tiles score-tiles" },
       [["Earned", `${b.earned > 0 ? "+" : ""}${b.earned}`, "From calls that have come due"], ["At stake", String(b.at_stake), "What open calls are worth if they come true by their dates"],
         ["Came true", String(b.right), ""], ["Did not", String(b.wrong), ""], ["Open", String(b.open), ""],
-        ...(b.other ? [["Graded sets", String(b.other), "Sets of many predictions graded together, scored by the share true minus the share false"]] : [])].map(([k, v, tip]) => el("div", { class: "card rk-tile", title: tip || null },
+        ...(sets ? [["Graded sets", String(sets), "Sets of many predictions graded together, scored by the share true minus the share false"]] : []),
+        ...((b.other || 0) - sets > 0 ? [["Partly", String(b.other - sets), "Came partly true by the date: no points either way"]] : [])].map(([k, v, tip]) => el("div", { class: "card rk-tile", title: tip || null },
         el("span", { class: "rk-name" }, k), el("span", { class: `rk-num${k === "Earned" && b.earned < 0 ? " is-neg" : ""}` }, v)))),
     el("p", { class: "small muted" }, `10 points for each year between making a call and its date; gained if it comes true, lost if the date passes first. `, link("#/timelines/points", "How points work"), "."),
     rows.length ? el("section", { class: "today-sec" }, el("div", { class: "today-sec-head" }, el("h2", {}, "Every scored call")),
-      el("p", { class: "small muted" }, "Each bar runs from when the call was made to its date: the longer the bar, the more it is worth. Green came true, purple did not, blue is still open, grey was replaced before it came due."),
+      el("p", { class: "small muted" }, "Each bar runs from when the call was made to its date: the longer the bar, the more it is worth. Green came true (a hollow end came true late, for half the points), purple did not, blue is still open, grey came partly true or was replaced before it came due."),
       tlArrows(rows, T.today)) : el("p", { class: "empty" }, "No scored calls yet."),
     statements.length ? el("section", { class: "today-sec" }, el("div", { class: "today-sec-head" }, el("h2", {}, "When AI will match top human experts, in their words")),
       el("ul", { class: "today-list" }, statements.map((st) => { const s = T.people.includes(p) ? tlScoreOf(p, st.statement) : null;
@@ -2971,7 +2973,7 @@ function pageTimelinePerson(T, id) {
           el("div", { class: "today-main" }, st.years ? st.years.read : st.summary),
           st.evidence ? el("blockquote", { class: "small" }, st.evidence) : null,
           el("div", { class: "small faint" }, extLink(st.url, st.title || "Source"), st.years && st.years.first_said ? [" · first said in ", extLink(st.years.first_said.url, st.years.first_said.date)] : null)); }))) : null,
-    (p.record || []).length ? el("section", { class: "today-sec" }, el("div", { class: "today-sec-head" }, el("h2", {}, "Earlier calls")),
+    (p.record || []).length ? el("section", { class: "today-sec" }, el("div", { class: "today-sec-head" }, el("h2", {}, T.people.includes(p) || p.latest ? "Earlier calls" : "Their calls")),
       el("ul", { class: "today-list" }, p.record.map((x) => el("li", { class: "today-row" },
         el("div", { class: "pm-top" }, el("span", { class: "small faint" }, `${x.said} → ${x.due}`),
           x.score.scored ? tlPts(x.score.status === "graded" ? Object.assign({}, x.score, { status: x.score.points >= 0 ? "right" : "wrong" }) : x.score) : el("span", { class: "pm-st pm-open", title: x.score.why }, "Not scored"),

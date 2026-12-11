@@ -1284,6 +1284,7 @@ td.pts-n.is-neg { color: var(--refute); font-weight: 600; }
 .arrow-end { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--c1); box-shadow: 0 0 0 2px var(--panel); }
 .arrow-bar.is-right { background: color-mix(in srgb, var(--accent) 55%, transparent); } .arrow-end.is-right { background: var(--accent); }
 .arrow-bar.is-wrong { background: color-mix(in srgb, var(--refute) 55%, transparent); } .arrow-end.is-wrong { background: var(--refute); }
+.arrow-bar.is-late { background: color-mix(in srgb, var(--accent) 30%, transparent); } .arrow-end.is-late { background: var(--panel); box-shadow: inset 0 0 0 2.5px var(--accent), 0 0 0 2px var(--panel); }
 .arrow-bar.is-replaced, .arrow-bar.is-partly { background: color-mix(in srgb, var(--c-muted) 80%, transparent); } .arrow-end.is-replaced, .arrow-end.is-partly { background: var(--ink-3); }
 .arrow-pts { font-size: 0.82rem; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink-2); }
 .arrow-pts.is-pos { color: var(--accent); font-weight: 600; } .arrow-pts.is-neg { color: var(--refute); font-weight: 600; }

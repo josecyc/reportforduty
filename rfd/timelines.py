@@ -38,6 +38,7 @@ UNSCORED = {"earliest": "Sets no latest date, so no date can prove it wrong.",
             "never": "No date to check.",
             "bucket": "Not yet read as years."}
 KINDS = {"point", "median", "by", "between", "earliest", "not_before", "never", "bucket"}
+RECORD_STATUS = ("happened", "late", "did_not", "partly", "unclear", "graded")
 SA_STATUS = ["happened", "late", "partly", "not_yet", "too_early", "unclear"]
 # A statement Futuras placed on the arrival question but this site has not read as years yet is drawn
 # over the range of its answer on the question's own scale.
@@ -340,9 +341,10 @@ def score_sa(sa: dict, today: float, per_year: float, weights: dict) -> list:
     return out
 
 
-def score_record(x: dict, today: float, per_year: float) -> dict:
+def score_record(x: dict, today: float, per_year: float, late: float = 0.5) -> dict:
     """An earlier prediction from timelines/track-records.json. A set of many predictions graded together is
-    scored once: the share judged true minus the share judged false, times what the set was worth."""
+    scored once: the share judged true minus the share judged false, times what the set was worth. A single
+    prediction met after its date ('late') earns `late` times its worth."""
     start, due = decimal_year(x["said"]), _due_year(x["due"])
     o = x.get("outcome") or {}
     if x["kind"] == "set":
@@ -358,6 +360,8 @@ def score_record(x: dict, today: float, per_year: float) -> dict:
     s = score({"kind": "by", "to": due}, start, today, happened, per_year)
     if st == "partly" and s["status"] in ("wrong", "open") and today > due:
         s = dict(s, status="partly", points=0)
+    if st == "late" and o.get("date") and decimal_year(o["date"]) > due:   # met after its date: half, as for Situational Awareness
+        s = dict(s, status="late", resolved=decimal_year(o["date"]), points=round(late * s["worth"]))
     return s
 
 
@@ -408,6 +412,7 @@ def public(root: Path | None = None, today: dt.date | None = None) -> dict | Non
     sa = _read(root, SA_FILE)
     rules = _read(root, POINTS_FILE) or {"per_year": 10, "yardstick": {"happened": None}, "sa_points": {}}
     per_year = rules.get("per_year", 10)
+    late = (rules.get("sa_points") or {}).get("late", 0.5)
     hap = rules.get("yardstick", {}).get("happened")
     happened = decimal_year(hap) if hap else None
     now = decimal_year(today.isoformat())
@@ -423,15 +428,15 @@ def public(root: Path | None = None, today: dt.date | None = None) -> dict | Non
     for p in placed:
         rows = sorted([*p["earlier"], p["current"], *([p["now_declines"]] if p["now_declines"] else [])], key=lambda r: r["date"])
         p["scores"] = score_person(rows, now, happened, per_year)
-        p["record"] = [dict(x, score=score_record(x, now, per_year)) for x in records.get(p["person"], [])]
+        p["record"] = [dict(x, score=score_record(x, now, per_year, late)) for x in records.get(p["person"], [])]
         p["start"] = first_said(p["current"]["years"], decimal_year(p["current"]["date"]))
     on_map = {p["person"] for p in placed} | {d["person"] for d in declined_only}
     others = [{"person": pid, "name": names.get(pid, {}).get("name", pid), "short": names.get(pid, {}).get("short", pid),
                "members": names.get(pid, {}).get("members", ""), "scores": [],
-               "record": [dict(x, score=score_record(x, now, per_year)) for x in xs]}
+               "record": [dict(x, score=score_record(x, now, per_year, late)) for x in xs]}
               for pid, xs in records.items() if pid not in on_map]
     for d in declined_only:
-        d["record"] = [dict(x, score=score_record(x, now, per_year)) for x in records.get(d["person"], [])]
+        d["record"] = [dict(x, score=score_record(x, now, per_year, late)) for x in records.get(d["person"], [])]
     sa_scores = score_sa(sa, now, per_year, rules.get("sa_points", {})) if sa else None
     if sa:
         by_id = {s["id"]: s for s in sa_scores}
@@ -496,6 +501,10 @@ def validate(root: Path | None = None) -> list[str]:
                     errs.append(f"{RECORDS_FILE}: {pid}/{x.get('id')}: {f} is missing")
             if o and not (o.get("url") and o.get("evidence")):
                 errs.append(f"{RECORDS_FILE}: {pid}/{x.get('id')}: the outcome needs a url and its passage")
+            if o and o.get("status") not in RECORD_STATUS:
+                errs.append(f"{RECORDS_FILE}: {pid}/{x.get('id')}: outcome status must be one of {RECORD_STATUS}")
+            if o.get("status") == "late" and not (o.get("date") and _due_year(o["date"]) and decimal_year(o["date"]) > _due_year(x.get("due", "0"))):
+                errs.append(f"{RECORDS_FILE}: {pid}/{x.get('id')}: a late outcome needs the date it was met, after the due date")
             if o.get("status") == "graded" and not (0 <= o.get("true", -1) <= 1 and 0 <= o.get("false", -1) <= 1 and o["true"] + o["false"] <= 1):
                 errs.append(f"{RECORDS_FILE}: {pid}/{x.get('id')}: graded shares must be between 0 and 1 and add up to at most 1")
     pts = _read(root, POINTS_FILE)

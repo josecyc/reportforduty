@@ -200,6 +200,24 @@ class TestTrackRecords(unittest.TestCase):
         self.assertEqual(s["status"], "right")
         self.assertEqual(s["points"], round(10 * (timelines.decimal_year("1997-05-11") - 1990.5)))
 
+    def test_a_call_met_after_its_date_earns_half(self):
+        x = {"said": "2025-04-03", "due": "2025-08", "kind": "by", "outcome": {"status": "late", "date": "2026-04-07"}}
+        s = timelines.score_record(x, 2026.94, 10)
+        self.assertEqual(s["status"], "late")
+        self.assertEqual(s["points"], round(0.5 * s["worth"]))
+        self.assertGreater(s["worth"], 0)
+
+    def test_team_records_get_their_own_row(self):
+        p = timelines.public(ROOT, dt.date(2026, 12, 10))
+        team = next(o for o in p["others"] if o["person"] == "ai2027")
+        self.assertIn("Kokotajlo", team["members"])
+        lb = {r["person"]: r for r in p["leaderboard"]}
+        self.assertEqual(lb["ai2027"]["earned"], sum(x["score"]["points"] for x in team["record"] if x["score"].get("scored") and x["score"]["status"] != "open"))
+        k = next(x for x in p["people"] if x["person"] == "kokotajlo")
+        self.assertGreaterEqual(len(k["record"]), 10)
+        self.assertTrue(all(g["url"].startswith("https://") and g["evidence"] for g in p["gradings"]["kokotajlo"]))
+        self.assertEqual(timelines.validate(ROOT), [])
+
     def test_kurzweil_whole_record_counts(self):
         p = timelines.public(ROOT, dt.date(2026, 12, 10))
         k = next(x for x in p["people"] if x["person"] == "kurzweil")
