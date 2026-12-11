@@ -32,8 +32,8 @@ FUTURAS_FILE = "from-futuras.json"
 READINGS_FILE = "arrival.json"
 SA_FILE = "situational-awareness.json"
 POINTS_FILE = "points.json"
-COMPUTE_FILE = "frontier-compute.json"
-EPOCH_MODELS_CSV = "https://epoch.ai/data/notable_ai_models.csv"
+RECORDS_FILE = "track-records.json"
+PRICE_FILE = "price-performance.json"
 UNSCORED = {"median": "Odds, not a call: a 50/50 date is neither right nor wrong whichever way it goes.",
             "earliest": "Sets no latest date, so no date can prove it wrong.",
             "never": "No date to check.",
@@ -335,78 +335,43 @@ def score_sa(sa: dict, today: float, per_year: float, weights: dict) -> list:
     return out
 
 
+def score_record(x: dict, today: float, per_year: float) -> dict:
+    """An earlier prediction from timelines/track-records.json. A set of many predictions graded together is
+    scored once: the share judged true minus the share judged false, times what the set was worth."""
+    start, due = decimal_year(x["said"]), _due_year(x["due"])
+    o = x.get("outcome") or {}
+    if x["kind"] == "set":
+        worth = round(per_year * max(0.0, due - start))
+        if o.get("status") == "graded":
+            return {"scored": True, "status": "graded", "start": start, "deadline": due, "worth": worth,
+                    "points": round((o["true"] - o["false"]) * worth), "share_true": o["true"], "share_false": o["false"]}
+        return {"scored": True, "status": "open" if today <= due else "ungraded", "start": start, "deadline": due, "worth": worth, "points": 0}
+    happened = decimal_year(o["date"]) if o.get("status") == "happened" and o.get("date") else None
+    return score({"kind": "by", "to": due}, start, today, happened, per_year)
+
+
 def leaderboard(people: list, sa_scores: list | None) -> list:
     rows = {}
     def add(pid, name, short, s):
         e = rows.setdefault(pid, {"person": pid, "name": name, "short": short, "earned": 0, "at_stake": 0,
-                                  "right": 0, "wrong": 0, "open": 0, "other": 0, "biggest": 0})
+                                  "right": 0, "wrong": 0, "open": 0, "other": 0, "biggest": 0})   # other: graded sets, partly
         if not s.get("scored"):
             return
         if s["status"] == "open":
             e["open"] += 1
             e["at_stake"] += s["worth"]
             e["biggest"] = max(e["biggest"], s["worth"])
-        elif s["status"] in ("right", "wrong", "late", "partly"):
+        elif s["status"] in ("right", "wrong", "late", "partly", "graded"):
             e["earned"] += s["points"]
             e["right" if s["status"] in ("right", "late") else "wrong" if s["status"] == "wrong" else "other"] += 1
     for p in people:
-        for s in p.get("scores", []):
+        for s in [*p.get("scores", []), *[x["score"] for x in p.get("record", [])]]:
             add(p["person"], p["name"], p["short"], s)
     for s in sa_scores or []:
         add("aschenbrenner", "Leopold Aschenbrenner", "Aschenbrenner", s)
     out = [r for r in rows.values() if r["earned"] or r["at_stake"] or r["right"] or r["wrong"]]
     out.sort(key=lambda r: (-r["earned"], -r["at_stake"], r["short"].lower()))
     return out
-
-
-# ---------- the backdrop: compute behind the frontier ----------
-
-def frontier_records(csv_text: str) -> list:
-    """Each new record for the training compute of a notable AI model: [date, log10 FLOP, model]."""
-    import csv
-    import io
-    import math
-    pts = []
-    for r in csv.DictReader(io.StringIO(csv_text)):
-        c, d = (r.get("Training compute (FLOP)") or "").strip(), (r.get("Publication date") or "").strip()
-        if c and re.match(r"^\d{4}-\d{2}-\d{2}$", d):
-            try:
-                pts.append((d, math.log10(float(c)), r.get("Model", "")))
-            except ValueError:
-                continue
-    pts.sort()
-    out, best = [], -1.0
-    for d, lc, m in pts:
-        if lc > best + 1e-9:
-            best = lc
-            out.append([d, round(lc, 2), m])
-    return out
-
-
-def refresh_compute(root: Path | None = None, url: str = EPOCH_MODELS_CSV) -> Path:
-    import urllib.request
-    root = root or ROOT
-    req = urllib.request.Request(url, headers={"User-Agent": "reportforduty-timelines"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        text = resp.read().decode("utf-8")
-    recs = frontier_records(text)
-    out = root / DIR / COMPUTE_FILE
-    out.write_text(json.dumps({
-        "_about": "Each new record for the training compute of a notable AI model, from Epoch AI's Notable AI Models dataset (CC BY 4.0). Refresh with `python3 -m rfd.timelines --compute`.",
-        "source": {"title": "Epoch AI, Notable AI Models", "url": "https://epoch.ai/data/notable-ai-models", "data": url, "license": "CC BY 4.0"},
-        "as_of": dt.date.today().isoformat(), "records": recs}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    return out
-
-
-def compute_at(records: list, year: float) -> float | None:
-    """The record training compute (log10 FLOP) as of a decimal year, or None before the first record."""
-    v = None
-    for d, lc, _ in records:
-        if decimal_year(d) <= year:
-            v = lc
-        else:
-            break
-    return v
 
 
 def _with_scores(due: list, placed: list, sa_scores: list | None) -> list:
@@ -436,15 +401,16 @@ def public(root: Path | None = None, today: dt.date | None = None) -> dict | Non
     happened = decimal_year(hap) if hap else None
     now = decimal_year(today.isoformat())
     placed, declined_only = people_rows(fut, readings)
+    records = (_read(root, RECORDS_FILE) or {}).get("people", {})
     for p in placed:
         rows = sorted([*p["earlier"], p["current"], *([p["now_declines"]] if p["now_declines"] else [])], key=lambda r: r["date"])
         p["scores"] = score_person(rows, now, happened, per_year)
+        p["record"] = [dict(x, score=score_record(x, now, per_year)) for x in records.get(p["person"], [])]
         p["start"] = first_said(p["current"]["years"], decimal_year(p["current"]["date"]))
     sa_scores = score_sa(sa, now, per_year, rules.get("sa_points", {})) if sa else None
     if sa:
         by_id = {s["id"]: s for s in sa_scores}
         sa = dict(sa, predictions=[dict(x, score=by_id.get(x["id"])) for x in sa["predictions"]])
-    comp = _read(root, COMPUTE_FILE)
     if sa:
         counts = {s: 0 for s in SA_STATUS}
         for x in sa.get("predictions", []):
@@ -461,7 +427,7 @@ def public(root: Path | None = None, today: dt.date | None = None) -> dict | Non
         "due": _with_scores(coming_due(placed, now, sa), placed, sa_scores),
         "points": {k: rules.get(k) for k in ("per_year", "rules", "yardstick")},
         "leaderboard": leaderboard(placed, sa_scores),
-        "compute": comp,
+        "price": _read(root, PRICE_FILE),
     }
 
 
@@ -491,6 +457,18 @@ def validate(root: Path | None = None) -> list[str]:
         f = r.get("first_said")
         if f is not None and not (f.get("date") and str(f.get("url", "")).startswith("https://") and f.get("evidence")):
             errs.append(f"arrival.json: {k}: first_said needs a date, an https url and the passage that shows it")
+    for pid, xs in ((_read(root, RECORDS_FILE) or {}).get("people", {})).items():
+        for x in xs:
+            o = x.get("outcome") or {}
+            if x.get("kind") not in ("by", "set") or _due_year(x.get("due", "")) is None or not DATE_RE.match(str(x.get("said", ""))):
+                errs.append(f"{RECORDS_FILE}: {pid}/{x.get('id')}: needs kind by or set, said and due dates")
+            for f in ("url", "evidence", "claim"):
+                if not x.get(f):
+                    errs.append(f"{RECORDS_FILE}: {pid}/{x.get('id')}: {f} is missing")
+            if o and not (o.get("url") and o.get("evidence")):
+                errs.append(f"{RECORDS_FILE}: {pid}/{x.get('id')}: the outcome needs a url and its passage")
+            if o.get("status") == "graded" and not (0 <= o.get("true", -1) <= 1 and 0 <= o.get("false", -1) <= 1 and o["true"] + o["false"] <= 1):
+                errs.append(f"{RECORDS_FILE}: {pid}/{x.get('id')}: graded shares must be between 0 and 1 and add up to at most 1")
     pts = _read(root, POINTS_FILE)
     if pts is not None:
         if not (isinstance(pts.get("per_year"), (int, float)) and pts["per_year"] > 0):
@@ -519,8 +497,6 @@ def validate(root: Path | None = None) -> list[str]:
 def main() -> int:
     if "--refresh" in sys.argv:
         print(f"wrote {refresh()}")
-    if "--compute" in sys.argv:
-        print(f"wrote {refresh_compute()}")
     errs = validate()
     p = public(today=dt.date.today())
     if not p:

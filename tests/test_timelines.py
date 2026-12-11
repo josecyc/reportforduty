@@ -175,12 +175,6 @@ class TestPoints(unittest.TestCase):
         self.assertEqual(len(s), 1)
         self.assertEqual((s[0]["statements"], s[0]["start"], s[0]["worth"]), (["k-2024", "k-2026"], 1999.5, 305))
 
-    def test_frontier_records_keep_only_new_records(self):
-        csv_text = ("Model,Publication date,Training compute (FLOP)\n"
-                    "A,2020-01-01,1e23\nB,2021-01-01,5e22\nC,2022-06-01,1e24\nD,bad,1e30\nE,2023-01-01,\n")
-        self.assertEqual(timelines.frontier_records(csv_text), [["2020-01-01", 23.0, "A"], ["2022-06-01", 24.0, "C"]])
-        self.assertEqual(timelines.compute_at([["2020-01-01", 23.0, "A"], ["2022-06-01", 24.0, "C"]], 2021.5), 23.0)
-
     def test_leaderboard_from_the_repository(self):
         p = timelines.public(ROOT, dt.date(2026, 12, 10))
         lb = {r["person"]: r for r in p["leaderboard"]}
@@ -190,3 +184,28 @@ class TestPoints(unittest.TestCase):
         self.assertEqual(lb["aschenbrenner"]["earned"], sum(s["points"] for s in sa))
         rules = json.loads((ROOT / "timelines" / "points.json").read_text(encoding="utf-8"))
         self.assertIsNone(rules["yardstick"]["happened"])
+
+
+class TestTrackRecords(unittest.TestCase):
+    def test_sets_score_true_minus_false(self):
+        x = {"said": "1999", "due": "2019", "kind": "set", "outcome": {"status": "graded", "true": 0.24, "false": 0.65}}
+        s = timelines.score_record(x, 2026.94, 10)
+        self.assertEqual((s["status"], s["worth"], s["points"]), ("graded", 205, round(-0.41 * 205)))
+
+    def test_a_single_call_that_came_true_early(self):
+        x = {"said": "1990", "due": "2000", "kind": "by", "outcome": {"status": "happened", "date": "1997-05-11"}}
+        s = timelines.score_record(x, 2026.94, 10)
+        self.assertEqual(s["status"], "right")
+        self.assertEqual(s["points"], round(10 * (timelines.decimal_year("1997-05-11") - 1990.5)))
+
+    def test_kurzweil_whole_record_counts(self):
+        p = timelines.public(ROOT, dt.date(2026, 12, 10))
+        k = next(x for x in p["people"] if x["person"] == "kurzweil")
+        lb = next(r for r in p["leaderboard"] if r["person"] == "kurzweil")
+        self.assertEqual(lb["earned"], sum(x["score"]["points"] for x in k["record"]))
+        self.assertEqual(lb["at_stake"], 305)
+        refs = {r["id"]: r["log10"] for r in p["price"]["references"]}
+        self.assertEqual(refs["human"], 15)
+        self.assertLess(refs["mouse"], refs["human"])
+        years = [timelines.decimal_year(d) for d, *_ in p["price"]["points"]]
+        self.assertEqual(years, sorted(years))

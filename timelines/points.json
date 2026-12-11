@@ -7,6 +7,7 @@
     "A range wider than two years is worth less in proportion: 2029 to 2035 is worth 2/7 of a single date.",
     "Changing your date restarts the clock. A prediction replaced before it came due is not scored; one that came due before it was replaced is.",
     "Not scored: odds such as a median (a 50/50 call is neither right nor wrong either way), 'as early as' (it sets no latest date) and 'not on any foreseeable timeline'.",
+    "Earlier predictions count too (timelines/track-records.json). A set of many predictions graded together, such as Kurzweil's 1999 predictions for 2009, counts once: the share judged true minus the share judged false, times what the set was worth.",
     "Situational Awareness's dated predictions are scored the same way from June 2024: met by the date, the points; met late, half; not met by the date, minus the points; no reliable figure, not scored."
   ],
   "yardstick": {

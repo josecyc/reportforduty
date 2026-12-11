@@ -1,0 +1,152 @@
+{
+ "_about": "What $1,000 of computing hardware does, in floating-point operations per second, over time: the measure behind Ray Kurzweil's charts of the growth of computing. Points are the cheapest computing of each date as listed by Wikipedia (price per GFLOPS, unadjusted dollars, mostly single precision), turned into FLOP/s per $1,000. Reference lines compare it with estimates of what a brain does.",
+ "source": {
+  "title": "Wikipedia, FLOPS: cost of computing",
+  "url": "https://en.wikipedia.org/wiki/FLOPS",
+  "license": "CC BY-SA 4.0",
+  "checked": "2026-12-10",
+  "evidence": "Platform providing the lowest cost per GFLOPS"
+ },
+ "unit": "FLOP/s per $1,000",
+ "points": [
+  [
+   "1945",
+   -0.1,
+   "ENIAC",
+   1265000000000.0
+  ],
+  [
+   "1961",
+   1.73,
+   "IBM 7030 Stretch",
+   18672000000.0
+  ],
+  [
+   "1964",
+   2.64,
+   "CDC 6600",
+   2300000000.0
+  ],
+  [
+   "1984",
+   4.73,
+   "Cray X-MP/48",
+   18750000.0
+  ],
+  [
+   "1997",
+   7.52,
+   "Beowulf clusters (Pentium Pro)",
+   30000
+  ],
+  [
+   "2000-04",
+   9.0,
+   "Bunyip Beowulf cluster",
+   1000
+  ],
+  [
+   "2000-05",
+   9.19,
+   "KLAT2",
+   640
+  ],
+  [
+   "2003-08",
+   10.08,
+   "KASY0",
+   83.86
+  ],
+  [
+   "2007-08",
+   10.32,
+   "Microwulf",
+   48.31
+  ],
+  [
+   "2011-03",
+   11.74,
+   "HPU4Science",
+   1.8
+  ],
+  [
+   "2012-08",
+   12.12,
+   "Quad AMD Radeon 7970 system",
+   0.75
+  ],
+  [
+   "2013-06",
+   12.66,
+   "Sony PlayStation 4",
+   0.2168
+  ],
+  [
+   "2013-11",
+   12.79,
+   "AMD Sempron 145 & GeForce GTX 760 system",
+   0.1611
+  ],
+  [
+   "2013-12",
+   12.91,
+   "Pentium G550 & Radeon R9 290 system",
+   0.1241
+  ],
+  [
+   "2015-01",
+   13.11,
+   "Celeron G1830 & Radeon R9 295X2 system",
+   0.0785
+  ],
+  [
+   "2017-06",
+   13.22,
+   "Ryzen 7 1700 & Radeon Vega Frontier Edition system",
+   0.06
+  ],
+  [
+   "2017-10",
+   13.56,
+   "Celeron G3930 & RX Vega 64 system",
+   0.0273
+  ],
+  [
+   "2020-11",
+   13.5,
+   "Ryzen 3600 & 3× RTX 3080 system",
+   0.0314
+  ],
+  [
+   "2022-09",
+   13.71,
+   "Nvidia RTX 4090",
+   0.0194
+  ],
+  [
+   "2025-03",
+   13.91,
+   "AMD Radeon RX 9070 XT",
+   0.0123
+  ]
+ ],
+ "references": [
+  {
+   "id": "human",
+   "name": "Human brain",
+   "log10": 15,
+   "summary": "Joseph Carlsmith's 2020 report for Open Philanthropy judges it more likely than not that 10^15 FLOP/s is enough to do what a human brain does, given the right software, and unlikely (under 10%) that more than 10^21 is needed.",
+   "url": "https://ea.greaterwrong.com/posts/nGQJEYp5X2pCbeweg/new-report-on-how-much-computational-power-it-takes-to-match",
+   "evidence": "is enough to perform tasks as well as the human brain (given the right software, which may be very hard to create)"
+  },
+  {
+   "id": "mouse",
+   "name": "Mouse brain",
+   "log10": 11.92,
+   "summary": "The human figure scaled by neuron count: a house mouse has about 71 million neurons, a human about 86 billion. A rough guide, not a measured estimate.",
+   "url": "https://en.wikipedia.org/wiki/List_of_animals_by_number_of_neurons",
+   "evidence": "House mouse 71,000,000"
+  }
+ ],
+ "note": "Precision matters: Wikipedia lists the 2022 RTX 4090 at 82.6 TFLOPS in single precision but 1.32 PFLOPS at 8-bit precision, which is about 8 x 10^14 FLOP/s per $1,000, close to the human-brain line. The points here use the table's main figures, mostly single precision."
+}

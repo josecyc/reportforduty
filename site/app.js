@@ -2715,26 +2715,39 @@ const tlPtsText = (s) => (!s ? "" : !s.scored ? ` Not scored: ${s.why}` : s.stat
 const tlInitials = (p) => (/[&(]/.test(p.name) ? p.short.replace(/[^A-Z]/g, "").slice(0, 2) || p.short.slice(0, 2) : p.name.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).filter((_, i, arr) => i === 0 || i === arr.length - 1).join(""));
 
 function tlCalls(T) {
-  if (!T.compute || !T.compute.records || !T.compute.records.length) return null;
+  const PP = T.price;
+  if (!PP || !PP.points || !PP.points.length) return null;
   const heads = (HEADS && HEADS.heads) || {};
   const people = T.people.filter((p) => !p.now_declines);
   const calls = people.map((p) => {
     const c = p.current, s = tlScoreOf(p, c.statement), never = c.years.kind === "never";
     const first = c.years.first_said ? ` First said in ${c.years.first_said.date}.` : "";
-    return { id: p.person, initials: tlInitials(p), img: heads[p.person] ? `media/heads/${heads[p.person].file}` : null,
+    return { id: p.person, person: p.person, initials: tlInitials(p), img: heads[p.person] ? `media/heads/${heads[p.person].file}` : null,
       said: p.start, target: never ? null : c.years.key, never,
-      tip: `${p.name}, ${fmtDate(c.date)}: ${c.years.read}${first}${tlPtsText(s)}` };
+      tip: `${p.name}, ${fmtDate(c.date)}: ${c.years.read}${first}${tlPtsText(s)}${(p.record || []).length ? ` Hover to see ${p.record.length} earlier call${p.record.length === 1 ? "" : "s"}.` : ""}` };
   });
+  const outcome = (s) => (s.status === "right" || s.status === "late" ? "right" : s.status === "wrong" ? "wrong" : s.status === "graded" ? (s.points >= 0 ? "right" : "wrong") : "open");
+  const extras = people.flatMap((p) => (p.record || []).map((x) => {
+    const s = x.score, pts = s.status === "open" ? `worth ${s.worth}` : `${s.points > 0 ? "+" : ""}${s.points}`;
+    const how = s.status === "graded" ? `${Math.round(100 * s.share_true)}% true, ${Math.round(100 * s.share_false)}% false` : s.status === "right" ? `came true ${Math.floor(s.resolved)}` : s.status === "wrong" ? "did not come true" : "open";
+    return { person: p.person, said: decYear(x.said) + 0.5, due: tlDueYear(x.due), outcome: outcome(s),
+      label: `${x.said}→${x.due}: ${how} (${pts})`, tip: `${p.name}, ${x.where}: ${x.claim} ${x.outcome ? x.outcome.summary : ""} ${pts} points.` };
+  }));
+  const human = PP.references.find((x) => x.id === "human"), mouse = PP.references.find((x) => x.id === "mouse");
   return callChart({
     title: "When they said it, and when they say it will happen",
-    sub: "Each face sits under the date that person made their call; a line runs up to where AI stood then, and an arc to the date they say AI will match top human experts. Hover or tap a face to follow it.",
-    records: T.compute.records, calls, today: T.today, from: 1996, to: 2050, breakAt: 2020, breakFrac: 0.16,
-    lane: "When they say AI will match top human experts", unit: "Training compute of the largest AI model so far (FLOP)",
+    sub: "The curve is how much computing $1,000 buys, from ENIAC to today’s graphics cards, against estimates of what a mouse brain and a human brain do. Each face sits under the date that person made their call; the arc lands on the human-brain line at the date they say AI will match top human experts. Hover or tap a face to follow it; a dot on a face means that person has earlier calls to show.",
+    series: PP.points, refs: PP.references.map((x) => ({ id: x.id, name: x.name, log10: x.log10, tip: `${x.name}: about ${pow10(Math.round(x.log10))} FLOP/s. ${x.summary}` })),
+    target: "human", calls, extras, today: T.today, from: 1945, to: 2050, breakAt: 2015, breakFrac: 0.42,
+    show: ["ENIAC", "CDC 6600", "Cray X-MP/48", "Sony PlayStation 4", "Nvidia RTX 4090"], unit: PP.unit,
     legend: [],
-    note: ["The curve is each new record for the computing power used to train an AI model, from ", extLink(T.compute.source.url, T.compute.source.title), " (", T.compute.source.license, "), as of ", fmtDate(T.compute.as_of), ". Arcs go to each person’s latest date, read from their words as in the chart below.",
+    note: ["Computing per $1,000: the cheapest computing of each date listed by ", extLink(PP.source.url, PP.source.title), " (", PP.source.license, "), mostly single precision. ",
+      "Human brain: ", extLink(human.url, "Carlsmith (2020)"), ", who thinks 10¹⁵ FLOP/s more likely than not enough, given the right software, which may be very hard to create. Mouse brain: that figure scaled by neuron count (", extLink(mouse.url, "71 million against 86 billion"), "). ",
+      "Matching a brain’s raw computing is Kurzweil’s yardstick, not a test of intelligence; the arcs show when each person expects the intelligence, not the hardware. ", PP.note,
       calls.some((c) => c.img) ? [" Portraits from Wikimedia Commons, cropped: ", joinWith(people.filter((p) => heads[p.person]).map((p) => heads[p.person]).map((h) => [extLink(h.source, h.name), ` (${h.author}, ${h.license})`]), "; "), ". Initials where no freely licensed photo exists."] : ""],
     table: { head: ["Who", "Made the call", "When they say", "Points"],
-      rows: people.map((p) => { const s = tlScoreOf(p, p.current.statement); return [p.name, p.current.years.first_said ? `${p.current.years.first_said.date} (and ${fmtDate(p.current.date)})` : fmtDate(p.current.date), p.current.years.read, s && s.scored ? (s.status === "open" ? `worth ${s.worth}` : String(s.points)) : "not scored"]; }) },
+      rows: [...people.map((p) => { const s = tlScoreOf(p, p.current.statement); return [p.name, p.current.years.first_said ? `${p.current.years.first_said.date} (and ${fmtDate(p.current.date)})` : fmtDate(p.current.date), p.current.years.read, s && s.scored ? (s.status === "open" ? `worth ${s.worth}` : String(s.points)) : "not scored"]; }),
+        ...people.flatMap((p) => (p.record || []).map((x) => [`${p.name} (earlier)`, x.said, `${x.claim} Due ${x.due}.`, x.score.status === "open" ? `worth ${x.score.worth}` : String(x.score.points)]))] },
   });
 }
 
@@ -2754,7 +2767,13 @@ function tlPoints(T) {
         el("td", { class: `pts-n${b.earned < 0 ? " is-neg" : b.earned > 0 ? " is-pos" : ""}` }, `${b.earned > 0 ? "+" : ""}${b.earned}`),
         el("td", { class: "pts-stake" }, el("span", { class: "pts-bar", style: `width:${(100 * b.at_stake) / top}%`, "aria-hidden": "true" }), el("span", { class: "pts-n" }, String(b.at_stake))),
         el("td", { class: "pts-n" }, String(b.right)), el("td", { class: "pts-n" }, String(b.wrong)), el("td", { class: "pts-n" }, String(b.open))))))),
-    el("p", { class: "small muted" }, "Earned counts predictions that have come due. At stake is what the open ones are worth if they come true by their dates (and what they lose if not). Situational Awareness’s dated predictions count for Aschenbrenner."),
+    el("p", { class: "small muted" }, "Earned counts predictions that have come due. At stake is what the open ones are worth if they come true by their dates (and what they lose if not). Situational Awareness’s dated predictions count for Aschenbrenner, and earlier calls count for whoever made them."),
+    T.people.filter((p) => (p.record || []).length).map((p) => [el("h3", { class: "today-h3" }, `${p.name}’s earlier calls`),
+      el("ul", { class: "today-list" }, p.record.map((x) => el("li", { class: "today-row" },
+        el("div", { class: "pm-top" }, el("span", { class: "small faint" }, `${x.said} → ${x.due}`), tlPts(x.score.status === "graded" ? Object.assign({}, x.score, { status: x.score.points >= 0 ? "right" : "wrong" }) : x.score),
+          x.score.status === "graded" ? el("span", { class: "small muted" }, `${Math.round(100 * x.score.share_true)}% judged true, ${Math.round(100 * x.score.share_false)}% false`) : null),
+        el("div", { class: "today-main" }, x.claim),
+        el("div", { class: "small muted" }, x.outcome ? x.outcome.summary : "", " ", extLink(x.outcome ? x.outcome.url : x.url, "Source"), " · made in ", extLink(x.url, x.where)))))]),
     el("details", { class: "tl-grades" }, el("summary", { class: "small" }, "How points work"),
       el("ul", { class: "small" }, P.rules.map((x) => el("li", {}, x))),
       el("p", { class: "small" }, el("b", {}, "Who decides whether AI has matched top human experts? "), P.yardstick.note, " ", extLink(P.yardstick.url, `${P.yardstick.by}: ${P.yardstick.question}`),

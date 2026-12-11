@@ -51,6 +51,8 @@ match top human experts, and what published forecasts say happens by when.
 - Points follow `timelines/points.json`. When someone says they first gave the same date earlier, add `first_said` to
   their reading in `arrival.json` with the date, the link and the passage; points then count from that date. When
   the Metaculus question that serves as the yardstick resolves, put its date in `yardstick.happened`.
+- Earlier predictions go in `timelines/track-records.json`: what was predicted, when, by when, and how it turned
+  out, each with a link and a passage. Prefer an independent grading; label self-gradings.
 - `timelines/situational-awareness.json` holds the essay's dated predictions and what has happened. A
   status (happened, partly, not by its date, not due yet, no reliable figure) comes only from comparing
   published figures with what the essay said; each figure carries its source and a passage from it.

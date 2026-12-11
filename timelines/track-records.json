@@ -1,0 +1,62 @@
+{
+ "_about": "Dated predictions people made before the ones on the map of views, with how they turned out, so each person's points cover their whole record (site: #/timelines). Every claim and every outcome carries a link and a passage from it. A set of many predictions graded together counts as one, scored by the share judged true minus the share judged false.",
+ "people": {
+  "kurzweil": [
+   {
+    "id": "chess-2000",
+    "said": "1990",
+    "where": "The Age of Intelligent Machines (1990)",
+    "kind": "by",
+    "due": "2000",
+    "claim": "Computers will beat the best human chess players by the year 2000.",
+    "url": "https://en.wikipedia.org/wiki/Ray_Kurzweil",
+    "evidence": "predicting that computers will beat the best human players \"by the year 2000\"",
+    "outcome": {
+     "status": "happened",
+     "date": "1997-05-11",
+     "summary": "IBM's Deep Blue beat world champion Garry Kasparov in May 1997.",
+     "url": "https://en.wikipedia.org/wiki/Ray_Kurzweil",
+     "evidence": "In May 1997, IBM's Deep Blue computer defeated World Champion Garry Kasparov in a well-publicized match."
+    }
+   },
+   {
+    "id": "predictions-2009",
+    "said": "1999",
+    "where": "The Age of Spiritual Machines (1999)",
+    "kind": "set",
+    "due": "2009",
+    "claim": "Over a hundred predictions for 2009: speech recognition, portable computers, displays in glasses and more.",
+    "url": "https://www.greaterwrong.com/posts/kbA6T3xpxtko36GgP/assessing-kurzweil-the-results",
+    "evidence": "Overall, 46% of the assessments were false or weakly false, and and 42% were true or weakly true.",
+    "outcome": {
+     "status": "graded",
+     "true": 0.42,
+     "false": 0.46,
+     "date": "2012-12",
+     "summary": "Nine volunteers led by Stuart Armstrong judged 42% of their assessments true or weakly true and 46% false or weakly false; Kurzweil's own count was far higher.",
+     "url": "https://www.greaterwrong.com/posts/kbA6T3xpxtko36GgP/assessing-kurzweil-the-results",
+     "evidence": "Kurzweil certainly can’t claim an accuracy above 50%"
+    }
+   },
+   {
+    "id": "predictions-2019",
+    "said": "1999",
+    "where": "The Age of Spiritual Machines (1999)",
+    "kind": "set",
+    "due": "2019",
+    "claim": "105 predictions for 2019, from computers built into clothing to most text written by speaking.",
+    "url": "https://www.greaterwrong.com/posts/NcGBmDEe5qXB7dFBF/assessing-kurzweil-predictions-about-2019-the-results",
+    "evidence": "Kurzweil’s predictions for 2019 were considerably worse than those for 2009, with more than half strongly wrong",
+    "outcome": {
+     "status": "graded",
+     "true": 0.24,
+     "false": 0.65,
+     "date": "2020-05-06",
+     "summary": "34 volunteers made 3,078 assessments: 12% true and 12% weakly true, 10% undecided, 15% weakly false and 50% false (the shares the post's chart shows, as quoted in a comment under it).",
+     "url": "https://www.greaterwrong.com/posts/NcGBmDEe5qXB7dFBF/assessing-kurzweil-predictions-about-2019-the-results",
+     "evidence": "True: 15-20% vs 12% Weakly True: 8-12% vs 12% Undecided: 8-12% vs 10% Weakly False: 20-25% vs 15% False: 35-45% vs 50%"
+    }
+   }
+  ]
+ }
+}

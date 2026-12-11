@@ -1251,3 +1251,19 @@ td.pts-n.is-neg { color: var(--refute); font-weight: 600; }
 .pts-stake { position: relative; min-width: 9rem; }
 .pts-bar { display: inline-block; height: 8px; border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--c1) 45%, transparent); margin-right: 6px; vertical-align: middle; max-width: calc(100% - 3rem); }
 @media (forced-colors: active) { .call-ring, .cc-curve, .call-arc { forced-color-adjust: none; } }
+.cc-ref line { stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.cc-ref-human line { stroke: var(--ink); stroke-width: 1.6; }
+.cc-ref-name { font: 700 11px var(--sans); fill: var(--ink); letter-spacing: 0.04em; text-transform: uppercase; }
+.cc-ref { cursor: help; }
+.cc-label { font: 10px var(--sans); fill: var(--ink-2); }
+.call-more { fill: var(--c2); stroke: var(--panel); stroke-width: 1.5; }
+.call-extra { display: none; pointer-events: none; }
+.call-extra.is-shown { display: inline; pointer-events: auto; }
+.call-extra .call-arc { opacity: 0.95; stroke-width: 2; }
+.call-extra.is-right .call-arc, .call-extra.is-right .call-to, .call-extra.is-right .call-from { stroke: var(--accent); fill: none; }
+.call-extra.is-right .call-to { fill: var(--accent); }
+.call-extra.is-wrong .call-arc, .call-extra.is-wrong .call-from { stroke: var(--refute); fill: none; }
+.call-extra.is-wrong .call-to { fill: var(--refute); }
+.call-extra.is-open .call-arc { stroke-dasharray: 4 3; }
+.call-extra-label { font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; }
+.call-extra .call-leader { opacity: 0.6; stroke-dasharray: 2 3; }
