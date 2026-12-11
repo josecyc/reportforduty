@@ -2722,7 +2722,7 @@ function tlCalls(T) {
   const calls = people.map((p) => {
     const c = p.current, s = tlScoreOf(p, c.statement), never = c.years.kind === "never";
     const first = c.years.first_said ? ` First said in ${c.years.first_said.date}.` : "";
-    return { id: p.person, person: p.person, initials: tlInitials(p), img: heads[p.person] ? `media/heads/${heads[p.person].file}` : null,
+    return { id: p.person, person: p.person, href: tlHref(p.person), initials: tlInitials(p), img: heads[p.person] ? `media/heads/${heads[p.person].file}` : null,
       said: p.start, target: never ? null : c.years.key, never,
       tip: `${p.name}, ${fmtDate(c.date)}: ${c.years.read}${first}${tlPtsText(s)}${(p.record || []).length ? ` Hover to see ${p.record.length} earlier call${p.record.length === 1 ? "" : "s"}.` : ""}` };
   });
@@ -2736,7 +2736,7 @@ function tlCalls(T) {
   const human = PP.references.find((x) => x.id === "human"), mouse = PP.references.find((x) => x.id === "mouse");
   return callChart({
     title: "When they said it, and when they say it will happen",
-    sub: "The curve is how much computing $1,000 buys, from ENIAC to today’s graphics cards, against estimates of what a mouse brain and a human brain do. Each face sits under the date that person made their call; the arc lands on the human-brain line at the date they say AI will match top human experts. Hover or tap a face to follow it; a dot on a face means that person has earlier calls to show.",
+    sub: "The curve is how much computing $1,000 buys, from ENIAC to today’s graphics cards, against estimates of what a mouse brain and a human brain do. Each face sits under the date that person made their call; the arc lands on the human-brain line at the date they say AI will match top human experts. Hover over a face to follow it and see that person’s earlier calls (a dot on a face means there are some); click a face for their full score.",
     series: PP.points, refs: PP.references.map((x) => ({ id: x.id, name: x.name, log10: x.log10, tip: `${x.name}: about ${pow10(Math.round(x.log10))} FLOP/s. ${x.summary}` })),
     target: "human", calls, extras, today: T.today, from: 1945, to: 2050, breakAt: 2015, breakFrac: 0.42,
     show: ["ENIAC", "CDC 6600", "Cray X-MP/48", "Sony PlayStation 4", "Nvidia RTX 4090"], unit: PP.unit,
@@ -2763,7 +2763,7 @@ function tlPoints(T) {
     el("div", { class: "table-wrap" }, el("table", { class: "pts-table" },
       el("thead", {}, el("tr", {}, ["Who", "Earned", "At stake", "Came true", "Did not", "Open"].map((h) => el("th", {}, h)))),
       el("tbody", {}, B.map((b) => el("tr", {},
-        el("td", {}, b.name),
+        el("td", {}, link(tlHref(b.person), b.name)),
         el("td", { class: `pts-n${b.earned < 0 ? " is-neg" : b.earned > 0 ? " is-pos" : ""}` }, `${b.earned > 0 ? "+" : ""}${b.earned}`),
         el("td", { class: "pts-stake" }, el("span", { class: "pts-bar", style: `width:${(100 * b.at_stake) / top}%`, "aria-hidden": "true" }), el("span", { class: "pts-n" }, String(b.at_stake))),
         el("td", { class: "pts-n" }, String(b.right)), el("td", { class: "pts-n" }, String(b.wrong)), el("td", { class: "pts-n" }, String(b.open))))))),
@@ -2786,7 +2786,7 @@ function tlChart(T) {
   const rows = T.people.map((p) => {
     const c = p.current, gone = p.now_declines;
     return {
-      label: p.short, muted: !!gone,
+      label: p.short, href: tlHref(p.person), muted: !!gone,
       tag: gone ? `now declines to say (${fmtDate(gone.date)})` : c.status === "conditional" ? "if a condition holds" : c.years.read_by === "scale" ? "not yet read as years" : null,
       tip: `${p.name}. Latest: ${tlTip(c)}${tlPtsText(tlScoreOf(p, c.statement))}${p.earlier.length ? ` Before that: ${p.earlier.map((e) => `${fmtDate(e.date)}, ${e.years.read}`).join("; ")}` : ""}`,
       cur: Object.assign({}, c.years, { tip: tlTip(c) + tlPtsText(tlScoreOf(p, c.statement)) }),
@@ -2816,7 +2816,7 @@ function tlDue(T, max) {
       x.passed ? el("span", { class: "pm-st pm-stalled" }, `Date passed: ${tlEnd(x.deadline)}`) : el("span", { class: "pm-st pm-in_progress" }, `By ${tlEnd(x.deadline)}`),
       x.score && x.score.scored ? tlPts(x.score) : x.status ? tlChip(x.status) : null,
       !x.latest && !(x.score && x.score.status === "replaced") ? el("span", { class: "small faint" }, "since replaced by a later statement") : null),
-    el("div", { class: "today-main" }, el("b", {}, `${x.who}: `), x.detail),
+    el("div", { class: "today-main" }, el("b", {}, link(tlHref(x.person), x.who), ": "), x.detail),
     el("div", { class: "small faint" }, `Said ${fmtDate(x.said)} · `, extLink(x.url, x.title || "source")));
   if (max) return soon.length ? el("ul", { class: "today-list" }, soon.slice(0, max).map(row)) : null;
   return [
@@ -2907,7 +2907,91 @@ function tlLean() {
     el("p", { class: "small muted" }, "Other worldviews can be written out the same way: each person’s premises as hypotheses, their dated conclusion as a theorem. Lean then shows where two people part ways: which premise one accepts and the other denies. That works for arguments with structure and numbers, like this essay or AI 2027’s models. It does not work for a bare date with no argument behind it."));
 }
 
-function pageTimelines() {
+/* one person's scorecard (#/timelines/<id>): every call they made, what each was worth and how it turned out */
+function tlPersonOf(T, id) {
+  return T.people.find((x) => x.person === id) || T.declined.find((x) => x.person === id) || (T.others || []).find((x) => x.person === id) || null;
+}
+const tlHref = (id) => `#/timelines/${encodeURIComponent(id)}`;
+function tlArrows(rows, today) {
+  if (!rows.length) return null;
+  const from = Math.floor(Math.min(...rows.map((r) => r.start)) / 5) * 5, to = Math.ceil(Math.max(today + 1, ...rows.map((r) => r.end)) / 5) * 5;
+  const X = (y) => (100 * (Math.min(to, Math.max(from, y)) - from)) / (to - from);
+  const ticks = [];
+  for (let y = from; y <= to; y += (to - from > 30 ? 10 : 5)) ticks.push(y);
+  return el("div", { class: "arrows" },
+    el("div", { class: "arrow-row arrow-axis", "aria-hidden": "true" }, el("span", {}),
+      el("span", { class: "arrow-track" }, ticks.map((y) => el("span", { class: "when-tick", style: `left:${X(y).toFixed(2)}%` }, String(y))),
+        el("span", { class: "when-today", style: `left:${X(today).toFixed(2)}%` }, el("span", { class: "when-today-k" }, "Today"))), el("span", {})),
+    rows.map((r) => el("div", { class: "arrow-row", title: r.tip },
+      el("span", { class: "arrow-label" }, r.label),
+      el("span", { class: "arrow-track" },
+        el("span", { class: "when-today", style: `left:${X(today).toFixed(2)}%` }),
+        el("span", { class: `arrow-bar is-${r.status}`, style: `left:${X(r.start).toFixed(2)}%;width:${Math.max(0.8, X(r.end) - X(r.start)).toFixed(2)}%` }),
+        el("span", { class: `arrow-end is-${r.status}`, style: `left:${X(r.end).toFixed(2)}%` })),
+      el("span", { class: `arrow-pts${r.points < 0 ? " is-neg" : r.points > 0 ? " is-pos" : ""}` }, r.ptsText))));
+}
+function pageTimelinePerson(T, id) {
+  const p = tlPersonOf(T, id);
+  if (!p) return notFound();
+  const heads = (HEADS && HEADS.heads) || {};
+  const b = (T.leaderboard || []).find((x) => x.person === id) || { earned: 0, at_stake: 0, right: 0, wrong: 0, open: 0 };
+  const statements = T.people.includes(p) ? [...p.earlier, p.current, ...(p.now_declines ? [p.now_declines] : [])].sort((x, y) => x.date.localeCompare(y.date)) : p.latest ? [p.latest] : [];
+  const sa = id === "aschenbrenner" && T.sa ? T.sa.predictions.filter((x) => x.score && x.score.scored) : [];
+  const ptsText = (s) => (!s || !s.scored ? "–" : s.status === "open" ? `${s.worth} at stake` : s.status === "replaced" ? "replaced" : `${s.points > 0 ? "+" : ""}${s.points}`);
+  const arrowStatus = (s) => (s.status === "graded" ? (s.points >= 0 ? "right" : "wrong") : s.status === "late" ? "right" : s.status);
+  const endOf = (s) => (s.status === "right" && s.resolved ? Math.min(s.resolved, s.deadline) : s.deadline);   /* points run to when it came true */
+  const rows = [
+    ...(p.scores || []).filter((s) => s.scored).map((s) => { const st = statements.find((x) => x.statement === s.statements[s.statements.length - 1]);
+      return { label: `AI matches top experts: ${st ? st.years.read : ""}`, start: s.start, end: endOf(s), status: s.status, points: s.points, ptsText: ptsText(s), tip: `${st ? `${fmtDate(st.date)}: ${st.detail}` : ""}${tlPtsText(s)}` }; }),
+    ...(p.record || []).filter((x) => x.score.scored).map((x) => ({ label: x.claim, start: x.score.start, end: endOf(x.score), status: arrowStatus(x.score), points: x.score.points, ptsText: ptsText(x.score), tip: `${x.where}: ${x.claim} ${x.outcome ? x.outcome.summary : ""}` })),
+    ...sa.map((x) => ({ label: x.claim, start: x.score.start, end: endOf(x.score), status: arrowStatus(x.score), points: x.score.points, ptsText: ptsText(x.score), tip: `Situational Awareness: ${x.claim}` })),
+  ].sort((x, y) => x.start - y.start || x.end - y.end);
+  const grades = (T.gradings || {})[id] || [];
+  return [
+    el("p", { class: "crumbs" }, link("#/understand", "Understand"), " / ", link("#/timelines", "When they say it will happen"), " / ", p.name),
+    el("div", { class: "page-head score-head" },
+      heads[id] ? el("img", { class: "score-face", src: `media/heads/${heads[id].file}`, alt: "" }) : el("span", { class: "score-face score-initials", "aria-hidden": "true" }, tlInitials(p)),
+      el("div", {},
+        el("p", { class: "eyebrow" }, "Prediction score"),
+        el("h1", {}, p.name),
+        p.role ? el("p", { class: "muted" }, p.role) : p.members ? el("p", { class: "muted" }, p.members) : null)),
+    el("div", { class: "rk-tiles score-tiles" },
+      [["Earned", `${b.earned > 0 ? "+" : ""}${b.earned}`, "From calls that have come due"], ["At stake", String(b.at_stake), "What open calls are worth if they come true by their dates"],
+        ["Came true", String(b.right), ""], ["Did not", String(b.wrong), ""], ["Open", String(b.open), ""],
+        ...(b.other ? [["Graded sets", String(b.other), "Sets of many predictions graded together, scored by the share true minus the share false"]] : [])].map(([k, v, tip]) => el("div", { class: "card rk-tile", title: tip || null },
+        el("span", { class: "rk-name" }, k), el("span", { class: `rk-num${k === "Earned" && b.earned < 0 ? " is-neg" : ""}` }, v)))),
+    el("p", { class: "small muted" }, `10 points for each year between making a call and its date; gained if it comes true, lost if the date passes first. `, link("#/timelines/points", "How points work"), "."),
+    rows.length ? el("section", { class: "today-sec" }, el("div", { class: "today-sec-head" }, el("h2", {}, "Every scored call")),
+      el("p", { class: "small muted" }, "Each bar runs from when the call was made to its date: the longer the bar, the more it is worth. Green came true, purple did not, blue is still open, grey was replaced before it came due."),
+      tlArrows(rows, T.today)) : el("p", { class: "empty" }, "No scored calls yet."),
+    statements.length ? el("section", { class: "today-sec" }, el("div", { class: "today-sec-head" }, el("h2", {}, "When AI will match top human experts, in their words")),
+      el("ul", { class: "today-list" }, statements.map((st) => { const s = T.people.includes(p) ? tlScoreOf(p, st.statement) : null;
+        return el("li", { class: "today-row" },
+          el("div", { class: "pm-top" }, el("span", { class: "small faint" }, fmtDate(st.date)), st.status === "declined" ? el("span", { class: "pm-st pm-open" }, "Declines to give a date") : tlPts(s)),
+          el("div", { class: "today-main" }, st.years ? st.years.read : st.summary),
+          st.evidence ? el("blockquote", { class: "small" }, st.evidence) : null,
+          el("div", { class: "small faint" }, extLink(st.url, st.title || "Source"), st.years && st.years.first_said ? [" · first said in ", extLink(st.years.first_said.url, st.years.first_said.date)] : null)); }))) : null,
+    (p.record || []).length ? el("section", { class: "today-sec" }, el("div", { class: "today-sec-head" }, el("h2", {}, "Earlier calls")),
+      el("ul", { class: "today-list" }, p.record.map((x) => el("li", { class: "today-row" },
+        el("div", { class: "pm-top" }, el("span", { class: "small faint" }, `${x.said} → ${x.due}`),
+          x.score.scored ? tlPts(x.score.status === "graded" ? Object.assign({}, x.score, { status: x.score.points >= 0 ? "right" : "wrong" }) : x.score) : el("span", { class: "pm-st pm-open", title: x.score.why }, "Not scored"),
+          x.outcome && x.outcome.by ? el("span", { class: "small muted" }, `judged by ${x.outcome.by}${x.outcome.self ? " (self)" : ""}`) : null),
+        el("div", { class: "today-main" }, x.claim),
+        el("blockquote", { class: "small" }, x.evidence, " ", extLink(x.url, x.where)),
+        x.outcome ? el("div", { class: "small muted" }, x.outcome.summary, " ", extLink(x.outcome.url, "Source")) : null)))) : null,
+    sa.length ? el("section", { class: "today-sec" }, el("div", { class: "today-sec-head" }, el("h2", {}, "Situational Awareness (2024)"), link("#/timelines/sa", "Each prediction with its evidence →")),
+      el("ul", { class: "today-list" }, sa.map((x) => el("li", { class: "today-row" },
+        el("div", { class: "pm-top" }, el("span", { class: "small faint" }, `Due ${x.due}`), tlChip(x.status), el("span", { class: "small faint" }, ptsText(x.score))),
+        el("div", { class: "today-main" }, x.claim))))) : null,
+    grades.length ? el("section", { class: "today-sec" }, el("div", { class: "today-sec-head" }, el("h2", {}, "How others have graded them")),
+      el("ul", { class: "today-list" }, grades.map((g) => el("li", { class: "today-row" },
+        el("div", { class: "small faint" }, `${g.by}${g.self ? " (self-grading)" : ""} · ${fmtDate(g.date)}`), el("div", { class: "today-main" }, g.finding), el("div", { class: "small" }, extLink(g.url, g.title)))))) : null,
+    el("p", { class: "small" }, link("#/timelines/points", "Everyone’s scores →")),
+  ];
+}
+
+function pageTimelines(arg) {
+  if (arg && TIMELINES && tlPersonOf(TIMELINES, decodeURIComponent(arg))) return pageTimelinePerson(TIMELINES, decodeURIComponent(arg));
   if (TIMELINES === undefined) return [el("p", { class: "loading" }, "Loading…")];
   if (TIMELINES === null) return [el("div", { class: "page-head" }, el("h1", {}, "The timeline is not available right now"), el("p", {}, link("#/understand", "Back to Understand")))];
   const T = TIMELINES;
@@ -5075,7 +5159,7 @@ function render() {
   else if (head === "community") nodes = pageCommunity();
   else if (head === "risk") nodes = pageRisk();
   else if (head === "today") nodes = pageToday();
-  else if (head === "timelines") nodes = pageTimelines();
+  else if (head === "timelines") nodes = pageTimelines(arg);
   else if (head === "promises") nodes = pagePromises(arg && arg !== "how" ? arg : "");
   else if (head === "promise") nodes = pagePromise(arg);
   else if (head === "tracks") nodes = arg ? pageTrack(arg) : pageTracks();
@@ -5105,7 +5189,8 @@ function render() {
     head === "promise" && promiseOf(arg) ? `${promiseOf(arg).who.name}: ${promiseOf(arg).promise}` :
     head === "promises" ? (arg && PROMISES && PROMISES.promises.find((p) => p.who_id === arg) ? `What ${PROMISES.promises.find((p) => p.who_id === arg).who.name} promised about AI` :
       arg.startsWith("in/") && PROMISES ? `Promises about AI in ${arg.includes("-") ? pmPlaceName(arg.slice(3).toUpperCase()) : pmThe(arg.slice(3).toUpperCase())}` : "Promises about AI, checked daily") : arg;
-  document.title = titles[head] || (named ? `${named} · Report for Duty` : "Report for Duty");
+  const tlWho = head === "timelines" && arg && TIMELINES ? tlPersonOf(TIMELINES, decodeURIComponent(arg)) : null;
+  document.title = tlWho ? `${tlWho.name}: prediction score · Report for Duty` : titles[head] || (named ? `${named} · Report for Duty` : "Report for Duty");
   const fix = document.getElementById("fix-link");
   if (fix) fix.href = fixUrl();
   updateTalk();

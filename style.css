@@ -1267,3 +1267,24 @@ td.pts-n.is-neg { color: var(--refute); font-weight: 600; }
 .call-extra.is-open .call-arc { stroke-dasharray: 4 3; }
 .call-extra-label { font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; }
 .call-extra .call-leader { opacity: 0.6; stroke-dasharray: 2 3; }
+/* a person's prediction score (#/timelines/<id>) */
+.score-head { display: flex; gap: 18px; align-items: center; }
+.score-face { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex: none; border: 3px solid var(--c1); background: var(--panel-2); }
+.score-initials { display: inline-flex; align-items: center; justify-content: center; font: 700 1.6rem var(--sans); color: var(--ink-2); }
+.score-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); }
+.rk-num.is-neg { color: var(--refute); }
+.arrows { display: grid; margin: 0.6rem 0 0.4rem; }
+.arrow-row { display: grid; grid-template-columns: minmax(8rem, 22rem) minmax(0, 1fr) 6rem; gap: 0 12px; align-items: center; min-height: 30px; border-radius: 6px; }
+.arrow-row:not(.arrow-axis):hover { background: var(--panel-2); }
+.arrow-axis { min-height: 34px; }
+.arrow-axis .arrow-track { border-bottom: 1px solid var(--ink-3); min-height: 34px; }
+.arrow-label { font-size: 0.82rem; line-height: 1.25; padding: 3px 0; overflow-wrap: anywhere; }
+.arrow-track { position: relative; align-self: stretch; min-height: 30px; }
+.arrow-bar { position: absolute; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px; background: color-mix(in srgb, var(--c1) 50%, transparent); }
+.arrow-end { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--c1); box-shadow: 0 0 0 2px var(--panel); }
+.arrow-bar.is-right { background: color-mix(in srgb, var(--accent) 55%, transparent); } .arrow-end.is-right { background: var(--accent); }
+.arrow-bar.is-wrong { background: color-mix(in srgb, var(--refute) 55%, transparent); } .arrow-end.is-wrong { background: var(--refute); }
+.arrow-bar.is-replaced, .arrow-bar.is-partly { background: color-mix(in srgb, var(--c-muted) 80%, transparent); } .arrow-end.is-replaced, .arrow-end.is-partly { background: var(--ink-3); }
+.arrow-pts { font-size: 0.82rem; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink-2); }
+.arrow-pts.is-pos { color: var(--accent); font-weight: 600; } .arrow-pts.is-neg { color: var(--refute); font-weight: 600; }
+@media (max-width: 560px) { .arrow-row { grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr) 4.2rem; gap: 0 8px; } .score-face { width: 64px; height: 64px; } }
